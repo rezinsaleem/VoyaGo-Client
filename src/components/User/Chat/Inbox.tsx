@@ -202,7 +202,7 @@ export default function Inbox() {
                   key={message.id}
                   className={cn(
                     "mb-4 max-w-[65%] p-3 rounded-lg shadow-sm",
-                    message.senderId === 0
+                    message.senderId === userId
                       ? "bg-gray-800 text-white ml-auto border border-gray-900"
                       : "bg-white text-slate-800 border border-gray-300"
                   )}

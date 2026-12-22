@@ -1,5 +1,4 @@
 // ChatMain Component
-import { useEffect } from "react";
 import Navbar from "../Home/Navbar";
 import Inbox from "./Inbox";
 
