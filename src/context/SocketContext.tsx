@@ -25,7 +25,7 @@ export const SocketProvider = ({ children }: SocketProviderProps): JSX.Element =
     
     
     if (token && refreshToken) {
-      return connectSocket(token, refreshToken, userId);
+      return connectSocket(token, refreshToken);
     }
     return null;
   }, [userId]);

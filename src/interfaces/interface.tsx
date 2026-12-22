@@ -184,3 +184,23 @@ export interface Ride {
     timestamp: string;
   }  
 
+
+  /** A person in the chat inbox (from GET /chat/inboxUsers). */
+  export interface ChatContact {
+    id: string;
+    name: string;
+    userImage?: string;
+    lastMessage: string;
+    lastMessageAt?: string;
+    unreadCount: number;
+  }
+
+  /** A persisted chat message (REST history and the `new_message` socket event). */
+  export interface ChatMessage {
+    id: string;
+    senderId: string;
+    receiverId: string;
+    text: string;
+    createdAt: string;
+    readAt: string; // empty while unread
+  }

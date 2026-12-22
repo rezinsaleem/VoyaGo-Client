@@ -9,8 +9,7 @@ let socket: Socket | null = null;
 
 export const connectSocket = (
   accessToken: string,
-  refreshToken: string,
-  userId: string
+  refreshToken: string
 ) => {
   if (!socket) {
     socket = io(SOCKET_SERVER_URL, {
@@ -26,7 +25,6 @@ export const connectSocket = (
       console.log('Socket connected');
     });
 
-    socket.emit('join_chat', { userId });
 
     socket.on('connect_error', (error) => {
       console.error('Socket connection error:', error.message);
