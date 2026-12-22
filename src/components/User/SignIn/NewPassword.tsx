@@ -15,7 +15,7 @@ const validationSchema = Yup.object({
     .required("Confirm password is required"),
 });
 
-const NewPassword = ({ email }: { email: string }) => {
+const NewPassword = ({ email, resetToken }: { email: string; resetToken: string }) => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -40,6 +40,7 @@ const NewPassword = ({ email }: { email: string }) => {
         const { data } = await axiosUser().post('/updatePassword', {
           email,
           password: values.password,
+          resetToken,
         });
         if (data.message === 'success') {
           toast.success('Password updated successfully!');

@@ -82,21 +82,18 @@ const RideOverview = () => {
         return;
       }
   
-      // Fetch order details from the server
-      const { data: orderDetails } = await axiosRide().post(`/payment/${rideDetails._id}`, {
-        amount: rideDetails.pricePerSeat * 100, // Convert to paise
-        currency: 'INR',
-      });
+      // The server prices the order from the ride itself.
+      const { data: orderDetails } = await axiosRide().post(`/payment/${rideDetails._id}`);
   
       if (!orderDetails) {
         toast.error('Failed to create order. Please try again later.');
         return;
       }
   
-      const { amount, id: order_id, currency } = orderDetails;
+      const { amount, id: order_id, currency, key } = orderDetails;
   
       const options = {
-        key: 'rzp_test_3TxK9TdVgtd1BD', // Use Razorpay test key
+        key,
         amount: amount.toString(),
         currency,
         name: 'VoyaGo',
@@ -106,22 +103,12 @@ const RideOverview = () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         handler: async (response: any) => {
           try {
+            // Only what Razorpay returned; the server verifies the signature and
+            // looks up the amount, passenger and driver itself.
             const paymentData = {
-              amount,
-              paymentType: 'onlinePayment',
               paymentId: response.razorpay_payment_id,
               orderId: response.razorpay_order_id,
               signature: response.razorpay_signature,
-              passengerName : user.user,
-              passengerId : user.userId,
-              passengerPhone : user.phoneNumber,
-              passengerImage : user.image,
-              passengerEmail : user.email,
-              riderId : rideDetails.riderId,
-              riderName : rideDetails.riderDetails.name,
-              riderEmail : rideDetails.riderDetails.email,
-              riderPhone : rideDetails.riderDetails.phoneNumber,
-
             };
   
             const result = await axiosRide().post(`/paymentSuccess/${rideDetails._id}`, paymentData);
