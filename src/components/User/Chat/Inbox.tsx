@@ -111,7 +111,7 @@ export default function Inbox() {
     if (!selected || messages.length === 0) return;
     const { data } = await axiosChat().get<{ messages: ChatMessage[]; hasMore: boolean }>(
       "/messages",
-      { params: { userId: selected.id, before: messages[0].createdAt } }
+      { params: { userId: selected.id, before: messages[0].id } }
     );
     setMessages((prev) => [...data.messages, ...prev]);
     setHasMore(data.hasMore);
