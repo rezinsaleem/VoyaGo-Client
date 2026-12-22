@@ -6,6 +6,8 @@ import NewPassword from "./NewPassword";
 
 const ForgotPassOtp = ({ email }: { email: string | null }) => {
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
+  // Issued by the server once the OTP is verified; required to set the new password.
+  const [resetToken, setResetToken] = useState<string>("");
   const [otp, setOtp] = useState<string[]>(new Array(4).fill(""));
   const [timeLeft, setTimeLeft] = useState<number>(30);
 
@@ -84,7 +86,8 @@ const ForgotPassOtp = ({ email }: { email: string | null }) => {
       });
       if (data.message === 'success') {
         toast.success('OTP matched Successfully');
-        setShowNewPassword(true); 
+        setResetToken(data.resetToken);
+        setShowNewPassword(true);
       } else {
         toast.error(data.message);
       }
@@ -98,7 +101,7 @@ const ForgotPassOtp = ({ email }: { email: string | null }) => {
   return (
     <>
       {showNewPassword ? (
-        <NewPassword email={email||''}/>
+        <NewPassword email={email||''} resetToken={resetToken}/>
       ) : (
         <>
           <h1 className="text-2xl font-semibold mb-4 text-gray-700 text-center">Verify OTP</h1>

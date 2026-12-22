@@ -8,7 +8,6 @@ import Navbar from '../Home/Navbar';
 import { useDispatch } from 'react-redux';
 import { userLogin } from '../../../service/redux/slices/userAuthSlice';
 import { CredentialResponse, GoogleLogin } from '@react-oauth/google';
-import {jwtDecode} from 'jwt-decode'; 
 import { useState } from 'react';
 
 
@@ -55,10 +54,8 @@ const SignIn = () => {
           );
           toast.success('User Logged in Successfully');
           navigate('/');
-        } else if (data.message === 'UserNotFound') {
-          toast.error('User Not Found');
-        } else if (data.message === 'passwordNotMatched') {
-          toast.error('Entered password is wrong');
+        } else if (data.message === 'InvalidCredentials') {
+          toast.error('Invalid email or password');
         } else if (data.message === 'blocked') {
           toast.info('Your Account is Blocked');
         } else {
@@ -74,10 +71,9 @@ const SignIn = () => {
     try {
       const token: string | undefined = datas.credential;
       if (token) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const decode = jwtDecode(token) as any;
+        // Send the signed ID token itself; the server verifies it with Google.
         const { data } = await axiosUser().post('/googleLoginUser', {
-          email: decode.email,
+          credential: token,
         });
         if (data.message === 'Success') {
           toast.success('Login success!');
