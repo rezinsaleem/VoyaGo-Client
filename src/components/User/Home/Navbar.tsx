@@ -1,128 +1,127 @@
-import { useSelector } from 'react-redux';
-import { useAppDispatch } from '../../../service/redux/hooks';
-import { endUserSession } from '../../../service/redux/session';
-import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
-import { FaPlus, FaCaretDown, FaCaretUp } from 'react-icons/fa';
 import { useEffect, useRef, useState } from 'react';
+import { FaChevronDown, FaPlus } from 'react-icons/fa';
+import { Link, NavLink } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { useAppDispatch, useAppSelector } from '../../../service/redux/hooks';
+import { endUserSession } from '../../../service/redux/session';
+import Plate from '../../ui/Plate';
+import { paintClass } from '../../ui/paint';
+import { avatarUrl } from '../../../utils/avatar';
 
+/** The top board on every user page: the plate on the left, the trip actions on the right. */
 const Navbar: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { image, user } = useSelector(
-    (store: { user: { user: string; image: string; userId: string } }) => store.user,
-  );
-
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
-
-  const handleLogout = () => {
-    dispatch(endUserSession());
-    toast.success('Logged out Successfully');
-  };
-
-  const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
-  const REGION = import.meta.env.VITE_AWS_S3_REGION;
-
-  // Close dropdown when clicking outside
-  const handleClickOutside = (event: MouseEvent) => {
-    if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-      setDropdownOpen(false);
-    }
-  };
+  const { image, user, loggedIn } = useAppSelector((state) => state.user);
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+    if (!open) return;
+    const onPointer = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
     };
-  }, []);
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const logout = () => {
+    setOpen(false);
+    dispatch(endUserSession());
+    toast.success('Signed out');
+  };
+
+  const home = loggedIn ? '/ride-home' : '/';
+  const linkClass = (active: boolean) =>
+    `letter hidden pt-1 text-letter-sm transition-colors md:inline ${active ? 'text-marigold' : 'text-chalk hover:text-marigold'}`;
 
   return (
-    <nav className="backdrop-blur-lg bg-white/30 shadow-md p-4 sticky top-0 z-50">
-      <div className="container mx-auto flex justify-between items-center">
-        {/* Logo */}
-        <Link to="/" className="flex items-center">
-          <img src="/VOYAGO.png" alt="Company Logo" className="h-8 w-8 mr-2 ml-5" />
-          <span className="text-2xl font-bold">
-            <span style={{ color: 'rgb(129, 190, 91)' }}>Voya</span>
-            <span className="text-gray-600">Go.</span>
-          </span>
-        </Link>
+    <header className="sticky top-0 z-50">
+      <nav aria-label="Main" className="bg-enamel text-chalk">
+        <div className="mx-auto flex max-w-board items-center justify-between gap-6 px-5 py-3 md:px-10">
+          <Plate to={home} />
 
-        {/* Navigation Links and Buttons */}
-        <div className="flex items-center space-x-4 mr-5">
-          <Link to="#about" className="text-gray-400 font-semibold hover:text-gray-900">
-            About Us
-          </Link>
+          <div className="flex items-center gap-6 md:gap-8">
+            <NavLink to={home} end className={({ isActive }) => linkClass(isActive)}>
+              Find a ride
+            </NavLink>
+            <a href={`${home}#safety`} className={linkClass(false)}>
+              How it's kept safe
+            </a>
 
-          {user && (
-            <Link to="/publish-ride" className="flex items-center">
-              <button className="flex items-center space-x-2 border-2 border-blue-500 bg-transparent text-blue-500 font-semibold py-1 px-3 rounded-full transition duration-300 hover:bg-blue-500 hover:text-white hover:shadow-lg">
-                <FaPlus className="text-lg" />
-                <span>Publish Ride</span>
-              </button>
-            </Link>
-          )}
-
-          {user ? (
-            <div className="relative" ref={dropdownRef}>
-              {/* Profile Picture with Dropdown */}
-              <button onClick={() => setDropdownOpen(!dropdownOpen)} className="flex items-center">
-                <div className="w-10 h-10 rounded-full overflow-hidden shadow-glow border-2 border-blue-300">
-                  <img
-                    className="object-cover w-full h-full"
-                    src={
-                      image
-                        ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${image}`
-                        : 'userdefault.jpg'
-                    }
-                    alt="User"
-                  />
-                </div>
-                {dropdownOpen ? (
-                  <FaCaretUp className="ml-1 text-gray-400" />
-                ) : (
-                  <FaCaretDown className="ml-1 text-gray-400" />
-                )}
-              </button>
-
-              {/* Dropdown Menu */}
-              {dropdownOpen && (
-                <div className="absolute -right-9 w-52 backdrop-blur-lg bg-white/80 shadow-md p-4  top-[56px] border border-gray-300 rounded-sm z-50">
-                  <Link
-                    to="/profile"
-                    className="block px-4 py-2 text-gray-700 hover:bg-gray-200"
-                    onClick={() => setDropdownOpen(false)}
-                  >
-                    Profile
-                  </Link>
-                  <Link
-                    to="/inbox"
-                    className="block px-4 py-2 text-gray-700 hover:bg-gray-200"
-                    onClick={() => setDropdownOpen(false)}
-                  >
-                    Inbox
-                  </Link>
+            {loggedIn ? (
+              <>
+                <Link to="/publish-ride" className={paintClass('marigold', 'sm')}>
+                  <FaPlus aria-hidden className="-mt-1 text-sm" />
+                  Publish Ride
+                </Link>
+                <div className="relative" ref={menuRef}>
                   <button
-                    onClick={() => {
-                      handleLogout();
-                      setDropdownOpen(false);
-                    }}
-                    className="w-full text-left block px-4 py-2 text-gray-700 hover:bg-gray-200"
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={open}
+                    aria-label="Account menu"
+                    onClick={() => setOpen((o) => !o)}
+                    className="flex items-center gap-2"
                   >
-                    Logout
+                    <img
+                      className="h-10 w-10 border-[3px] border-chalk object-cover"
+                      src={avatarUrl(image)}
+                      alt=""
+                    />
+                    <FaChevronDown
+                      aria-hidden
+                      className={`text-sm transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+                    />
                   </button>
+                  {open && (
+                    <div
+                      role="menu"
+                      className="panel absolute right-0 top-[calc(100%+12px)] w-56 shadow-panel"
+                    >
+                      <p className="border-b-[3px] border-tar px-4 pb-2 pt-3 text-sm text-tar/70">
+                        Signed in as <span className="font-semibold text-tar">{user}</span>
+                      </p>
+                      {[
+                        ['/profile', 'Profile'],
+                        ['/inbox', 'Inbox'],
+                      ].map(([to, label]) => (
+                        <Link
+                          key={to}
+                          role="menuitem"
+                          to={to}
+                          onClick={() => setOpen(false)}
+                          className="letter block px-4 pb-2 pt-3 text-letter-sm hover:bg-marigold"
+                        >
+                          {label}
+                        </Link>
+                      ))}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={logout}
+                        className="letter block w-full border-t-[3px] border-tar px-4 pb-2 pt-3 text-left text-letter-sm text-vermilion hover:bg-vermilion hover:text-chalk"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          ) : (
-            <Link to="/signin" className="text-gray-400 font-semibold hover:text-gray-900">
-              Sign In
-            </Link>
-          )}
+              </>
+            ) : (
+              <Link to="/signin" className={paintClass('outline-chalk', 'sm')}>
+                Sign In
+              </Link>
+            )}
+          </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+      <div className="tape-strip" aria-hidden />
+    </header>
   );
 };
 

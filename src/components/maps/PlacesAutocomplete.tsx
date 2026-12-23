@@ -116,7 +116,7 @@ const PlacesInput = forwardRef<HTMLInputElement, Props>(function PlacesInput(
         role="listbox"
         aria-label={`${label} suggestions`}
         hidden={!expanded}
-        className="absolute z-50 mt-1 max-h-72 w-full overflow-auto rounded-md border border-gray-200 bg-white py-1 text-left shadow-lg"
+        className="absolute -left-[1.15rem] -right-[1.15rem] z-50 mt-3 max-h-72 overflow-auto border-[3px] border-tar bg-chalk text-left shadow-panel"
       >
         {suggestions.map((s, i) => (
           <li
@@ -124,13 +124,13 @@ const PlacesInput = forwardRef<HTMLInputElement, Props>(function PlacesInput(
             id={optionId(i)}
             role="option"
             aria-selected={i === active}
-            className={`cursor-pointer px-3 py-2 ${i === active ? 'bg-blue-50' : 'hover:bg-gray-50'}`}
+            className={`cursor-pointer border-b-2 border-tar/15 px-4 py-2.5 last:border-b-0 ${i === active ? 'bg-marigold' : 'hover:bg-chalk-deep'}`}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => void pick(s)}
             onMouseEnter={() => setActive(i)}
           >
-            <span className="font-semibold text-gray-700">{s.main}</span>
-            {s.secondary && <span className="ml-2 text-sm text-gray-500">{s.secondary}</span>}
+            <span className="font-semibold text-tar">{s.main}</span>
+            {s.secondary && <span className="ml-2 text-sm text-tar/65">{s.secondary}</span>}
           </li>
         ))}
       </ul>
@@ -138,7 +138,7 @@ const PlacesInput = forwardRef<HTMLInputElement, Props>(function PlacesInput(
         {expanded ? `${suggestions.length} suggestions available` : ''}
       </p>
       {error && (
-        <p role="alert" className="mt-1 text-sm text-red-600">
+        <p role="alert" className="mt-1 text-sm font-medium text-vermilion">
           {error}
         </p>
       )}

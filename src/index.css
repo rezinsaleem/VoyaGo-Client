@@ -1,22 +1,212 @@
+@font-face {
+  font-family: 'Teko';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('./assets/fonts/teko-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Teko';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('./assets/fonts/teko-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hind';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('./assets/fonts/hind-400-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hind';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('./assets/fonts/hind-400-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hind';
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url('./assets/fonts/hind-700-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hind';
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url('./assets/fonts/hind-700-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@keyframes slide-in {
-  0% {
-    transform: translateX(-100%);
-    opacity: 0;
+@layer base {
+  html {
+    background: theme('colors.chalk.DEFAULT');
+    color: theme('colors.tar.DEFAULT');
+    font-family: theme('fontFamily.sans');
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: theme('colors.enamel.DEFAULT') theme('colors.chalk.deep');
   }
-  100% {
-    transform: translateX(0);
-    opacity: 1;
+  body {
+    min-height: 100vh;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  ::selection {
+    background: theme('colors.marigold.DEFAULT');
+    color: theme('colors.tar.DEFAULT');
+  }
+  input,
+  textarea {
+    caret-color: theme('colors.vermilion.DEFAULT');
+  }
+  :focus-visible {
+    outline: 3px solid theme('colors.marigold.DEFAULT');
+    outline-offset: 3px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  /* Figures in prices, times and distances line up. */
+  .figures {
+    font-variant-numeric: tabular-nums lining-nums;
   }
 }
 
-.typing-animation {
-  animation: slide-in 2s ease forwards;
+@layer components {
+  /* Signwriter capitals: Teko, uppercase. */
+  .letter {
+    font-family: theme('fontFamily.letter');
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  /* Red-and-white reflector tape, used to frame the main boards. */
+  .tape {
+    border: 14px solid transparent;
+    border-image: repeating-linear-gradient(
+        135deg,
+        theme('colors.vermilion.DEFAULT') 0 22px,
+        theme('colors.chalk.DEFAULT') 22px 44px
+      )
+      14;
+  }
+  .tape-strip {
+    height: 10px;
+    background: repeating-linear-gradient(
+      135deg,
+      theme('colors.vermilion.DEFAULT') 0 18px,
+      theme('colors.chalk.DEFAULT') 18px 36px
+    );
+  }
+
+  /* A painted slab: flat chalk, hard tar outline. */
+  .panel {
+    background: theme('colors.chalk.DEFAULT');
+    color: theme('colors.tar.DEFAULT');
+    border: 3px solid theme('colors.tar.DEFAULT');
+  }
+
+  /* Form fields lettered like a tailboard panel. */
+  .field-label {
+    @apply letter text-letter-xs text-vermilion;
+  }
+  .field-input {
+    @apply w-full border-0 bg-transparent p-0 text-lg font-medium text-tar placeholder:text-tar/45 focus:outline-none;
+  }
+  .field-box {
+    @apply panel px-4 pb-3 pt-2 transition-colors focus-within:bg-white;
+  }
 }
 
-.no-scrollbar {
-  overflow: hidden;
+/* The signwriter's brush: a left-to-right wipe used once per heading. */
+@media (prefers-reduced-motion: no-preference) {
+  .brush-in {
+    animation: brush-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brush-arrow {
+    transform-origin: left center;
+    animation: brush-arrow 0.8s 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes brush-arrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes brush-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* react-datepicker in the painted world. */
+.react-datepicker-wrapper {
+  width: 100%;
+}
+.react-datepicker {
+  font-family: theme('fontFamily.sans') !important;
+  border: 3px solid theme('colors.tar.DEFAULT') !important;
+  border-radius: 0 !important;
+}
+.react-datepicker__header {
+  background: theme('colors.enamel.DEFAULT') !important;
+  border-radius: 0 !important;
+}
+.react-datepicker__current-month,
+.react-datepicker__day-name,
+.react-datepicker-time__header {
+  color: theme('colors.chalk.DEFAULT') !important;
+}
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected,
+.react-datepicker__time-list-item--selected {
+  background: theme('colors.vermilion.DEFAULT') !important;
+  color: theme('colors.chalk.DEFAULT') !important;
+  border-radius: 0 !important;
+}
+
+/* Toasts lettered on the board. */
+.Toastify__toast {
+  border-radius: 0 !important;
+  border: 3px solid theme('colors.tar.DEFAULT');
+  font-family: theme('fontFamily.sans') !important;
+  color: theme('colors.tar.DEFAULT') !important;
+  background: theme('colors.chalk.DEFAULT') !important;
 }

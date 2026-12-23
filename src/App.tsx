@@ -49,7 +49,9 @@ function App() {
         <Routes>
           {/* Signed-out visitors */}
           <Route element={<GuestRoute redirectTo="/ride-home" />}>
-            <Route path="/" element={<HomePage />} />
+            <Route element={<MapsLayout />}>
+              <Route path="/" element={<HomePage />} />
+            </Route>
             <Route path="/signin" element={<SignInPage />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/forgot-password" element={<UserForgotPassword />} />

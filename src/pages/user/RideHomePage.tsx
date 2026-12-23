@@ -1,7 +1,5 @@
-import RideHome from '../../components/User/RideBooking/RideHome/RideHome';
+import Landing from '../../components/User/Home/Landing';
 
-const RideHomePage = () => {
-  return <RideHome />;
-};
+const RideHomePage = () => <Landing />;
 
 export default RideHomePage;

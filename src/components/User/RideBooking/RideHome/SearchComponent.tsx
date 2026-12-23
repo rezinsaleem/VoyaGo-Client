@@ -1,13 +1,13 @@
-import { useRef, useState } from 'react';
-import { FaLocationArrow, FaCalendarAlt } from 'react-icons/fa';
+import { useRef, useState, type FormEvent } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useAppSelector } from '../../../../service/redux/hooks';
 import PlacesAutocomplete from '../../../maps/PlacesAutocomplete';
 import type { SelectedPlace } from '../../../maps/placeSearch';
 
-interface SearchData {
+export interface SearchData {
   start_lat?: number;
   start_lng?: number;
   start_address?: string;
@@ -17,10 +17,15 @@ interface SearchData {
   date?: string;
 }
 
+/**
+ * The search, painted as one row of tailboard panels: From, To, Date and the
+ * vermilion Find a ride panel. Signed-out visitors sign in first and then land
+ * on their results.
+ */
 const SearchComponent: React.FC = () => {
   const [searchData, setSearchData] = useState<SearchData>({});
+  const loggedIn = useAppSelector((state) => state.user.loggedIn);
   const navigate = useNavigate();
-
   const goingToRef = useRef<HTMLInputElement>(null);
   const datePickerRef = useRef<HTMLInputElement>(null);
 
@@ -41,39 +46,49 @@ const SearchComponent: React.FC = () => {
     }));
 
   const updateDate = (date: Date | null) => {
-    if (date) {
-      const localDateString = new Date(
-        date.getTime() - date.getTimezoneOffset() * 60000,
-      ).toISOString();
-      setSearchData((prev) => ({
-        ...prev,
-        date: localDateString,
-      }));
-    }
+    if (!date) return;
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString();
+    setSearchData((prev) => ({ ...prev, date: local }));
   };
 
-  const isSubmitDisabled =
-    searchData.start_lat == null || searchData.end_lat == null || !searchData.date;
+  const missing =
+    searchData.start_lat == null
+      ? 'Choose where you are leaving from.'
+      : searchData.end_lat == null
+        ? 'Choose where you are going.'
+        : !searchData.date
+          ? 'Pick the day you travel.'
+          : null;
 
-  const handleSearch = async () => {
-    if (isSubmitDisabled) {
-      toast.error('Please fill in all required fields');
+  const handleSearch = (event: FormEvent) => {
+    event.preventDefault();
+    if (missing) {
+      toast.error(missing);
       return;
     }
-    navigate('/ride-results', { state: { searchData } });
+    const results = { pathname: '/ride-results', state: { searchData } };
+    if (loggedIn) {
+      navigate(results.pathname, { state: results.state });
+    } else {
+      toast.info('Sign in to see the drivers on this route.');
+      navigate('/signin', { state: { next: results } });
+    }
   };
 
   return (
-    <div className="bg-white/80 backdrop-blur-lg border border-gray-200 shadow-lg rounded-lg flex items-center p-4 max-w-4xl absolute -bottom-[40px] ml-36">
-      {/* Leaving From */}
-      <div className="relative flex-1 p-2">
-        <FaLocationArrow
-          aria-hidden
-          className="absolute left-3 top-1/2 z-10 -translate-y-1/2 transform text-gray-400"
-        />
+    <form
+      onSubmit={handleSearch}
+      aria-label="Find a ride"
+      className="grid border-[3px] border-tar bg-tar shadow-panel md:grid-cols-[1.25fr_1.25fr_0.85fr_auto]"
+    >
+      <div className="field-box border-0 border-b-[3px] border-tar md:border-b-0 md:border-r-[3px]">
+        <span className="field-label" aria-hidden>
+          From
+        </span>
         <PlacesAutocomplete
           label="Leaving from"
-          className="w-full pl-10 bg-transparent text-gray-600 font-semibold outline-none"
+          placeholder="Town or city"
+          className="field-input"
           onSelect={(place) => {
             setStart(place);
             goingToRef.current?.focus();
@@ -81,17 +96,15 @@ const SearchComponent: React.FC = () => {
           onClear={() => setStart(undefined)}
         />
       </div>
-
-      {/* Going To */}
-      <div className="relative flex-1 p-2">
-        <FaLocationArrow
-          aria-hidden
-          className="absolute left-3 top-1/2 z-10 -translate-y-1/2 transform text-gray-400"
-        />
+      <div className="field-box border-0 border-b-[3px] border-tar md:border-b-0 md:border-r-[3px]">
+        <span className="field-label" aria-hidden>
+          To
+        </span>
         <PlacesAutocomplete
           ref={goingToRef}
           label="Going to"
-          className="w-full pl-10 bg-transparent text-gray-600 font-semibold outline-none"
+          placeholder="Town or city"
+          className="field-input"
           onSelect={(place) => {
             setEnd(place);
             datePickerRef.current?.focus();
@@ -99,43 +112,28 @@ const SearchComponent: React.FC = () => {
           onClear={() => setEnd(undefined)}
         />
       </div>
-
-      {/* Date Picker */}
-      <div className="relative flex-1 p-2">
-        <FaCalendarAlt
-          aria-hidden
-          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-        />
+      <div className="field-box border-0 border-b-[3px] border-tar md:border-b-0">
+        <span className="field-label" aria-hidden>
+          Date
+        </span>
         <DatePicker
           selected={searchData.date ? new Date(searchData.date) : null}
-          onChange={(date) => updateDate(date)}
-          className="w-full pl-10 bg-transparent text-gray-600 font-semibold outline-none"
-          placeholderText="Select Date"
-          dateFormat="dd/MM/yyyy"
+          onChange={updateDate}
+          placeholderText="Pick a day"
+          dateFormat="EEE d MMM"
           minDate={new Date()}
           customInput={
-            <input
-              ref={datePickerRef}
-              aria-label="Date of travel"
-              className="w-full pl-10 bg-transparent text-gray-600 font-semibold outline-none"
-            />
+            <input ref={datePickerRef} aria-label="Date of travel" className="field-input" />
           }
         />
       </div>
-
-      {/* Search Button */}
       <button
-        className={`px-8 py-2 rounded-lg ${
-          isSubmitDisabled
-            ? 'bg-gradient-to-r from-blue-500 to-blue-700 opacity-70 text-white'
-            : 'bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white'
-        }`}
-        disabled={isSubmitDisabled}
-        onClick={handleSearch}
+        type="submit"
+        className="letter bg-vermilion px-8 pb-3 pt-4 text-[2.25rem] leading-none tracking-wide text-chalk transition-colors duration-200 ease-brush hover:bg-vermilion-deep focus-visible:outline-offset-[-6px]"
       >
-        Search
+        Find a ride
       </button>
-    </div>
+    </form>
   );
 };
 
