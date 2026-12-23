@@ -103,11 +103,11 @@ const RideCard: React.FC<RideCardProps> = ({ ride }) => {
         {/* Driver Image */}
         <img
           src={
-            ride.riderDetails.userImage
+            ride.riderDetails?.userImage
               ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${ride.riderDetails.userImage}`
-              : 'userdefault.jpg'
+              : '/userdefault.jpg'
           }
-          alt="Driver"
+          alt={ride.riderDetails?.name ? `Driver ${ride.riderDetails.name}` : 'Driver'}
           className="w-8 h-8 rounded-full object-cover"
         />
 
@@ -116,8 +116,8 @@ const RideCard: React.FC<RideCardProps> = ({ ride }) => {
 
         {/* Driver Name and Verified Badge */}
         <div className="flex items-center space-x-2">
-          <p className="text-gray-700 text-lg font-medium">{ride.riderDetails.name}</p>
-          {ride.riderDetails.isVerified === 'true' && (
+          <p className="text-gray-700 text-lg font-medium">{ride.riderDetails?.name ?? 'Driver'}</p>
+          {ride.riderDetails?.isVerified === 'true' && (
             <span className="flex items-center text-green-700  border border-green-700 rounded-full px-2 py-[1px]">
               Verified
             </span>

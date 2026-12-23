@@ -3,7 +3,7 @@ import Navbar from '../../Home/Navbar';
 import { useState } from 'react';
 import RouteModal from './RouteModal';
 import { FaComments } from 'react-icons/fa';
-import axiosRide from '../../../../service/axios/axiosRide';
+import { errorMessage, rideApi } from '../../../../api';
 import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
 
@@ -98,16 +98,14 @@ const RideOverview = () => {
       }
 
       // The server prices the order from the ride itself.
-      const { data: orderDetails } = await axiosRide().post(`/payment/${rideDetails._id}`);
+      const {
+        amount,
+        id: order_id,
+        currency,
+        key,
+      } = await rideApi.createPaymentOrder(rideDetails._id);
 
-      if (!orderDetails) {
-        toast.error('Failed to create order. Please try again later.');
-        return;
-      }
-
-      const { amount, id: order_id, currency, key } = orderDetails;
-
-      const options = {
+      const options: RazorpayOptions = {
         key,
         amount: amount.toString(),
         currency,
@@ -115,33 +113,26 @@ const RideOverview = () => {
         description: 'Ride Payment',
         image: 'https://i.ibb.co/crz5BxX/voyago.jpg', // Add a valid path or URL
         order_id,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        handler: async (response: any) => {
+        handler: async (response) => {
           try {
             // Only what Razorpay returned; the server verifies the signature and
-            // looks up the amount, passenger and driver itself.
-            const paymentData = {
+            // looks up the amount, passenger and driver itself. Safe to retry.
+            const result = await rideApi.confirmPayment(rideDetails._id, {
               paymentId: response.razorpay_payment_id,
               orderId: response.razorpay_order_id,
               signature: response.razorpay_signature,
-            };
-
-            const result = await axiosRide().post(
-              `/paymentSuccess/${rideDetails._id}`,
-              paymentData,
-            );
-
-            if (result.data.message === 'success') {
-              toast.success('Payment successful!');
-              rideDetails.numSeats -= 1;
+            });
+            if (result.message === 'success') {
+              toast.success('Seat booked!');
               navigate('/');
-              // Redirect or update UI
             } else {
-              toast.error(result.data.message || 'Payment verification failed.');
+              // e.g. the last seat went meanwhile: the server refunds and says so.
+              toast.error(result.message || 'Payment verification failed.');
             }
           } catch (error) {
-            console.log(error);
-            toast.error('Failed to process payment. Please contact support.');
+            toast.error(
+              errorMessage(error, 'Could not confirm the payment. Please contact support.'),
+            );
           }
         },
         prefill: {
@@ -157,13 +148,9 @@ const RideOverview = () => {
         },
       };
 
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      //@ts-expect-error
-      const paymentObject = new window.Razorpay(options);
-      paymentObject.open();
+      new window.Razorpay(options).open();
     } catch (error) {
-      toast.error('An error occurred. Please try again.');
-      console.log(error);
+      toast.error(errorMessage(error));
     }
   };
 

@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { toast } from 'react-toastify';
-import axiosUser from '../../../service/axios/axiosUser';
+import { errorMessage, userApi } from '../../../api';
 import { useState } from 'react';
 
 const validationSchema = Yup.object({
@@ -37,20 +37,15 @@ const NewPassword = ({ email, resetToken }: { email: string; resetToken: string 
     validationSchema,
     onSubmit: async (values) => {
       try {
-        const { data } = await axiosUser().post('/updatePassword', {
-          email,
-          password: values.password,
-          resetToken,
-        });
+        const data = await userApi.resetPassword({ email, password: values.password, resetToken });
         if (data.message === 'success') {
-          toast.success('Password updated successfully!');
+          toast.success('Password updated. Please sign in.');
           navigate('/signin');
         } else {
           toast.error(data.message);
         }
       } catch (error) {
-        console.error(error);
-        toast.error((error as Error).message || 'An error occurred');
+        toast.error(errorMessage(error));
       }
     },
   });

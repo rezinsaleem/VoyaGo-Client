@@ -2,10 +2,10 @@ import { Formik, Field, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
-import { axiosAdmin } from '../../../service/axios/axiosAdmin';
-import { adminLogin } from '../../../service/redux/slices/adminAuthSlice';
+import { adminApi, errorMessage } from '../../../api';
+import { useAppDispatch } from '../../../service/redux/hooks';
+import { startAdminSession } from '../../../service/redux/session';
 import { useState } from 'react';
 
 const validationSchema = Yup.object().shape({
@@ -23,7 +23,7 @@ const validationSchema = Yup.object().shape({
 });
 
 const Login = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -33,21 +33,18 @@ const Login = () => {
 
   const formHandleSubmit = async (values: { email: string; password: string }) => {
     try {
-      const { data } = await axiosAdmin().post('/adminLogin', values);
+      const data = await adminApi.login(values);
       if (data.message === 'Success') {
-        console.log(data, 'logindata');
-        localStorage.setItem('adminToken', data.token);
-        dispatch(adminLogin({ name: data.name, loggedIn: true }));
-        toast.success('Admin Logged in Successfully');
+        dispatch(startAdminSession(data.name, data.token));
+        toast.success('Signed in');
         navigate('/admin/dashboard');
       } else if (data.message === 'Invalid Credentials') {
         toast.error('Invalid Credentials');
       } else {
-        toast.error('Something went wrong');
+        toast.error(data.message || 'Sign-in failed');
       }
     } catch (error) {
-      console.log(error);
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     }
   };
 

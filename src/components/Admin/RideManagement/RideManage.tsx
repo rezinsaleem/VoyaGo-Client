@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Table, Pagination } from 'antd';
-import { axiosAdmin } from '../../../service/axios/axiosAdmin';
+import { adminApi, errorMessage, type Ride as Rides } from '../../../api';
 import { toast } from 'react-toastify';
-import { Rides } from '../../../interfaces/interface';
 
 interface Passengers {
   name: string;
@@ -22,14 +21,9 @@ const RideManage = () => {
   const fetchRideData = async () => {
     setLoading(true);
     try {
-      const { data } = await axiosAdmin().get<Rides[]>('/getRides');
-      if (data) {
-        setRides(data);
-      } else {
-        toast.error('No Rides Found');
-      }
+      setRides(await adminApi.rides());
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     } finally {
       setLoading(false);
     }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import axiosUser from '../../../service/axios/axiosUser';
+import { errorMessage, userApi } from '../../../api';
 import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
 import { EditProfileProps, PasswordValues } from '../../../interfaces/interface';
@@ -38,7 +38,10 @@ const ChangePassword: React.FC<EditProfileProps> = ({ onUpdate }) => {
   const handleSubmit = async (values: PasswordValues) => {
     try {
       setIsSubmitting(true);
-      const { data } = await axiosUser().post(`/changePassword/${user?.userId}`, values);
+      const data = await userApi.changePassword(user.userId, {
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      });
       if (data.message === 'success') {
         toast.success('Password changed successfully');
         onUpdate();
@@ -46,7 +49,7 @@ const ChangePassword: React.FC<EditProfileProps> = ({ onUpdate }) => {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error((error as Error).message + ' helloo');
+      toast.error(errorMessage(error));
     } finally {
       setIsSubmitting(false);
     }

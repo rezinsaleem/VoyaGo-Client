@@ -1,12 +1,13 @@
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from '../../../service/redux/hooks';
+import { endUserSession } from '../../../service/redux/session';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { userLogout } from '../../../service/redux/slices/userAuthSlice';
 import { FaPlus, FaCaretDown, FaCaretUp } from 'react-icons/fa';
 import { useEffect, useRef, useState } from 'react';
 
 const Navbar: React.FC = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { image, user } = useSelector(
     (store: { user: { user: string; image: string; userId: string } }) => store.user,
   );
@@ -15,7 +16,7 @@ const Navbar: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const handleLogout = () => {
-    dispatch(userLogout());
+    dispatch(endUserSession());
     toast.success('Logged out Successfully');
   };
 

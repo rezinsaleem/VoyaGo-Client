@@ -8,11 +8,7 @@ import RideHistory from './RideHistory';
 import Navbar from '../Home/Navbar';
 import EditProfile from './EditProfile';
 import Footer from '../Home/Footer';
-
-// Icon component
-const Icon: React.FC<{ iconClass: string }> = ({ iconClass }) => (
-  <i className={`${iconClass} mr-2`} />
-);
+import { FaCheckCircle, FaEdit, FaHistory, FaLock, FaUser } from 'react-icons/fa';
 
 const UserProfile: React.FC = () => {
   const [selectedOption, setSelectedOption] = useState<string>('DefaultProfile');
@@ -47,12 +43,12 @@ const UserProfile: React.FC = () => {
           <h2 className="text-xl font-semibold mb-4 text-center">Profile Options</h2>
           <ul className="space-y-2">
             {[
-              { name: 'Profile', icon: 'fas fa-user' },
-              { name: 'EditProfile', icon: 'fas fa-edit' },
-              { name: 'ChangePassword', icon: 'fas fa-lock' },
-              { name: 'VerifyId', icon: 'fas fa-check-circle' },
-              { name: 'RideHistory', icon: 'fas fa-history' },
-            ].map(({ name, icon }) => (
+              { name: 'Profile', icon: FaUser },
+              { name: 'EditProfile', icon: FaEdit },
+              { name: 'ChangePassword', icon: FaLock },
+              { name: 'VerifyId', icon: FaCheckCircle },
+              { name: 'RideHistory', icon: FaHistory },
+            ].map(({ name, icon: OptionIcon }) => (
               <li key={name}>
                 <button
                   onClick={() => setSelectedOption(name)}
@@ -60,7 +56,7 @@ const UserProfile: React.FC = () => {
                     selectedOption === name ? 'bg-gray-200 font-bold' : 'bg-white'
                   }`}
                 >
-                  <Icon iconClass={icon} /> {/* Render the icon */}
+                  <OptionIcon aria-hidden className="mr-2 inline" />
                   {name.replace(/([A-Z])/g, ' $1')} {/* Format option name for display */}
                 </button>
               </li>

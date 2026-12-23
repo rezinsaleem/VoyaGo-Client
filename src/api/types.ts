@@ -1,0 +1,134 @@
+/** Shapes of the gateway's responses (see the API reference at /docs). */
+
+/** Account endpoints answer 201 with a message the UI switches on. */
+export interface MessageResponse {
+  message: string;
+}
+
+export interface Session extends MessageResponse {
+  token: string;
+  refreshToken: string;
+  _id: string;
+  name: string;
+  email: string;
+  phoneNumber: string;
+  image: string;
+  isVerified: string;
+}
+
+export type AccountStatus = 'Blocked' | 'UnBlocked';
+export type VerificationStatus = 'false' | 'pending' | 'true' | 'rejected';
+
+export interface VerificationDetails {
+  govIdType: string;
+  govIdNumber: string;
+  document: string;
+}
+
+export interface AdminUser {
+  _id: string;
+  name: string;
+  email: string;
+  phoneNumber: string;
+  userImage: string;
+  accountStatus: AccountStatus;
+  isVerified: VerificationStatus;
+  verificationDetails?: VerificationDetails;
+  createdAt?: string;
+}
+
+export interface Passenger {
+  id: string;
+  name: string;
+  image?: string;
+  /** Only present for the ride's driver. */
+  phoneNumber?: string;
+}
+
+export interface RideInput {
+  start_lat: number;
+  start_lng: number;
+  start_address: string;
+  end_lat: number;
+  end_lng: number;
+  end_address: string;
+  routeName: string;
+  distance: string;
+  duration: string;
+  numSeats: number;
+  rideDate: string;
+  rideTime: string;
+  pricePerSeat: number;
+  car: string;
+  additionalInfo: string;
+}
+
+export interface Ride extends RideInput {
+  _id: string;
+  riderId: string;
+  status: 'available' | 'cancelled';
+  passengers: Passenger[];
+}
+
+export interface RiderProfile {
+  _id: string;
+  name: string;
+  email: string;
+  phoneNumber: string;
+  userImage: string;
+  isVerified: string;
+}
+
+export interface SearchResult extends Ride {
+  startDistance: number;
+  endDistance: number;
+  riderDetails?: RiderProfile;
+}
+
+export interface RideSearch {
+  start_lat: number;
+  start_lng: number;
+  start_address: string;
+  end_lat: number;
+  end_lng: number;
+  end_address: string;
+  /** YYYY-MM-DD or ISO */
+  date: string;
+}
+
+export interface PaymentOrder {
+  id: string;
+  amount: number; // paise
+  currency: string;
+  key: string;
+}
+
+export interface PaymentConfirmation {
+  orderId: string;
+  paymentId: string;
+  signature: string;
+}
+
+export interface ChatContact {
+  id: string;
+  name: string;
+  userImage?: string;
+  lastMessage: string;
+  lastMessageAt?: string;
+  unreadCount: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  senderId: string;
+  receiverId: string;
+  text: string;
+  createdAt: string;
+  /** Empty while unread. */
+  readAt: string;
+}
+
+export interface MessagePage {
+  messages: ChatMessage[];
+  hasMore: boolean;
+}

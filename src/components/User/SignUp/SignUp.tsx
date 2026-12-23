@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Navbar from '../Home/Navbar';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import axiosUser from '../../../service/axios/axiosUser';
+import { errorMessage, userApi } from '../../../api';
 import { toast } from 'react-toastify';
 import OtpComponent from './OtpComponent';
 import { Link } from 'react-router-dom';
@@ -59,30 +59,19 @@ const SignUp: React.FC = () => {
   });
 
   const handleSubmit = async (values: SignUpFormValues) => {
+    setFormValues(values);
     try {
-      console.log(values);
-      setFormValues(values);
-      await signupOtp(values.email, values.username);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        console.log(err.message);
-      } else {
-        console.log('An unknown error occurred');
-      }
-    }
-  };
-
-  const signupOtp = async (email: string, name: string): Promise<void> => {
-    try {
-      const { data } = await axiosUser().post('/signupOtp', { email, name });
+      const data = await userApi.requestSignupCode({ email: values.email, name: values.username });
       if (data.message === 'success') {
-        toast.success('OTP sent Successfully');
+        toast.success('We emailed you a 4-digit code');
         setOtpPage(true);
+      } else if (data.message === 'UserExist') {
+        toast.error('An account with this email already exists');
       } else {
-        toast.error(data.message + 'hellooo');
+        toast.error(data.message);
       }
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     }
   };
 

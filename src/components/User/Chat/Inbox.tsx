@@ -7,7 +7,7 @@ import { cn } from '../../../utils/InboxUtils';
 import { ArrowLeft, Car, Check, CheckCheck, Send } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { ChatContact, ChatMessage } from '../../../interfaces/interface';
-import axiosChat from '../../../service/axios/axiosChat';
+import { chatApi, errorMessage } from '../../../api';
 import { useSelector } from 'react-redux';
 import { useSocket } from '../../../context/SocketContext';
 import { toast } from 'react-toastify';
@@ -53,14 +53,14 @@ export default function Inbox() {
 
   const loadContacts = useCallback(async () => {
     try {
-      const { data } = await axiosChat().get<ChatContact[]>('/inboxUsers');
+      const data = await chatApi.conversations();
       setContacts((prev) => {
         // Keep a contact opened from a ride page that has no messages yet.
         const opened = prev.find((c) => c.id === selectedRef.current?.id);
         return opened && !data.some((c) => c.id === opened.id) ? [opened, ...data] : data;
       });
     } catch (error) {
-      console.error('Error fetching conversations:', error);
+      toast.error(errorMessage(error, 'Could not load conversations'));
     }
   }, []);
 
@@ -88,16 +88,14 @@ export default function Inbox() {
     if (!selected) return;
     let cancelled = false;
     setMessages([]);
-    axiosChat()
-      .get<{ messages: ChatMessage[]; hasMore: boolean }>('/messages', {
-        params: { userId: selected.id },
-      })
-      .then(({ data }) => {
+    chatApi
+      .messages(selected.id)
+      .then((page) => {
         if (cancelled) return;
-        setMessages(data.messages);
-        setHasMore(data.hasMore);
+        setMessages(page.messages);
+        setHasMore(page.hasMore);
       })
-      .catch((error) => console.error('Error fetching messages:', error));
+      .catch((error) => !cancelled && toast.error(errorMessage(error, 'Could not load messages')));
 
     socket?.emit('mark_read', { from: selected.id });
     setContacts((prev) => prev.map((c) => (c.id === selected.id ? { ...c, unreadCount: 0 } : c)));
@@ -109,12 +107,13 @@ export default function Inbox() {
 
   const loadOlder = async () => {
     if (!selected || messages.length === 0) return;
-    const { data } = await axiosChat().get<{ messages: ChatMessage[]; hasMore: boolean }>(
-      '/messages',
-      { params: { userId: selected.id, before: messages[0].id } },
-    );
-    setMessages((prev) => [...data.messages, ...prev]);
-    setHasMore(data.hasMore);
+    try {
+      const page = await chatApi.messages(selected.id, messages[0].id);
+      setMessages((prev) => [...page.messages, ...prev]);
+      setHasMore(page.hasMore);
+    } catch (error) {
+      toast.error(errorMessage(error, 'Could not load older messages'));
+    }
   };
 
   // Real-time events

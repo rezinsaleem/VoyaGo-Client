@@ -1,9 +1,10 @@
+import { FaComments } from 'react-icons/fa';
 import React from 'react';
-import { adminLogout } from '../../../service/redux/slices/adminAuthSlice';
-import { useDispatch } from 'react-redux';
+import { useAppDispatch } from '../../../service/redux/hooks';
+import { endAdminSession } from '../../../service/redux/session';
 
 const Navbar: React.FC = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   return (
     <nav className="fixed top-0 left-0 w-full h-16 bg-blue-100 backdrop-blur-md z-50 flex items-center justify-between px-8 shadow-md">
       {/* Logo and App Name */}
@@ -16,12 +17,15 @@ const Navbar: React.FC = () => {
       </div>
       {/* Chat Icon and Logout Button */}
       <div className="flex items-center space-x-6">
-        <button className="text-slate-800 hover:text-black focus:outline-none">
-          <i className="fas fa-comments text-2xl"></i>
+        <button
+          aria-label="Messages"
+          className="text-slate-800 hover:text-black focus:outline-none"
+        >
+          <FaComments aria-hidden className="text-2xl" />
         </button>
         <button
           className="px-6 py-2 bg-slate-800 text-white rounded-full hover:bg-black focus:outline-none"
-          onClick={() => dispatch(adminLogout())}
+          onClick={() => dispatch(endAdminSession())}
         >
           Logout
         </button>

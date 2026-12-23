@@ -1,24 +1,8 @@
 import { useEffect, useState } from 'react';
-import { axiosAdmin } from '../../../service/axios/axiosAdmin';
+import { adminApi, errorMessage, type AdminUser as User } from '../../../api';
 import { toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { Table, Pagination } from 'antd';
-
-interface User {
-  _id: string;
-  name: string;
-  email: string;
-  phoneNumber: number;
-  userImage: string;
-  isVerified: string;
-  verificationDetails: VerificationDetails;
-}
-
-interface VerificationDetails {
-  govIdType: string;
-  govIdNumber: string;
-  document: string;
-}
 
 const UserVerification = () => {
   const [users, setUsers] = useState<User[]>([]);
@@ -31,7 +15,7 @@ const UserVerification = () => {
 
   const fetchUserData = async () => {
     try {
-      const { data } = await axiosAdmin().get('/getUsers');
+      const data = await adminApi.users();
       if (data) {
         const filteredUsers = data.filter(
           (user: User) =>
@@ -52,7 +36,7 @@ const UserVerification = () => {
         toast.error('No Users Found');
       }
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     }
   };
 

@@ -1,0 +1,168 @@
+import { useMapsLibrary } from '@vis.gl/react-google-maps';
+import { forwardRef, KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { MAPS_UNAVAILABLE, useMapsAvailable } from './availability';
+import { createPlaceSearch, PlaceSuggestion, SelectedPlace } from './placeSearch';
+
+interface Props {
+  /** Accessible name; also the placeholder unless one is given. */
+  label: string;
+  placeholder?: string;
+  className?: string;
+  defaultValue?: string;
+  onSelect(place: SelectedPlace): void;
+  /** Called when the text changes after a selection (the selection is no longer valid). */
+  onClear?(): void;
+}
+
+const DEBOUNCE_MS = 250;
+
+/**
+ * Address input with Google place suggestions. Follows the WAI-ARIA combobox
+ * pattern: arrow keys move through suggestions, Enter picks, Escape closes, and
+ * screen readers hear the active option and the result count.
+ */
+const PlacesInput = forwardRef<HTMLInputElement, Props>(function PlacesInput(
+  { label, placeholder, className, defaultValue = '', onSelect, onClear },
+  ref,
+) {
+  const places = useMapsLibrary('places');
+  const search = useMemo(() => (places ? createPlaceSearch(places) : null), [places]);
+
+  const [text, setText] = useState(defaultValue);
+  const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
+  const [active, setActive] = useState(-1);
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState('');
+  const query = useRef(0);
+  const listId = useId();
+  const optionId = (i: number) => `${listId}-opt-${i}`;
+
+  useEffect(() => {
+    if (!search || !open) return;
+    const current = ++query.current;
+    const timer = setTimeout(async () => {
+      try {
+        const results = await search.suggest(text);
+        if (current !== query.current) return; // a newer query is in flight
+        setSuggestions(results);
+        setActive(-1);
+        setError('');
+      } catch {
+        if (current === query.current) setError('Address suggestions are unavailable right now.');
+      }
+    }, DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [search, text, open]);
+
+  const pick = async (suggestion: PlaceSuggestion) => {
+    setText(suggestion.label);
+    setOpen(false);
+    setSuggestions([]);
+    try {
+      onSelect(await suggestion.resolve());
+      search?.reset();
+    } catch {
+      setError('Could not find that place. Please try another.');
+    }
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown' && suggestions.length) {
+      e.preventDefault();
+      setOpen(true);
+      setActive((i) => (i + 1) % suggestions.length);
+    } else if (e.key === 'ArrowUp' && suggestions.length) {
+      e.preventDefault();
+      setActive((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+    } else if (e.key === 'Enter' && open && active >= 0) {
+      e.preventDefault();
+      void pick(suggestions[active]);
+    } else if (e.key === 'Escape') {
+      setOpen(false);
+    }
+  };
+
+  const expanded = open && suggestions.length > 0;
+
+  return (
+    <div className="relative w-full">
+      <input
+        ref={ref}
+        type="text"
+        role="combobox"
+        aria-label={label}
+        aria-autocomplete="list"
+        aria-expanded={expanded}
+        aria-controls={listId}
+        aria-activedescendant={expanded && active >= 0 ? optionId(active) : undefined}
+        aria-invalid={error ? true : undefined}
+        autoComplete="off"
+        disabled={!search}
+        placeholder={search ? (placeholder ?? label) : 'Loading maps…'}
+        className={className}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          setOpen(true);
+          onClear?.();
+        }}
+        onKeyDown={onKeyDown}
+        onFocus={() => text && setOpen(true)}
+        // Let a click on an option land before the list closes.
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+      />
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label={`${label} suggestions`}
+        hidden={!expanded}
+        className="absolute z-50 mt-1 max-h-72 w-full overflow-auto rounded-md border border-gray-200 bg-white py-1 text-left shadow-lg"
+      >
+        {suggestions.map((s, i) => (
+          <li
+            key={s.id}
+            id={optionId(i)}
+            role="option"
+            aria-selected={i === active}
+            className={`cursor-pointer px-3 py-2 ${i === active ? 'bg-blue-50' : 'hover:bg-gray-50'}`}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => void pick(s)}
+            onMouseEnter={() => setActive(i)}
+          >
+            <span className="font-semibold text-gray-700">{s.main}</span>
+            {s.secondary && <span className="ml-2 text-sm text-gray-500">{s.secondary}</span>}
+          </li>
+        ))}
+      </ul>
+      <p className="sr-only" aria-live="polite">
+        {expanded ? `${suggestions.length} suggestions available` : ''}
+      </p>
+      {error && (
+        <p role="alert" className="mt-1 text-sm text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+});
+
+/** Without a Maps key, a disabled input that says why (hooks need the Maps provider). */
+const PlacesAutocomplete = forwardRef<HTMLInputElement, Props>(
+  function PlacesAutocomplete(props, ref) {
+    const available = useMapsAvailable();
+    if (available) return <PlacesInput ref={ref} {...props} />;
+    return (
+      <input
+        ref={ref}
+        type="text"
+        aria-label={props.label}
+        disabled
+        placeholder="Place search unavailable"
+        title={MAPS_UNAVAILABLE}
+        className={props.className}
+      />
+    );
+  },
+);
+
+export default PlacesAutocomplete;

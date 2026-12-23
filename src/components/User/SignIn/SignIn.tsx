@@ -1,13 +1,13 @@
 import { Formik, Field, Form, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import axiosUser from '../../../service/axios/axiosUser';
 import { toast } from 'react-toastify';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../Home/Navbar';
-import { useDispatch } from 'react-redux';
-import { userLogin } from '../../../service/redux/slices/userAuthSlice';
 import { CredentialResponse, GoogleLogin } from '@react-oauth/google';
 import { useState } from 'react';
+import { errorMessage, userApi, type Session } from '../../../api';
+import { useAppDispatch } from '../../../service/redux/hooks';
+import { startUserSession } from '../../../service/redux/session';
 
 const SignIn = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -16,87 +16,59 @@ const SignIn = () => {
     setShowPassword((prevState) => !prevState);
   };
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const validationSchema = Yup.object().shape({
     email: Yup.string()
-      .email('Invalid email address') // Validates if the string is a valid email format (contains @ and .)
-      .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Email must contain "@" and "." without spaces') // Custom regex to ensure no spaces in the email
+      .email('Invalid email address')
+      .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Email must contain "@" and "." without spaces')
       .required('Email is required'),
     password: Yup.string()
-      .min(8, 'Password must be at least 8 characters') // Validates minimum length
-      .matches(/^\S*$/, 'Password cannot contain blank spaces') // No blank spaces allowed
+      .min(8, 'Password must be at least 8 characters')
+      .matches(/^\S*$/, 'Password cannot contain blank spaces')
       .required('Password is required'),
   });
 
-  const handleSubmit = async (values: { email: string; password: string }) => {
-    try {
-      const { data } = await axiosUser().post('/loginUser', values);
-      if (data.message === 'Success') {
-        console.log(data, 'logindata');
-        localStorage.setItem('userToken', data.token);
-        localStorage.setItem('refreshToken', data.refreshToken);
-        dispatch(
-          userLogin({
-            user: data.name,
-            userId: data._id,
-            image: data.image,
-            loggedIn: true,
-            email: data.email,
-            phoneNumber: data.phoneNumber,
-            isVerified: data.isVerified,
-          }),
-        );
-        toast.success('User Logged in Successfully');
+  /** Shared by password and Google sign-in. */
+  const finishSignIn = (data: Session, notRegistered: string) => {
+    switch (data.message) {
+      case 'Success':
+        dispatch(startUserSession(data));
+        toast.success('Signed in');
         navigate('/');
-      } else if (data.message === 'InvalidCredentials') {
+        break;
+      case 'InvalidCredentials':
         toast.error('Invalid email or password');
-      } else if (data.message === 'blocked') {
-        toast.info('Your Account is Blocked');
-      } else {
-        toast.error('User is not Registered, Please Sign Up!');
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error((error as Error).message);
+        break;
+      case 'blocked':
+        toast.info('Your account is blocked');
+        break;
+      case 'UserNotFound':
+        toast.error(notRegistered);
+        break;
+      default:
+        toast.error(data.message || 'Sign-in failed');
     }
   };
 
-  const googleLogin = async (datas: CredentialResponse) => {
+  const handleSubmit = async (values: { email: string; password: string }) => {
     try {
-      const token: string | undefined = datas.credential;
-      if (token) {
-        // Send the signed ID token itself; the server verifies it with Google.
-        const { data } = await axiosUser().post('/googleLoginUser', {
-          credential: token,
-        });
-        if (data.message === 'Success') {
-          toast.success('Login success!');
-          localStorage.setItem('userToken', data.token);
-          localStorage.setItem('refreshToken', data.refreshToken);
-          dispatch(
-            userLogin({
-              user: data.name,
-              userId: data._id,
-              image: data.image,
-              loggedIn: true,
-              email: data.email,
-              phoneNumber: data.phoneNumber,
-              isVerified: data.isVerified,
-            }),
-          );
-          navigate('/');
-        } else if (data.message === 'Blocked') {
-          toast.error('Your Blocked By Admin');
-        } else if (data.message === 'blocked') {
-          toast.info('Your Account is Blocked');
-        } else {
-          toast.error('Not registered! Please Signup to  continue.');
-        }
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-      toast.error(error);
+      finishSignIn(await userApi.login(values), 'User is not registered, please sign up.');
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
+  };
+
+  const googleLogin = async ({ credential }: CredentialResponse) => {
+    if (!credential) return;
+    try {
+      // The signed ID token itself; the server verifies it with Google.
+      finishSignIn(
+        await userApi.googleLogin(credential),
+        'Not registered. Please sign up to continue.',
+      );
+    } catch (error) {
+      toast.error(errorMessage(error));
     }
   };
 

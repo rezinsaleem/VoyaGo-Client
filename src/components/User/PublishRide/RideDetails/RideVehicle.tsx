@@ -3,7 +3,7 @@ import Navbar from '../../Home/Navbar';
 import { carMakesAndModels } from '../../../../utils/Cars';
 import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
-import axiosRide from '../../../../service/axios/axiosRide';
+import { errorMessage, rideApi, type RideInput } from '../../../../api';
 import { useSelector } from 'react-redux';
 import { RideData } from '../../../../interfaces/interface';
 import { useNavigate } from 'react-router-dom';
@@ -98,23 +98,28 @@ const RideVehicle = () => {
   }, [additionalInfo, inputValue, user]);
 
   const handlePublishClick = async () => {
+    // Every earlier step must have been completed (e.g. not after a reload mid-way).
+    const { start_lat, start_lng, end_lat, end_lng, numSeats, rideDate, rideTime } = rideData;
+    if (
+      [start_lat, start_lng, end_lat, end_lng, numSeats].some((v) => v == null) ||
+      !rideDate ||
+      !rideTime
+    ) {
+      toast.error('Some ride details are missing. Please start again.');
+      navigate('/publish-ride');
+      return;
+    }
     try {
-      const { data } = await axiosRide().post('/publishRide', { rideData });
-      if (data.message === 'Success') {
-        toast.success('Ride Published Successfully');
-        await localStorage.setItem(
-          'currentRide',
-          JSON.stringify({
-            rideId: data.rideId,
-          }),
-        );
+      const data = await rideApi.publish(rideData as RideInput);
+      if (data.message === 'Success' && data.rideId) {
+        toast.success('Ride published');
+        localStorage.setItem('currentRide', JSON.stringify({ rideId: data.rideId }));
         navigate('/ride-complete');
       } else {
         toast.error(data.message);
       }
     } catch (error) {
-      console.error(error);
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     }
   };
 

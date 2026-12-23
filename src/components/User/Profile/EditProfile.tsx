@@ -3,8 +3,8 @@ import { useSelector, useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import axiosUser from '../../../service/axios/axiosUser';
-import { userLogin } from '../../../service/redux/slices/userAuthSlice';
+import { errorMessage, userApi } from '../../../api';
+import { profileUpdated } from '../../../service/redux/slices/userAuthSlice';
 import { EditProfileProps, EditProfileValues } from '../../../interfaces/interface';
 
 // Validation schema using Yup
@@ -79,20 +79,12 @@ const EditProfile: React.FC<EditProfileProps> = ({ onUpdate }) => {
     }
 
     try {
-      const { data } = await axiosUser().post(`/updateProfile/${currentUser.userId}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const data = await userApi.updateProfile(currentUser.userId, formData);
 
       if (data.message === 'success') {
+        // Only the edited fields change; verification status etc. are kept.
         dispatch(
-          userLogin({
-            user: data.name,
-            phoneNumber: data.phoneNumber,
-            image: data.userImage,
-            userId: currentUser.userId,
-            email: currentUser.email,
-            loggedIn: true,
-          }),
+          profileUpdated({ user: data.name, phoneNumber: data.phoneNumber, image: data.userImage }),
         );
         setOriginalValues({
           name: values.name,
@@ -105,8 +97,7 @@ const EditProfile: React.FC<EditProfileProps> = ({ onUpdate }) => {
         toast.error(data.message);
       }
     } catch (error) {
-      console.log(error);
-      toast.error('An error occurred while updating the profile');
+      toast.error(errorMessage(error, 'Could not update the profile'));
     }
   };
 

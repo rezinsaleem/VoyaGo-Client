@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import Navbar from '../../Home/Navbar';
 import Swal from 'sweetalert2';
-import axiosRide from '../../../../service/axios/axiosRide';
+import { errorMessage, rideApi } from '../../../../api';
 import { RidePlanState } from '../../../../interfaces/interface';
 import { toast } from 'react-toastify';
 import RouteModal from '../../RideBooking/BookRide/RouteModal';
-import { useNavigate } from 'react-router-dom';
 
 const RidePlan = () => {
-  const navigate = useNavigate();
   const [selectedRide, setSelectedRide] = useState<RidePlanState | null>(null);
   const [endTimeFormat, setEndTimeFormat] = useState('');
   const [rideId, setRideId] = useState('');
@@ -24,8 +22,8 @@ const RidePlan = () => {
       const currentRide = JSON.parse(localStorage.getItem('currentRide') || '{}');
       const currentRideId = currentRide.rideId;
       setRideId(currentRideId);
-      const { data } = await axiosRide().get<RidePlanState>(`/getRide/${currentRideId}`);
-      console.log(data);
+      if (!currentRideId) return;
+      const data = await rideApi.get(currentRideId);
       if (data) {
         setSelectedRide(data);
         const startDate = new Date(data.rideDate);
@@ -52,7 +50,7 @@ const RidePlan = () => {
         toast.error('No Ride Found');
       }
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     }
   };
 
@@ -83,19 +81,15 @@ const RidePlan = () => {
 
   const fetchUpdate = async () => {
     try {
-      const { data } = await axiosRide().put(`/cancelRide/${rideId}`);
+      const data = await rideApi.cancel(rideId);
       if (data.message === 'success') {
-        toast.success('Ride Cancelled Successfully');
         Swal.fire('Cancelled!', 'Your ride has been cancelled.', 'success');
         setCancelled(true);
       } else {
-        toast.error('Failed to cancel the ride. Please try again.');
-        Swal.fire('Error!', 'Failed to cancel the ride. Please try again.', 'error');
+        Swal.fire('Error!', data.message || 'Failed to cancel the ride.', 'error');
       }
     } catch (error) {
-      console.error('Error cancelling the ride:', error);
-      toast.error('An error occurred. Please try again later.');
-      Swal.fire('Error!', 'An error occurred. Please try again later.', 'error');
+      Swal.fire('Error!', errorMessage(error), 'error');
     }
   };
 
@@ -238,28 +232,6 @@ const RidePlan = () => {
                 </p>
 
                 <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-
-                {/* Actions */}
-                {selectedRide.passengers.length === 0 && (
-                  <>
-                    <button
-                      className="flex items-center font-medium text-lg justify-between w-full text-left hover:bg-gray-100 rounded-lg p-3 transition-all duration-200"
-                      onClick={() =>
-                        navigate(
-                          `/edit-itinerary/${rideId}/${selectedRide.pricePerSeat}/${selectedRide.numSeats}`,
-                        )
-                      } // Navigate to the edit itinerary page
-                    >
-                      Edit your Itinerary Plans <span>›</span>
-                    </button>
-                    <button
-                      className="flex items-center font-medium text-lg justify-between w-full text-left hover:bg-gray-100 rounded-lg p-3 transition-all duration-200"
-                      onClick={() => navigate(`/edit-vehicle/${rideId}`)} // Navigate to the edit vehicle page
-                    >
-                      Edit Vehicle or Add Additional Info <span>›</span>
-                    </button>
-                  </>
-                )}
 
                 <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
 

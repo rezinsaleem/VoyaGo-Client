@@ -3,7 +3,7 @@ import * as Yup from 'yup';
 import { toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import Navbar from '../Home/Navbar';
-import axiosUser from '../../../service/axios/axiosUser';
+import { errorMessage, userApi } from '../../../api';
 import { useState } from 'react';
 import ForgotPassOtp from './ForgotPassOtp';
 
@@ -18,23 +18,19 @@ const ForgotPassword = () => {
       .required('Email is required'),
   });
 
-  const handleSubmit = async (values: { email: string }) => {
-    await forgotOtp(values.email);
-  };
-
-  const forgotOtp = async (email: string): Promise<void> => {
+  const handleSubmit = async ({ email }: { email: string }) => {
     try {
-      const { data } = await axiosUser().post('/forgotPassOtp', { email });
+      const data = await userApi.requestResetCode(email);
       if (data.message === 'success') {
-        toast.success('OTP sent Successfully');
+        // Same answer whether or not the email is registered.
+        toast.success('If this email has an account, a code is on its way');
         setEmail(email);
         setOtpPage(true);
       } else {
         toast.error(data.message);
       }
     } catch (error) {
-      const errorMessage = (error as Error).message || 'An unknown error occurred';
-      toast.error(errorMessage);
+      toast.error(errorMessage(error));
     }
   };
 

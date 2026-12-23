@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import axiosUser from '../../../service/axios/axiosUser';
+import { errorMessage, userApi } from '../../../api';
 import NewPassword from './NewPassword';
 
 const ForgotPassOtp = ({ email }: { email: string | null }) => {
@@ -47,51 +47,27 @@ const ForgotPassOtp = ({ email }: { email: string | null }) => {
   const handleResend = async () => {
     setOtp(new Array(4).fill(''));
     setTimeLeft(30);
-
-    const requestData = {
-      email: email,
-      name: 'User',
-    };
-
     try {
-      const { data } = await axiosUser().post('/resendOtp', requestData, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      if (data.message === 'success') {
-        toast.success('OTP sent Successfully');
-      } else {
-        toast.error('Failed to send OTP.');
-      }
+      // A new reset code (the old one stops working).
+      const data = await userApi.requestResetCode(email ?? '');
+      if (data.message === 'success') toast.success('A new code has been sent');
+      else toast.error(data.message);
     } catch (error) {
-      console.error('Error sending OTP:', error);
-      toast.error((error as Error).message + ' kkkk');
+      toast.error(errorMessage(error));
     }
   };
 
   const verifyOtp = async () => {
-    const otpValue = otp.join('');
-
-    const formData = {
-      email,
-      otp: otpValue,
-    };
     try {
-      const { data } = await axiosUser().post('/otpVerify', formData, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      if (data.message === 'success') {
-        toast.success('OTP matched Successfully');
+      const data = await userApi.verifyResetCode({ email: email ?? '', otp: otp.join('') });
+      if (data.message === 'success' && data.resetToken) {
         setResetToken(data.resetToken);
         setShowNewPassword(true);
       } else {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     }
   };
 

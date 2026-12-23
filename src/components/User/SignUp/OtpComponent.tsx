@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import axiosUser from '../../../service/axios/axiosUser';
-import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { userLogin } from '../../../service/redux/slices/userAuthSlice';
+import { errorMessage, userApi } from '../../../api';
+import { useAppDispatch } from '../../../service/redux/hooks';
+import { startUserSession } from '../../../service/redux/session';
 import { OtpComponentProps } from '../../../interfaces/interface';
 
 const OtpComponent: React.FC<OtpComponentProps> = ({ values }) => {
@@ -47,75 +47,41 @@ const OtpComponent: React.FC<OtpComponentProps> = ({ values }) => {
   const handleResend = async () => {
     setOtp(new Array(4).fill(''));
     setTimeLeft(30);
-
-    const requestData = {
-      email: values.email,
-      name: values.username,
-    };
-    console.log('Request Data for resendOtp:', requestData);
-
     try {
-      const { data } = await axiosUser().post('/resendOtp', requestData, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      if (data.message === 'success') {
-        toast.success('OTP sent Successfully');
-      } else {
-        toast.error('Failed to send OTP.');
-      }
+      const data = await userApi.resendSignupCode({ email: values.email, name: values.username });
+      if (data.message === 'success') toast.success('A new code has been sent');
+      else toast.error(data.message || 'Failed to send the code');
     } catch (error) {
-      console.error('Error sending OTP:', error);
-      toast.error((error as Error).message + ' kkkk');
+      toast.error(errorMessage(error));
     }
   };
 
   const verifyOtp = async () => {
-    const otpValue = otp.join('');
-
-    const formData = {
-      email: values.email,
-      name: values.username,
-      password: values.password,
-      phoneNumber: values.phoneNumber,
-      otp: otpValue,
-    };
     try {
-      const { data } = await axiosUser().post('/registerUser', formData, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
+      const data = await userApi.register({
+        email: values.email,
+        name: values.username,
+        password: values.password,
+        phoneNumber: values.phoneNumber,
+        userImage: '',
+        otp: otp.join(''),
       });
       if (data.message === 'Success') {
-        localStorage.setItem('userToken', data.token);
-        localStorage.setItem('refreshToken', data.refreshToken);
-        dispatch(
-          userLogin({
-            user: data.name,
-            userId: data._id,
-            email: data.email,
-            loggedIn: true,
-            image: '',
-            phoneNumber: data.phoneNumber,
-            isVerified: data.isVerified,
-          }),
-        );
-        toast.success('User registered successfully');
-        navigate('/signin');
+        dispatch(startUserSession(data));
+        toast.success('Welcome to VoyaGo!');
+        navigate('/');
       } else if (data.message === 'UserExist') {
-        toast.error('User Already Exists');
-      } else if (data.message === 'OTP does not match or is not found.') {
-        toast.error('OTP does not match or is not found.');
+        toast.error('An account with this email already exists');
       } else {
-        toast.error('User is not Registered, Please Sign Up!');
+        // e.g. wrong, expired or locked code: the server says which.
+        toast.error(data.message || 'Registration failed');
       }
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     }
   };
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   return (

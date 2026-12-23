@@ -1,11 +1,12 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../../Home/Navbar';
 import RideCard from './RideCard';
 import Sidebar from './Sidebar';
 import { motion } from 'framer-motion';
 import { Key, useEffect, useState } from 'react';
+import { rideApi, type RideSearch } from '../../../../api';
 import { Ride } from '../../../../interfaces/interface';
-import axiosRide from '../../../../service/axios/axiosRide';
+import { toast } from 'react-toastify';
 import ShimmerSidebar from './ShimmerSidebar';
 import ShimmerRideCard from './ShimmerRideCard';
 import Footer from '../../Home/Footer';
@@ -16,8 +17,10 @@ const RideResults = () => {
   const [sortedRides, setSortedRides] = useState<Ride[]>([]);
   const [loading, setLoading] = useState(true); // Loading state
   const location = useLocation();
-  const { searchData } = location.state || {};
-  const searchDate = new Date(searchData.date);
+  const navigate = useNavigate();
+  // Set by the search form; missing if this page is opened directly or reloaded.
+  const searchData: RideSearch | undefined = location.state?.searchData;
+  const searchDate = new Date(searchData?.date ?? Date.now());
 
   useEffect(() => {
     fetchRidesData();
@@ -25,19 +28,16 @@ const RideResults = () => {
   }, []);
 
   const fetchRidesData = async () => {
-    console.log(searchData, 'Search Data Received');
-
+    if (!searchData) {
+      navigate('/ride-home', { replace: true });
+      return;
+    }
     try {
-      const response = await axiosRide().post('/search-rides', searchData);
-      const data = response.data;
-
-      if (data) {
-        setRides(data);
-        setSortedRides(data); // Default sorting: earliest departure
-        console.log(data, 'Fetched Rides');
-      }
-    } catch (error) {
-      console.error('Error fetching rides:', error);
+      const data = await rideApi.search(searchData);
+      setRides(data);
+      setSortedRides(data); // nearest first, as returned
+    } catch {
+      toast.error('Could not load rides. Please try again.');
     } finally {
       setLoading(false); // Stop loading when API call completes
     }

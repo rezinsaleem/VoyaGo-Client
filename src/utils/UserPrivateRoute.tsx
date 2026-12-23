@@ -1,60 +1,47 @@
-import { useDispatch, useSelector } from 'react-redux';
+import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import axiosUser from '../service/axios/axiosUser';
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { userLogout } from '../service/redux/slices/userAuthSlice';
-import Loading from './Loading';
 import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { userApi } from '../api';
+import { useAppDispatch, useAppSelector } from '../service/redux/hooks';
+import { endUserSession } from '../service/redux/session';
+import Loading from './Loading';
 
+/**
+ * Renders signed-in pages. Checks once per session view that the account hasn't
+ * been blocked by an admin since sign-in; a blocked user is signed out.
+ */
 const UserPrivateRoute = () => {
-  const { loggedIn, userId } = useSelector(
-    (store: { user: { loggedIn: boolean; userId: string } }) => store.user,
-  );
-  const [isBlocked, setIsBlocked] = useState<boolean | null>(null);
-  const [loading, setLoading] = useState(true);
-  const dispatch = useDispatch();
-  const hasToastShown = useRef(false);
-
-  const fetchData = useCallback(async () => {
-    if (!loggedIn) return setLoading(false);
-    try {
-      const { data } = await axiosUser().get(`/isBlocked/${userId}`);
-      if (data.message === 'Blocked') {
-        if (!hasToastShown.current) {
-          toast.error('Your account has been blocked. Logging out...');
-          hasToastShown.current = true;
-        }
-        dispatch(userLogout());
-        setIsBlocked(true);
-      } else {
-        setIsBlocked(false);
-      }
-    } catch (error) {
-      console.error('Error fetching block status', error);
-      setIsBlocked(false);
-    } finally {
-      setLoading(false);
-    }
-  }, [dispatch, loggedIn, userId]);
+  const { loggedIn, userId } = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
+  const [checking, setChecking] = useState(loggedIn);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    if (!loggedIn) return;
+    let cancelled = false;
+    userApi
+      .accountStatus(userId)
+      .then(({ message }) => {
+        if (!cancelled && message === 'Blocked') {
+          toast.error('Your account has been blocked.');
+          dispatch(endUserSession());
+        }
+      })
+      // Network trouble shouldn't lock people out; the API still enforces auth.
+      .catch(() => undefined)
+      .finally(() => !cancelled && setChecking(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch, loggedIn, userId]);
 
-  if (loading) {
+  if (checking) {
     return (
       <div className="flex flex-row justify-center items-center h-screen">
         <Loading />
       </div>
     );
   }
-
-  if (!loggedIn || isBlocked) {
-    return <Navigate to="/signin" replace />;
-  }
-
-  return <Outlet />;
+  return loggedIn ? <Outlet /> : <Navigate to="/signin" replace />;
 };
 
 export default UserPrivateRoute;

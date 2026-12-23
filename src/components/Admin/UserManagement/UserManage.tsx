@@ -1,24 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Table, Button, Avatar, Pagination } from 'antd';
-import { axiosAdmin } from '../../../service/axios/axiosAdmin';
+import { adminApi, errorMessage, type AccountStatus, type AdminUser as User } from '../../../api';
 import { toast } from 'react-toastify';
-
-interface VerificationDetails {
-  govIdType: string;
-  govIdNumber: string;
-  document: string;
-}
-type AccountStatus = 'Blocked' | 'UnBlocked';
-interface User {
-  _id: string;
-  name: string;
-  email: string;
-  phoneNumber: number;
-  userImage: string;
-  accountStatus: AccountStatus;
-  isVerified: string;
-  verificationDetails: VerificationDetails;
-}
 
 const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
 const REGION = import.meta.env.VITE_AWS_S3_REGION;
@@ -36,25 +19,18 @@ const UserManage = () => {
   const fetchUserData = async () => {
     setLoading(true);
     try {
-      const { data } = await axiosAdmin().get<User[]>('/getUsers');
-      if (data) {
-        setUsers(data);
-      } else {
-        toast.error('No Users Found');
-      }
+      setUsers(await adminApi.users());
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleBlockUnblock = async (userId: string, currentStatus: 'Blocked' | 'UnBlocked') => {
+  const handleBlockUnblock = async (userId: string, currentStatus: AccountStatus) => {
     try {
       const newStatus = currentStatus === 'UnBlocked' ? 'Blocked' : 'UnBlocked';
-      const { data } = await axiosAdmin().put(`/users/${userId}/block-unblock`, {
-        accountStatus: newStatus,
-      });
+      const data = await adminApi.setAccountStatus(userId, newStatus);
       if (data.message === 'success') {
         toast.success(`User has been ${newStatus.toLowerCase()} successfully!`);
         fetchUserData();
@@ -62,7 +38,7 @@ const UserManage = () => {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error((error as Error).message + 'catch');
+      toast.error(errorMessage(error));
     }
   };
 

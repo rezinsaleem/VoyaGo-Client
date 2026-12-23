@@ -1,12 +1,13 @@
 import Navbar from '../../Home/Navbar';
 import { useState, useEffect } from 'react';
-import { APIProvider, Map, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
+import { Map, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { MapUnavailable, useMapsAvailable } from '../../../maps/availability';
 
 const RideRoute = () => {
   const position = { lat: 11.8747, lng: 75.3704 };
-  const apiKey = import.meta.env.VITE_GOOGLE_API;
+  const mapsAvailable = useMapsAvailable();
 
   return (
     <>
@@ -22,11 +23,13 @@ const RideRoute = () => {
         </motion.h1>
         <div className="w-full p-5">
           <div className="relative w-[100%] h-[100vh]">
-            <APIProvider apiKey={apiKey}>
+            {mapsAvailable ? (
               <Map defaultCenter={position} defaultZoom={15} fullscreenControl={false}>
                 <Directions />
               </Map>
-            </APIProvider>
+            ) : (
+              <MapUnavailable />
+            )}
           </div>
         </div>
       </div>

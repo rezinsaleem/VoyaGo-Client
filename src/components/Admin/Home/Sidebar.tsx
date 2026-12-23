@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
+import { FaChartLine, FaCheckCircle, FaCogs, FaTachometerAlt, FaUsers } from 'react-icons/fa';
 import { SidebarProps } from '../../../interfaces/interface';
 
 const Sidebar = ({ selectedOption, setSelectedOption }: SidebarProps) => {
   const options = [
-    { name: 'Dashboard', icon: 'fas fa-chart-line', path: '/admin/dashboard' },
-    { name: 'User Management', icon: 'fas fa-users', path: '/admin/user-management' },
-    { name: 'Ride Management', icon: 'fas fa-tachometer-alt', path: '/admin/ride-management' },
-    { name: 'Report/Complaints', icon: 'fas fa-cogs', path: '/admin/dashboard' },
-    { name: 'ID Approval', icon: 'fas fa-check-circle', path: '/admin/ID-approval' },
+    { name: 'Dashboard', icon: FaChartLine, path: '/admin/dashboard' },
+    { name: 'User Management', icon: FaUsers, path: '/admin/user-management' },
+    { name: 'Ride Management', icon: FaTachometerAlt, path: '/admin/ride-management' },
+    { name: 'Report/Complaints', icon: FaCogs, path: '/admin/dashboard' },
+    { name: 'ID Approval', icon: FaCheckCircle, path: '/admin/ID-approval' },
   ];
 
   return (
@@ -23,7 +24,7 @@ const Sidebar = ({ selectedOption, setSelectedOption }: SidebarProps) => {
               : 'hover:bg-blue-100'
           }`}
         >
-          <i className={`${option.icon} text-xl`}></i>
+          <option.icon aria-hidden className="text-xl" />
           <span className="text-lg">{option.name}</span>
         </Link>
       ))}

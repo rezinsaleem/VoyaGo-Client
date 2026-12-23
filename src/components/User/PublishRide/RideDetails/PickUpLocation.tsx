@@ -1,15 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { APIProvider, Map, Marker, InfoWindow } from '@vis.gl/react-google-maps';
+import { Map, Marker, InfoWindow, useMap } from '@vis.gl/react-google-maps';
 import { motion } from 'framer-motion';
-import usePlacesAutocomplete, { getGeocode, getLatLng } from 'use-places-autocomplete';
-import {
-  Combobox,
-  ComboboxInput,
-  ComboboxPopover,
-  ComboboxList,
-  ComboboxOption,
-} from '@reach/combobox';
-import '@reach/combobox/styles.css';
+import PlacesAutocomplete from '../../../maps/PlacesAutocomplete';
+import type { SelectedPlace } from '../../../maps/placeSearch';
+import { MapUnavailable, useMapsAvailable } from '../../../maps/availability';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import Navbar from '../../Home/Navbar';
@@ -28,16 +22,8 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
   const [position, setPosition] = useState({ lat: 11.8747, lng: 75.3704 });
   const [open, setOpen] = useState(false);
   const [address, setAddress] = useState('');
-  const apiKey = import.meta.env.VITE_GOOGLE_API;
   const hasSelectedLocation = useRef(false);
-
-  const {
-    ready,
-    value,
-    setValue,
-    suggestions: { status, data },
-    clearSuggestions,
-  } = usePlacesAutocomplete();
+  const mapsAvailable = useMapsAvailable();
 
   useEffect(() => {
     if (navigator.geolocation && !hasSelectedLocation.current) {
@@ -50,9 +36,8 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
             });
           }
         },
-        (error) => {
-          console.error('Error getting location:', error);
-        },
+        // Denied or unavailable: keep the default centre.
+        () => undefined,
         {
           enableHighAccuracy: true,
           timeout: 10000,
@@ -63,8 +48,6 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
       return () => {
         navigator.geolocation.clearWatch(watchId);
       };
-    } else {
-      console.error('Geolocation is not supported by this browser.');
     }
   }, []);
 
@@ -83,37 +66,20 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
     });
   };
 
-  const handleSelect = async (address: string) => {
-    setValue(address, false);
-    clearSuggestions();
-    try {
-      const results = await getGeocode({ address });
-      const { lat, lng } = await getLatLng(results[0]);
-      setPosition({ lat, lng });
-      setAddress(address);
-      hasSelectedLocation.current = true;
-      setOpen(true);
-    } catch (error) {
-      MySwal.fire({
-        title: 'Error',
-        text: 'Could not fetch location data. Please try again.',
-        icon: 'error',
-      });
-      console.log(error);
-    }
+  const handleSelect = ({ address, lat, lng }: SelectedPlace) => {
+    setPosition({ lat, lng });
+    setAddress(address);
+    hasSelectedLocation.current = true;
+    setOpen(true);
   };
 
-  const handleContinue = async () => {
-    await localStorage.setItem(
+  const handleContinue = () => {
+    if (!address) return;
+    localStorage.setItem(
       storageKey,
-      JSON.stringify({
-        lat: position.lat,
-        lng: position.lng,
-        address: address,
-      }),
+      JSON.stringify({ lat: position.lat, lng: position.lng, address }),
     );
     navigate(navigateRoute);
-    console.log('Location details saved:', { lat: position.lat, lng: position.lng, address });
   };
 
   return (
@@ -135,32 +101,19 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
           >
             why exact location?
           </button>
-          <Combobox onSelect={handleSelect}>
-            <ComboboxInput
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              disabled={!ready}
-              className="combobox-input w-full text-gray-600 font-semibold p-3 py-4 border border-gray-300 rounded-md"
-              placeholder="Enter the address"
-            />
-            <ComboboxPopover>
-              <ComboboxList>
-                {status === 'OK' &&
-                  data.map(({ place_id, description }) => (
-                    <ComboboxOption
-                      key={place_id}
-                      value={description}
-                      className=" bg-blue-50 text-lg text-gray-700 font-semibold"
-                    />
-                  ))}
-              </ComboboxList>
-            </ComboboxPopover>
-          </Combobox>
+          <PlacesAutocomplete
+            label={heading}
+            placeholder="Enter the address"
+            className="w-full text-gray-600 font-semibold p-3 py-4 border border-gray-300 rounded-md"
+            onSelect={handleSelect}
+            onClear={() => setAddress('')}
+          />
           <div className="flex justify-center mt-1">
             <button
-              className={`bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-medium py-3 px-4 w-[200px] shadow-lg rounded-full transition duration-300 ease-in-out transform hover:scale-105 mt-10 ${!value ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-medium py-3 px-4 w-[200px] shadow-lg rounded-full transition duration-300 ease-in-out transform hover:scale-105 mt-10 ${!address ? 'opacity-50 cursor-not-allowed' : ''}`}
               onClick={handleContinue}
-              disabled={!value}
+              // Only once a suggested place is picked: typed text alone has no coordinates.
+              disabled={!address}
             >
               continue
             </button>
@@ -169,8 +122,9 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
 
         <div className="w-1/2 p-5">
           <div className="w-[100%] h-[100vh]">
-            <APIProvider apiKey={apiKey}>
+            {mapsAvailable ? (
               <Map defaultCenter={position} defaultZoom={12}>
+                <PanTo position={position} />
                 <Marker position={position} onClick={() => setOpen(true)} />
                 {open && (
                   <InfoWindow position={position} onCloseClick={() => setOpen(false)}>
@@ -180,7 +134,9 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
                   </InfoWindow>
                 )}
               </Map>
-            </APIProvider>
+            ) : (
+              <MapUnavailable />
+            )}
           </div>
         </div>
       </div>
@@ -189,3 +145,12 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
 };
 
 export default PickUpLocation;
+
+/** Moves the (uncontrolled) map to follow the selected position. */
+function PanTo({ position }: { position: google.maps.LatLngLiteral }) {
+  const map = useMap();
+  useEffect(() => {
+    map?.panTo(position);
+  }, [map, position]);
+  return null;
+}

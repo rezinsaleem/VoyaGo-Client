@@ -2,26 +2,10 @@ import { useEffect, useState } from 'react';
 import Sidebar from '../Home/Sidebar';
 import Navbar from '../Home/Navbar';
 import { useNavigate, useParams } from 'react-router-dom';
-import { axiosAdmin } from '../../../service/axios/axiosAdmin';
+import { adminApi, errorMessage, type AdminUser as User } from '../../../api';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import 'animate.css';
-
-interface User {
-  _id: string;
-  name: string;
-  email: string;
-  phoneNumber: number;
-  userImage: string;
-  isVerified: string;
-  verificationDetails: VerificationDetails;
-}
-
-interface VerificationDetails {
-  govIdType: string;
-  govIdNumber: string;
-  document: string;
-}
 
 const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
 const REGION = import.meta.env.VITE_AWS_S3_REGION;
@@ -39,11 +23,9 @@ const UserDetails = () => {
 
   const fetchUser = async () => {
     try {
-      const { data } = await axiosAdmin().get(`/getUser/${id}`);
-      console.log(data, 'user');
-      setUser(data);
+      setUser(await adminApi.user(id!));
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     }
   };
 
@@ -93,10 +75,7 @@ const UserDetails = () => {
     }
 
     try {
-      const { data } = await axiosAdmin().post(`/user/${id}/verification`, {
-        action,
-        reason,
-      });
+      const data = await adminApi.decideVerification(id!, action, reason);
       if (data.message === 'verified') {
         toast.success(`User Verified successfully!`);
         navigate('/admin/ID-approval');
@@ -107,7 +86,7 @@ const UserDetails = () => {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     }
   };
 
@@ -161,22 +140,22 @@ const UserDetails = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <h2 className="text-lg font-semibold">Gov ID Type</h2>
-                    <p className="text-gray-700">{user.verificationDetails.govIdType}</p>
+                    <p className="text-gray-700">{user.verificationDetails?.govIdType}</p>
                   </div>
 
                   <div>
                     <h2 className="text-lg font-semibold">Gov ID Number</h2>
-                    <p className="text-gray-700">{user.verificationDetails.govIdNumber}</p>
+                    <p className="text-gray-700">{user.verificationDetails?.govIdNumber}</p>
                   </div>
 
                   <div className="col-span-2">
                     <h2 className="text-lg font-semibold">Document</h2>
-                    {user.verificationDetails.document && (
+                    {user.verificationDetails?.document && (
                       <img
                         className="w-[500px] h-auto rounded-md"
                         src={
                           user?.verificationDetails?.document
-                            ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${user.verificationDetails.document}`
+                            ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${user.verificationDetails?.document}`
                             : 'image'
                         }
                       />

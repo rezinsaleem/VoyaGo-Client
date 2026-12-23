@@ -1,150 +1,97 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import '@fortawesome/fontawesome-free/css/all.min.css';
-import 'react-toastify/dist/ReactToastify.css';
-
-// Importing pages
-import HomePage from './pages/user/HomePage';
-import SignUpPage from './pages/user/SignUpPage';
-import SignInPage from './pages/user/SignInPage';
-import AdminLoginPage from './pages/admin/AdminLoginPage';
-import AdminHomePage from './pages/admin/AdminHomePage';
-import UserProfilePage from './pages/user/UserProfilePage';
-import UserForgotPassword from './pages/user/UserForgotPassword';
-
-// Redux hooks
-import { useSelector } from 'react-redux';
-import AdminUsersPage from './pages/admin/AdminUsersPage';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import MapsLayout from './components/maps/MapsLayout';
+import AdminPrivateRoute from './utils/AdminPrivateRoute';
+import GuestRoute from './utils/GuestRoute';
+import Loading from './utils/Loading';
 import UserPrivateRoute from './utils/UserPrivateRoute';
-import AdminIdApprovalPage from './pages/admin/AdminIdApprovalPage';
-import AdminUserIdPage from './pages/admin/AdminUserIdPage';
-import PublishRidePage from './pages/user/PublishRidePage';
-import RidePickUpPage from './pages/user/RidePickUpPage';
-import RideDropOffPage from './pages/user/RideDropOffPage';
-import RideRoutePage from './pages/user/RideRoutePage';
-import RideDatePage from './pages/user/RideDatePage';
-import RideVehiclePage from './pages/user/RideVehiclePage';
-import RideHomePage from './pages/user/RideHomePage';
-import RideCompletePage from './pages/user/RideCompletePage';
-import RidePlanPage from './pages/user/RidePlanPage';
-import AdminRidesPage from './pages/admin/AdminRidesPage';
-import RideResultsPage from './pages/user/RideResultsPage';
-import RideOverviewPage from './pages/user/RideOverviewPage';
-import EditVehicle from './components/User/PublishRide/RideDetails/EditVehicle';
-import EditItenary from './components/User/PublishRide/RideDetails/EditItenary';
-import { UserInboxPage } from './pages/user/UserInboxPage';
+
+// Each page is its own chunk: visitors download only what the page they open needs.
+const HomePage = lazy(() => import('./pages/user/HomePage'));
+const SignInPage = lazy(() => import('./pages/user/SignInPage'));
+const SignUpPage = lazy(() => import('./pages/user/SignUpPage'));
+const UserForgotPassword = lazy(() => import('./pages/user/UserForgotPassword'));
+
+const RideHomePage = lazy(() => import('./pages/user/RideHomePage'));
+const RideResultsPage = lazy(() => import('./pages/user/RideResultsPage'));
+const RideOverviewPage = lazy(() => import('./pages/user/RideOverviewPage'));
+const UserProfilePage = lazy(() => import('./pages/user/UserProfilePage'));
+const UserInboxPage = lazy(() =>
+  import('./pages/user/UserInboxPage').then((m) => ({ default: m.UserInboxPage })),
+);
+
+const PublishRidePage = lazy(() => import('./pages/user/PublishRidePage'));
+const RidePickUpPage = lazy(() => import('./pages/user/RidePickUpPage'));
+const RideDropOffPage = lazy(() => import('./pages/user/RideDropOffPage'));
+const RideRoutePage = lazy(() => import('./pages/user/RideRoutePage'));
+const RideDatePage = lazy(() => import('./pages/user/RideDatePage'));
+const RideVehiclePage = lazy(() => import('./pages/user/RideVehiclePage'));
+const RideCompletePage = lazy(() => import('./pages/user/RideCompletePage'));
+const RidePlanPage = lazy(() => import('./pages/user/RidePlanPage'));
+
+const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
+const AdminHomePage = lazy(() => import('./pages/admin/AdminHomePage'));
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
+const AdminRidesPage = lazy(() => import('./pages/admin/AdminRidesPage'));
+const AdminIdApprovalPage = lazy(() => import('./pages/admin/AdminIdApprovalPage'));
+const AdminUserIdPage = lazy(() => import('./pages/admin/AdminUserIdPage'));
+
+const PageLoading = () => (
+  <div className="flex h-screen items-center justify-center" role="status" aria-label="Loading">
+    <Loading />
+  </div>
+);
 
 function App() {
-  // Getting user and admin login state from Redux store
-  const user = useSelector((store: { user: { loggedIn: boolean } }) => store.user.loggedIn);
-  const admin = useSelector((store: { admin: { loggedIn: boolean } }) => store.admin.loggedIn);
-
   return (
-    <Router>
-      <div>
+    <BrowserRouter>
+      <Suspense fallback={<PageLoading />}>
         <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={user ? <Navigate to="/ride-home" /> : <HomePage />} />
-          <Route path="/signin" element={user ? <Navigate to="/" /> : <SignInPage />} />
-          <Route path="/signup" element={user ? <Navigate to="/" /> : <SignUpPage />} />
-          <Route
-            path="/forgot-password"
-            element={user ? <Navigate to="/" /> : <UserForgotPassword />}
-          />
-
-          <Route path="" element={<UserPrivateRoute />}>
-            <Route path="/" element={user ? <Navigate to="/ride-home" /> : <HomePage />} />
-            <Route
-              path="/profile"
-              element={user ? <UserProfilePage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/publish-ride"
-              element={user ? <PublishRidePage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/ride-pickup"
-              element={user ? <RidePickUpPage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/ride-dropoff"
-              element={user ? <RideDropOffPage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/ride-route"
-              element={user ? <RideRoutePage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/ride-details"
-              element={user ? <RideDatePage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/ride-vehicle"
-              element={user ? <RideVehiclePage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/ride-complete"
-              element={user ? <RideCompletePage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/ride-plan"
-              element={user ? <RidePlanPage /> : <Navigate to="/signin" />}
-            />
-
-            <Route
-              path="/ride-home"
-              element={user ? <RideHomePage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/ride-results"
-              element={user ? <RideResultsPage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/ride-overview"
-              element={user ? <RideOverviewPage /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/edit-vehicle/:id"
-              element={user ? <EditVehicle /> : <Navigate to="/signin" />}
-            />
-            <Route
-              path="/edit-itinerary/:rideId/:pricePerSeat/:numSeats"
-              element={user ? <EditItenary /> : <Navigate to="/signin" />}
-            />
-
-            <Route
-              path="/inbox/:riderDetails?"
-              element={user ? <UserInboxPage /> : <Navigate to="/signin" />}
-            />
+          {/* Signed-out visitors */}
+          <Route element={<GuestRoute redirectTo="/ride-home" />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/signin" element={<SignInPage />} />
+            <Route path="/signup" element={<SignUpPage />} />
+            <Route path="/forgot-password" element={<UserForgotPassword />} />
           </Route>
 
-          {/* Admin Protected Routes */}
-          <Route
-            path="/admin"
-            element={admin ? <Navigate to="/admin/dashboard" /> : <AdminLoginPage />}
-          />
-          <Route
-            path="/admin/dashboard"
-            element={admin ? <AdminHomePage /> : <Navigate to="/admin" />}
-          />
-          <Route
-            path="/admin/user-management"
-            element={admin ? <AdminUsersPage /> : <Navigate to={'/admin'} />}
-          />
-          <Route
-            path="/admin/ride-management"
-            element={admin ? <AdminRidesPage /> : <Navigate to={'/admin'} />}
-          />
-          <Route
-            path="/admin/ID-approval"
-            element={admin ? <AdminIdApprovalPage /> : <Navigate to={'/admin'} />}
-          />
-          <Route
-            path="/admin/users/:id"
-            element={admin ? <AdminUserIdPage /> : <Navigate to={'/admin'} />}
-          />
+          {/* Signed-in users */}
+          <Route element={<UserPrivateRoute />}>
+            <Route path="/profile" element={<UserProfilePage />} />
+            <Route path="/inbox/:riderDetails?" element={<UserInboxPage />} />
+            <Route path="/ride-results" element={<RideResultsPage />} />
+            <Route path="/ride-overview" element={<RideOverviewPage />} />
+            <Route path="/publish-ride" element={<PublishRidePage />} />
+            <Route path="/ride-details" element={<RideDatePage />} />
+            <Route path="/ride-vehicle" element={<RideVehiclePage />} />
+            <Route path="/ride-complete" element={<RideCompletePage />} />
+            <Route path="/ride-plan" element={<RidePlanPage />} />
+
+            {/* Pages with maps or place search load the Google Maps API */}
+            <Route element={<MapsLayout />}>
+              <Route path="/ride-home" element={<RideHomePage />} />
+              <Route path="/ride-pickup" element={<RidePickUpPage />} />
+              <Route path="/ride-dropoff" element={<RideDropOffPage />} />
+              <Route path="/ride-route" element={<RideRoutePage />} />
+            </Route>
+          </Route>
+
+          {/* Admin */}
+          <Route element={<GuestRoute area="admin" redirectTo="/admin/dashboard" />}>
+            <Route path="/admin" element={<AdminLoginPage />} />
+          </Route>
+          <Route path="/admin" element={<AdminPrivateRoute />}>
+            <Route path="dashboard" element={<AdminHomePage />} />
+            <Route path="user-management" element={<AdminUsersPage />} />
+            <Route path="ride-management" element={<AdminRidesPage />} />
+            <Route path="ID-approval" element={<AdminIdApprovalPage />} />
+            <Route path="users/:id" element={<AdminUserIdPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </div>
-    </Router>
+      </Suspense>
+    </BrowserRouter>
   );
 }
 

@@ -1,9 +1,9 @@
 import * as Yup from 'yup';
 import { ErrorMessage, Field, Formik, Form } from 'formik'; // Use Formik's Form
 import Select from 'react-select';
-import axiosUser from '../../../service/axios/axiosUser';
+import { errorMessage, userApi } from '../../../api';
 import { useDispatch, useSelector } from 'react-redux';
-import { userLogin } from '../../../service/redux/slices/userAuthSlice';
+import { profileUpdated } from '../../../service/redux/slices/userAuthSlice';
 import { toast } from 'react-toastify';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { UserState } from '../../../interfaces/interface';
@@ -33,31 +33,15 @@ const VerifyID = () => {
       if (values.document) {
         formData.append('document', values.document);
       }
-      try {
-        const { data } = await axiosUser().post(`/verifyUser/${user.userId}`, formData, {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        });
-        if (data.message === 'success') {
-          console.log(data.isVerified);
-          // Set isVerified to 'pending' after successful submission
-          dispatch(
-            userLogin({
-              ...user,
-              isVerified: 'pending', // Update to 'pending'
-            }),
-          );
-          console.log(user);
-          toast.success('Verification Requested successfully');
-        } else {
-          toast.error(data.message);
-        }
-      } catch (error) {
-        toast.error((error as Error).message);
+      const data = await userApi.submitVerification(user.userId, formData);
+      if (data.message === 'success') {
+        dispatch(profileUpdated({ isVerified: 'pending' }));
+        toast.success('Verification requested. An admin will review it.');
+      } else {
+        toast.error(data.message);
       }
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(errorMessage(error));
     }
   };
 

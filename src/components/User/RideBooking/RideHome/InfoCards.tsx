@@ -1,3 +1,4 @@
+import { FaBolt, FaCar, FaIdCard } from 'react-icons/fa';
 import React from 'react';
 
 interface InfoCardProps {
@@ -20,17 +21,17 @@ const InfoCards: React.FC = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-8 mt-[60px] mb-[55px]">
       <InfoCard
-        icon={<i className="fas fa-car" />}
+        icon={<FaCar aria-hidden />}
         title="Your pick of rides at low prices"
         description="No matter where you're going, by bus or carpool, find the perfect ride from our wide range of destinations."
       />
       <InfoCard
-        icon={<i className="fas fa-id-card" />}
+        icon={<FaIdCard aria-hidden />}
         title="Trust who you travel with"
         description="We take the time to get to know each of our members and bus partners for a secure experience."
       />
       <InfoCard
-        icon={<i className="fas fa-bolt" />}
+        icon={<FaBolt aria-hidden />}
         title="Scroll, click, tap and go!"
         description="Booking a ride has never been easier! Use our app to find a ride in minutes."
       />

@@ -1,48 +1,45 @@
-import { createContext, useContext, useEffect, useMemo, ReactNode } from 'react';
-import { connectSocket, disconnectSocket } from '../socketUtils';
-import { Socket } from 'socket.io-client';
-import { useSelector } from 'react-redux';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { io, Socket } from 'socket.io-client';
+import { tokens, type UserTokens } from '../api/tokens';
+import { useAppSelector } from '../service/redux/hooks';
 
-interface SocketContextType {
-  socket: Socket | null;
-}
+const SocketContext = createContext<Socket | null | undefined>(undefined);
 
-const SocketContext = createContext<SocketContextType | undefined>(undefined);
-
-interface SocketProviderProps {
-  children: ReactNode;
-}
-
-export const SocketProvider = ({ children }: SocketProviderProps): JSX.Element => {
-  const { userId } = useSelector((store: { user: { userId: string } }) => store.user);
-
-  const socket = useMemo(() => {
-    const token = localStorage.getItem('userToken');
-    const refreshToken = localStorage.getItem('refreshToken');
-
-    if (token && refreshToken) {
-      return connectSocket(token, refreshToken);
-    }
-    return null;
-  }, [userId]);
+/**
+ * One Socket.IO connection per signed-in user, opened on sign-in and closed on
+ * sign-out. If the access token expired, the server refreshes the session during
+ * the handshake and sends the new pair as `newTokens`, which is stored here.
+ */
+export const SocketProvider = ({ children }: { children: ReactNode }) => {
+  const userId = useAppSelector((state) => state.user.userId);
+  const [socket, setSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
-    return () => {
-      if (socket) {
-        socket.off(); // Remove all listeners on cleanup to avoid memory leaks
-      }
-      disconnectSocket();
-    };
-  }, [socket]);
+    const token = tokens.userAccess();
+    const refreshToken = tokens.userRefresh();
+    if (!userId || !token || !refreshToken) return;
 
-  return <SocketContext.Provider value={{ socket }}>{children}</SocketContext.Provider>;
+    const connection = io(import.meta.env.VITE_SOCKET_BASE_URL, {
+      transports: ['websocket'],
+      // A function, so reconnects send the latest tokens rather than the first ones.
+      auth: (cb) => cb({ token: tokens.userAccess(), refreshToken: tokens.userRefresh() }),
+    });
+    connection.on('newTokens', (next: UserTokens) => tokens.setUser(next));
+    setSocket(connection);
+
+    return () => {
+      connection.removeAllListeners();
+      connection.disconnect();
+      setSocket(null);
+    };
+  }, [userId]);
+
+  return <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>;
 };
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const useSocket = (): Socket | null => {
-  const context = useContext(SocketContext);
-  if (!context) {
-    throw new Error('useSocket must be used within a SocketProvider');
-  }
-  return context.socket;
+  const socket = useContext(SocketContext);
+  if (socket === undefined) throw new Error('useSocket must be used within a SocketProvider');
+  return socket;
 };
