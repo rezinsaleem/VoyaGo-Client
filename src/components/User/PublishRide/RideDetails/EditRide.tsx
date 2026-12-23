@@ -160,7 +160,7 @@ function EditForm({ ride }: { ride: Ride }) {
       });
       if (result.scheduleChanged && result.seatsBooked > 0) {
         toast.info(
-          `Saved. ${result.seatsBooked} ${result.seatsBooked === 1 ? 'passenger has' : 'passengers have'} booked: message them about the new time.`,
+          `Saved. ${result.seatsBooked} ${result.seatsBooked === 1 ? 'passenger has' : 'passengers have'} booked. We have emailed them the new time.`,
         );
       } else {
         toast.success('Your ride is updated.');
