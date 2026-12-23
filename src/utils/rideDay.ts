@@ -12,3 +12,7 @@ export const dayLabel = (iso: string | Date, weekday: 'long' | 'short' = 'long')
     month: 'long',
     timeZone: 'UTC',
   });
+
+/** Today's key, as a ride day: the local calendar date (not the UTC one). */
+export const todayKey = (now = new Date()) =>
+  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;

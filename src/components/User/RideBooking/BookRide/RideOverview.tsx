@@ -14,7 +14,7 @@ import Button from '../../../ui/Button';
 import Reveal from '../../../ui/Reveal';
 import RouteStops, { Stop } from '../../../ui/RouteStops';
 import Status from '../../../ui/Status';
-import { rideStatus } from '../../../ui/rideStatus';
+import { seats, statusOf } from '../../../ui/rideStatus';
 import Footer from '../../Home/Footer';
 import Navbar from '../../Home/Navbar';
 
@@ -42,8 +42,8 @@ const RideOverview = () => {
   if (!ride) return <Navigate to="/ride-home" replace />;
 
   const driver = ride.riderDetails;
-  const seatsLeft = ride.numSeats - ride.passengers.length;
-  const status = rideStatus(seatsLeft, ride.numSeats, ride.status === 'cancelled');
+  const { left: seatsLeft, total: seatsTotal } = seats(ride);
+  const status = statusOf(ride);
   const bookable = status === 'open' || status === 'filling';
   const isOwnRide = ride.riderId === user.userId;
   const from = splitPlace(ride.start_address).name;
@@ -150,7 +150,7 @@ const RideOverview = () => {
                 ['Car', ride.car],
                 ['Distance', ride.distance],
                 ['Duration', ride.duration],
-                ['Seats left', `${Math.max(seatsLeft, 0)} of ${ride.numSeats}`],
+                ['Seats left', `${seatsLeft} of ${seatsTotal}`],
               ].map(([k, v]) => (
                 <div key={k} className="border-b-[3px] border-tar p-4 md:border-b-0">
                   <dt className="field-label">{k}</dt>

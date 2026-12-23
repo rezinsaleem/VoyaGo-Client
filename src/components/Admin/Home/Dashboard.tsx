@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { adminApi, errorMessage, type AdminUser, type Ride } from '../../../api';
 import { splitPlace } from '../../../utils/place';
-import { dayKey, dayLabel } from '../../../utils/rideDay';
+import { dayKey, dayLabel, todayKey } from '../../../utils/rideDay';
 import { departureTime } from '../../../utils/rideTime';
 import Reveal from '../../ui/Reveal';
+import { seats } from '../../ui/rideStatus';
 import AdminShell from '../AdminShell';
 
 const inr = new Intl.NumberFormat('en-IN');
@@ -63,14 +64,14 @@ const Dashboard = () => {
     );
   }
 
-  const today = dayKey(new Date());
+  const today = todayKey();
   const upcoming = rides
     .filter((r) => dayKey(r.rideDate) >= today)
     .sort((a, b) => new Date(a.rideDate).getTime() - new Date(b.rideDate).getTime());
   const pending = users.filter((u) => u.isVerified === 'pending');
   const verified = users.filter((u) => u.isVerified === 'true').length;
   const seatsBooked = rides.reduce((n, r) => n + r.passengers.length, 0);
-  const seatsOffered = rides.reduce((n, r) => n + r.numSeats, 0);
+  const seatsOffered = rides.reduce((n, r) => n + seats(r).total, 0);
   const fares = rides.reduce((n, r) => n + r.passengers.length * r.pricePerSeat, 0);
 
   return (
@@ -151,7 +152,7 @@ const Dashboard = () => {
                     {splitPlace(r.start_address).name} → {splitPlace(r.end_address).name}
                   </span>
                   <span className="figures order-2 text-right text-sm text-tar/70 sm:order-3">
-                    {r.passengers.length}/{r.numSeats} booked
+                    {seats(r).booked}/{seats(r).total} booked
                   </span>
                 </li>
               ))}

@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { adminApi, errorMessage, type Ride } from '../../../api';
 import { splitPlace } from '../../../utils/place';
-import { dayLabel, dayKey } from '../../../utils/rideDay';
+import { dayKey, dayLabel, todayKey } from '../../../utils/rideDay';
 import { departureTime } from '../../../utils/rideTime';
 import DataTable, { type Column } from '../../ui/DataTable';
 import Status from '../../ui/Status';
-import { rideStatus } from '../../ui/rideStatus';
+import { seats, statusOf } from '../../ui/rideStatus';
 import AdminShell from '../AdminShell';
 
 const RideManage = () => {
@@ -22,7 +22,7 @@ const RideManage = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  const today = dayKey(new Date());
+  const today = todayKey();
   const shown = rides.filter((r) =>
     when === 'all'
       ? true
@@ -56,19 +56,13 @@ const RideManage = () => {
     {
       key: 'seats',
       header: 'Booked',
-      sort: (a, b) => a.passengers.length / a.numSeats - b.passengers.length / b.numSeats,
+      sort: (a, b) => seats(a).booked / seats(a).total - seats(b).booked / seats(b).total,
       render: (r) => (
         <span className="flex items-center gap-3">
           <span className="figures">
-            {r.passengers.length}/{r.numSeats}
+            {seats(r).booked}/{seats(r).total}
           </span>
-          <Status
-            word={rideStatus(
-              r.numSeats - r.passengers.length,
-              r.numSeats,
-              r.status === 'cancelled',
-            )}
-          />
+          <Status word={statusOf(r)} />
         </span>
       ),
     },

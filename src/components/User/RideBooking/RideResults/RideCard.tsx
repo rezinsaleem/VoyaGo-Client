@@ -4,13 +4,13 @@ import { avatarUrl } from '../../../../utils/avatar';
 import { distanceFrom, splitPlace } from '../../../../utils/place';
 import { arrivalTime, departureTime } from '../../../../utils/rideTime';
 import Status from '../../../ui/Status';
-import { rideStatus } from '../../../ui/rideStatus';
+import { seats, statusOf } from '../../../ui/rideStatus';
 
 /** One ride in the results, painted as a ticket: times and places, price, the driver. */
 const RideCard: React.FC<{ ride: Ride }> = ({ ride }) => {
   const navigate = useNavigate();
-  const seatsLeft = ride.numSeats - ride.passengers.length;
-  const status = rideStatus(seatsLeft, ride.numSeats, ride.status === 'cancelled');
+  const { left: seatsLeft } = seats(ride);
+  const status = statusOf(ride);
   const bookable = status === 'open' || status === 'filling';
   const from = splitPlace(ride.start_address);
   const to = splitPlace(ride.end_address);
