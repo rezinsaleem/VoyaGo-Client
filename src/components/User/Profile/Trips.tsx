@@ -123,11 +123,17 @@ function TripRow({ ride, past }: { ride: UserRide; past: boolean }) {
   // Past rides only call out a cancellation; their seats no longer matter.
   const word = cancelled ? 'cancelled' : past ? null : rideStatus(ride.seatsLeft, total);
 
+  const refund =
+    ride.refundStatus === 'refunded'
+      ? ' · Refunded in full'
+      : ride.refundStatus
+        ? ' · Refund on its way'
+        : '';
   const who = driving
     ? `You drive · ${ride.seatsBooked} of ${total} seats booked`
     : `You booked ${ride.mySeats} ${ride.mySeats === 1 ? 'seat' : 'seats'}${
         ride.driver ? ` · with ${ride.driver.name}` : ''
-      }`;
+      }${refund}`;
 
   return (
     <li className="grid gap-x-6 gap-y-2 p-5 sm:grid-cols-[9.5rem_1fr_auto] sm:items-center">

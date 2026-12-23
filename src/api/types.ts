@@ -81,6 +81,13 @@ export interface RideEdit {
   additionalInfo: string;
 }
 
+/** A driver's cancellation: every paid seat is refunded in full. */
+export interface CancelResult extends MessageResponse {
+  refunded?: number;
+  /** Refunds that failed for now; the server retries them. */
+  refundsPending?: number;
+}
+
 export interface RideEditResult extends MessageResponse {
   seatsBooked: number;
   scheduleChanged: boolean;
@@ -101,6 +108,8 @@ export interface UserRide {
   seatsBooked: number;
   /** Seats you booked; 0 when you drive. */
   mySeats: number;
+  /** On a cancelled ride you booked: where your refund stands. */
+  refundStatus?: '' | 'pending' | 'processing' | 'refunded' | 'failed';
   status: 'available' | 'cancelled';
   riderId: string;
   /** Only on rides you booked. */

@@ -1,5 +1,6 @@
 import { createClient } from './http';
 import type {
+  CancelResult,
   MessageResponse,
   PaymentConfirmation,
   PaymentOrder,
@@ -26,7 +27,8 @@ export const rideApi = {
   /** The driver changes their ride; the server says what is locked once booked. */
   update: async (rideId: string, changes: RideEdit) =>
     (await http.put<RideEditResult>(`/updateRide/${rideId}`, changes)).data,
-  cancel: async (rideId: string) => (await http.put<MessageResponse>(`/cancelRide/${rideId}`)).data,
+  /** Cancels a ride you drive; the server refunds every paid seat. */
+  cancel: async (rideId: string) => (await http.put<CancelResult>(`/cancelRide/${rideId}`)).data,
 
   /** Step 1 of booking: a Razorpay order priced by the server. */
   createPaymentOrder: async (rideId: string) =>

@@ -55,7 +55,14 @@ const RidePlan = () => {
     try {
       const data = await rideApi.cancel(rideId);
       if (data.message === 'success') {
-        toast.success('Your ride has been cancelled.');
+        const { refunded = 0, refundsPending = 0 } = data;
+        toast.success(
+          refunded + refundsPending === 0
+            ? 'Your ride has been cancelled.'
+            : refundsPending === 0
+              ? `Your ride has been cancelled. ${refunded} ${refunded === 1 ? 'passenger is' : 'passengers are'} refunded in full.`
+              : `Your ride has been cancelled. Refunds are on their way to ${refunded + refundsPending} ${refunded + refundsPending === 1 ? 'passenger' : 'passengers'}.`,
+        );
         setRide((r) => (r ? { ...r, status: 'cancelled' } : r));
       } else {
         toast.error(data.message || 'Failed to cancel the ride.');
@@ -237,7 +244,7 @@ const RidePlan = () => {
         onClose={() => setConfirming(false)}
       >
         {ride && ride.passengers.length > 0
-          ? `${ride.passengers.length} ${ride.passengers.length === 1 ? 'person has' : 'people have'} booked. Message them before you cancel, so they can make other plans.`
+          ? `${ride.passengers.length} ${ride.passengers.length === 1 ? 'person has' : 'people have'} booked. They are refunded in full and told by email. Message them too, so they can make other plans.`
           : 'Nobody has booked yet. The ride disappears from search.'}
       </ConfirmDialog>
     </div>
