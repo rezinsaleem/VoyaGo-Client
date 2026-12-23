@@ -3,7 +3,7 @@
 # ---- build: Vite inlines VITE_* values at build time, so they are build args ----
 FROM node:24-alpine AS build
 WORKDIR /app
-COPY package.json package-lock.json .npmrc ./
+COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 ARG VITE_BASE_URL=http://localhost:5000/api
