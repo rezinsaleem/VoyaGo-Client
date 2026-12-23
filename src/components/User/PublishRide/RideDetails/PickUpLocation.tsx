@@ -3,22 +3,26 @@ import { Map, Marker, InfoWindow, useMap } from '@vis.gl/react-google-maps';
 import { motion } from 'framer-motion';
 import PlacesAutocomplete from '../../../maps/PlacesAutocomplete';
 import type { SelectedPlace } from '../../../maps/placeSearch';
-import { MapUnavailable, useMapsAvailable } from '../../../maps/availability';
+import MapUnavailable from '../../../maps/MapUnavailable';
+import { useMapsAvailable } from '../../../maps/availability';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import Navbar from '../../Home/Navbar';
 import { useNavigate } from 'react-router-dom';
+import { useAppDispatch } from '../../../../service/redux/hooks';
+import { dropOffChosen, pickUpChosen } from '../../../../service/redux/slices/rideDraftSlice';
 
 const MySwal = withReactContent(Swal);
 
 interface PickUpLocationProps {
   heading: string;
   navigateRoute: string;
-  storageKey: string;
+  step: 'pickUp' | 'dropOff';
 }
 
-const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute, storageKey }) => {
+const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute, step }) => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const [position, setPosition] = useState({ lat: 11.8747, lng: 75.3704 });
   const [open, setOpen] = useState(false);
   const [address, setAddress] = useState('');
@@ -75,10 +79,8 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
 
   const handleContinue = () => {
     if (!address) return;
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify({ lat: position.lat, lng: position.lng, address }),
-    );
+    const place = { lat: position.lat, lng: position.lng, address };
+    dispatch(step === 'pickUp' ? pickUpChosen(place) : dropOffChosen(place));
     navigate(navigateRoute);
   };
 

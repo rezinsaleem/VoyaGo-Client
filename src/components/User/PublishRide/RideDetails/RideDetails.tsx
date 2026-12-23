@@ -6,6 +6,11 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { motion } from 'framer-motion';
 import { FaPlus, FaMinus } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '../../../../service/redux/hooks';
+import {
+  scheduleChosen,
+  suggestedSeatPrice,
+} from '../../../../service/redux/slices/rideDraftSlice';
 
 const RideDetails = () => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -14,13 +19,17 @@ const RideDetails = () => {
   const [selectedTime, setSelectedTime] = useState<string>('');
   const [minTime, setMinTime] = useState<Date>(new Date());
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const route = useAppSelector((state) => state.rideDraft.route);
 
   useEffect(() => {
-    const routeDetails = JSON.parse(localStorage.getItem('routeDetails') || '{}');
-    const distance = Number(routeDetails.distance.replace(/,/g, '').split(' ')[0]);
-    const price = Math.round((distance * 3) / 10) * 10;
-    setSeatPrice(price);
-  }, []);
+    if (!route) {
+      navigate('/publish-ride');
+      return;
+    }
+    const price = suggestedSeatPrice(route.distance);
+    if (price) setSeatPrice(Math.max(price, 250));
+  }, [route, navigate]);
 
   const currentDate = new Date();
 
@@ -78,27 +87,17 @@ const RideDetails = () => {
     if (seatPrice > 250) setSeatPrice(seatPrice - 10);
   };
 
-  const handleContinue = async () => {
-    try {
-      await localStorage.setItem(
-        'datePriceDetail',
-        JSON.stringify({
-          date: selectedDate,
-          time: selectedTime,
-          priceperseat: seatPrice,
-          numofseat: numSeats,
-        }),
-      );
-      navigate('/ride-vehicle');
-      console.log('details saved:', {
-        date: selectedDate,
-        time: selectedTime,
-        priceperseat: seatPrice,
-        numofseat: numSeats,
-      });
-    } catch (error) {
-      console.log(error);
-    }
+  const handleContinue = () => {
+    if (!selectedDate) return;
+    dispatch(
+      scheduleChosen({
+        rideDate: selectedDate.toISOString(),
+        rideTime: selectedTime,
+        pricePerSeat: seatPrice,
+        numSeats,
+      }),
+    );
+    navigate('/ride-vehicle');
   };
 
   return (

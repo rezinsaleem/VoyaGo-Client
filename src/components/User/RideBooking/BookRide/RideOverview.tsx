@@ -6,6 +6,7 @@ import { FaComments } from 'react-icons/fa';
 import { errorMessage, rideApi } from '../../../../api';
 import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
+import { arrivalTime, departureTime } from '../../../../utils/rideTime';
 
 interface Passenger {
   id: string;
@@ -43,36 +44,6 @@ const RideOverview = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
-
-  const calculateEndTime = (rideTime: string, duration: string) => {
-    // Parse the rideTime into hours and minutes
-    const [time, modifier] = rideTime.split(' '); // e.g., ["02:00", "PM"]
-    // eslint-disable-next-line prefer-const
-    let [hours, minutes] = time.split(':').map(Number);
-
-    // Convert PM to 24-hour format
-    if (modifier === 'PM' && hours !== 12) hours += 12;
-    if (modifier === 'AM' && hours === 12) hours = 0;
-
-    // Parse duration into hours and minutes
-    const [durationHours, durationMinutes] = duration
-      .replace(' hours', '')
-      .replace(' mins', '')
-      .split(' ')
-      .map(Number);
-
-    // Add duration to rideTime
-    const totalMinutes = hours * 60 + minutes + durationHours * 60 + durationMinutes;
-    const endHours = Math.floor(totalMinutes / 60) % 24; // Keep within 24 hours
-    const endMinutes = totalMinutes % 60;
-
-    // Convert back to 12-hour format
-    const formattedHours = endHours % 12 || 12; // Convert 0 hours to 12 for AM/PM
-    const formattedMinutes = endMinutes.toString().padStart(2, '0'); // Ensure 2 digits
-    const endModifier = endHours >= 12 ? 'PM' : 'AM';
-
-    return `${formattedHours}:${formattedMinutes} ${endModifier}`;
-  };
 
   function loadScript(src: string) {
     return new Promise((resolve, reject) => {
@@ -163,8 +134,7 @@ const RideOverview = () => {
     setIsModalOpen(false);
   };
 
-  // Example usage
-  const endTime = calculateEndTime(rideDetails.rideTime, rideDetails.duration);
+  const endTime = arrivalTime(rideDetails.rideTime, rideDetails.duration);
   return (
     <>
       <Navbar />
@@ -202,7 +172,7 @@ const RideOverview = () => {
                   </div>
                   <div className="ml-4">
                     <p className="font-bold text-lg text-gray-700">
-                      {rideDetails.rideTime}
+                      {departureTime(rideDetails.rideTime)}
                       {' - '}
                       {rideDetails.start_address.split(',').slice(-3, -2)[0]}
                     </p>

@@ -3,7 +3,11 @@ import { useState, useEffect } from 'react';
 import { Map, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { MapUnavailable, useMapsAvailable } from '../../../maps/availability';
+import { toast } from 'react-toastify';
+import MapUnavailable from '../../../maps/MapUnavailable';
+import { useMapsAvailable } from '../../../maps/availability';
+import { useAppDispatch, useAppSelector } from '../../../../service/redux/hooks';
+import { routeChosen } from '../../../../service/redux/slices/rideDraftSlice';
 
 const RideRoute = () => {
   const position = { lat: 11.8747, lng: 75.3704 };
@@ -49,6 +53,8 @@ function Directions() {
   const selected = routes[routeIndex];
   const leg = selected?.legs[0];
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { pickUp, dropOff } = useAppSelector((state) => state.rideDraft);
 
   useEffect(() => {
     if (!routesLibrary || !map) return;
@@ -58,48 +64,41 @@ function Directions() {
 
   useEffect(() => {
     if (!directionsRenderer || !directionsService) return;
-    const pickUpLocation = JSON.parse(localStorage.getItem('pickUpLocation') || '{}');
-    const dropOffLocation = JSON.parse(localStorage.getItem('dropOffLocation') || '{}');
+    if (!pickUp || !dropOff) {
+      navigate('/publish-ride');
+      return;
+    }
 
     directionsService
       .route({
-        origin: pickUpLocation.address,
-        destination: dropOffLocation.address,
+        origin: { lat: pickUp.lat, lng: pickUp.lng },
+        destination: { lat: dropOff.lat, lng: dropOff.lng },
         travelMode: google.maps.TravelMode.DRIVING,
         provideRouteAlternatives: true,
       })
       .then((response) => {
         directionsRenderer.setDirections(response);
         setRoutes(response.routes);
-      });
-  }, [directionsRenderer, directionsService]);
-
-  console.log(routes);
+      })
+      .catch(() => toast.error('No driving route found between these places.'));
+  }, [directionsRenderer, directionsService, pickUp, dropOff, navigate]);
 
   useEffect(() => {
     if (!directionsRenderer) return;
     directionsRenderer.setRouteIndex(routeIndex);
   }, [routeIndex, directionsRenderer]);
 
-  const handleContinue = async () => {
-    await localStorage.setItem(
-      'routeDetails',
-      JSON.stringify({
-        route: selected.summary,
+  const handleContinue = () => {
+    dispatch(
+      routeChosen({
+        routeName: selected.summary,
         start_address: leg.start_address,
         end_address: leg.end_address,
-        distance: leg.distance?.text,
-        duration: leg.duration?.text,
+        distance: leg.distance?.text ?? '',
+        duration: leg.duration?.text ?? '',
       }),
     );
     navigate('/ride-details');
-    console.log('Route details saved:', {
-      route: selected.summary,
-      start_address: leg.start_address,
-      end_address: leg.end_address,
-      distance: leg.distance?.text,
-      duration: leg.duration?.text,
-    });
   };
 
   if (!leg) return null;

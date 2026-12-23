@@ -2,13 +2,13 @@ import { tokens } from '../../api/tokens';
 import type { Session } from '../../api/types';
 import { adminLogin, adminLogout } from './slices/adminAuthSlice';
 import { userLogin, userLogout } from './slices/userAuthSlice';
-import type { AppDispatch } from './store';
+import type { Dispatch } from '@reduxjs/toolkit';
 
 /**
  * Starting and ending sessions: tokens (localStorage) and profile (Redux) change
  * together, in one place, so the two can't drift apart.
  */
-export const startUserSession = (session: Session) => (dispatch: AppDispatch) => {
+export const startUserSession = (session: Session) => (dispatch: Dispatch) => {
   tokens.setUser({ token: session.token, refreshToken: session.refreshToken });
   dispatch(
     userLogin({
@@ -22,17 +22,17 @@ export const startUserSession = (session: Session) => (dispatch: AppDispatch) =>
   );
 };
 
-export const endUserSession = () => (dispatch: AppDispatch) => {
+export const endUserSession = () => (dispatch: Dispatch) => {
   tokens.clearUser();
   dispatch(userLogout());
 };
 
-export const startAdminSession = (name: string, token: string) => (dispatch: AppDispatch) => {
+export const startAdminSession = (name: string, token: string) => (dispatch: Dispatch) => {
   tokens.setAdmin(token);
   dispatch(adminLogin({ name }));
 };
 
-export const endAdminSession = () => (dispatch: AppDispatch) => {
+export const endAdminSession = () => (dispatch: Dispatch) => {
   tokens.clearAdmin();
   dispatch(adminLogout());
 };

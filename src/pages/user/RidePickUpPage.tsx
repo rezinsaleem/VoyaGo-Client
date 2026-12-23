@@ -5,7 +5,7 @@ const RidePickUpPage = () => {
     <PickUpLocation
       heading="Where would you like to pick up passengers?"
       navigateRoute="/ride-dropoff"
-      storageKey="pickUpLocation"
+      step="pickUp"
     />
   );
 };

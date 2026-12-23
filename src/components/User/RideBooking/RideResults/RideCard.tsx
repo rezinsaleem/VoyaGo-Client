@@ -1,6 +1,7 @@
 import React from 'react';
 import { Ride } from '../../../../interfaces/interface';
 import { useNavigate } from 'react-router-dom';
+import { arrivalTime, departureTime } from '../../../../utils/rideTime';
 
 interface RideCardProps {
   ride: Ride;
@@ -15,38 +16,7 @@ const RideCard: React.FC<RideCardProps> = ({ ride }) => {
     navigate('/ride-overview', { state: { rideDetails: ride } });
   };
 
-  const calculateEndTime = (rideTime: string, duration: string) => {
-    // Parse the rideTime into hours and minutes
-    const [time, modifier] = rideTime.split(' '); // e.g., ["02:00", "PM"]
-    // eslint-disable-next-line prefer-const
-    let [hours, minutes] = time.split(':').map(Number);
-
-    // Convert PM to 24-hour format
-    if (modifier === 'PM' && hours !== 12) hours += 12;
-    if (modifier === 'AM' && hours === 12) hours = 0;
-
-    // Parse duration into hours and minutes
-    const [durationHours, durationMinutes] = duration
-      .replace(' hours', '')
-      .replace(' mins', '')
-      .split(' ')
-      .map(Number);
-
-    // Add duration to rideTime
-    const totalMinutes = hours * 60 + minutes + durationHours * 60 + durationMinutes;
-    const endHours = Math.floor(totalMinutes / 60) % 24; // Keep within 24 hours
-    const endMinutes = totalMinutes % 60;
-
-    // Convert back to 12-hour format
-    const formattedHours = endHours % 12 || 12; // Convert 0 hours to 12 for AM/PM
-    const formattedMinutes = endMinutes.toString().padStart(2, '0'); // Ensure 2 digits
-    const endModifier = endHours >= 12 ? 'PM' : 'AM';
-
-    return `${formattedHours}:${formattedMinutes} ${endModifier}`;
-  };
-
-  // Example usage
-  const endTime = calculateEndTime(ride.rideTime, ride.duration);
+  const endTime = arrivalTime(ride.rideTime, ride.duration);
 
   return (
     <div
@@ -61,7 +31,7 @@ const RideCard: React.FC<RideCardProps> = ({ ride }) => {
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
           <p className="text-lg font-semibold text-gray-700">
-            {ride.rideTime} - {endTime}
+            {departureTime(ride.rideTime)} - {endTime}
           </p>
           <div className="text-sm text-gray-500">
             <p></p>

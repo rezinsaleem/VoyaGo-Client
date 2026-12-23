@@ -5,54 +5,33 @@ import { errorMessage, rideApi } from '../../../../api';
 import { RidePlanState } from '../../../../interfaces/interface';
 import { toast } from 'react-toastify';
 import RouteModal from '../../RideBooking/BookRide/RouteModal';
+import { useAppSelector } from '../../../../service/redux/hooks';
+import { arrivalTime, departureTime } from '../../../../utils/rideTime';
 
 const RidePlan = () => {
   const [selectedRide, setSelectedRide] = useState<RidePlanState | null>(null);
-  const [endTimeFormat, setEndTimeFormat] = useState('');
-  const [rideId, setRideId] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [cancelled, setCancelled] = useState(false);
+  const rideId = useAppSelector((state) => state.rideDraft.publishedRideId) ?? '';
+  const endTimeFormat = selectedRide
+    ? arrivalTime(selectedRide.rideTime, selectedRide.duration)
+    : '';
 
   useEffect(() => {
-    fetchRideData();
-  }, []);
-
-  const fetchRideData = async () => {
-    try {
-      const currentRide = JSON.parse(localStorage.getItem('currentRide') || '{}');
-      const currentRideId = currentRide.rideId;
-      setRideId(currentRideId);
-      if (!currentRideId) return;
-      const data = await rideApi.get(currentRideId);
-      if (data) {
-        setSelectedRide(data);
-        const startDate = new Date(data.rideDate);
-
-        const parseDuration = (durationString: string) => {
-          const matches = durationString.match(/(\d+)\s*hours?\s*(\d+)?\s*mins?/);
-          if (!matches) return { hours: 0, minutes: 0 };
-
-          const hours = parseInt(matches[1] || '0', 10);
-          const minutes = parseInt(matches[2] || '0', 10);
-          return { hours, minutes };
-        };
-        const { hours, minutes } = parseDuration(data.duration);
-        const endDate = new Date(
-          startDate.getTime() + hours * 60 * 60 * 1000 + minutes * 60 * 1000,
-        );
-        const endTimeFormatted = endDate.toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        });
-        setEndTimeFormat(endTimeFormatted);
-      } else {
-        toast.error('No Ride Found');
-      }
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-  };
+    if (!rideId) return;
+    let ignore = false; // a newer ride or unmount wins
+    rideApi
+      .get(rideId)
+      .then((data) => {
+        if (ignore) return;
+        if (data) setSelectedRide(data);
+        else toast.error('No Ride Found');
+      })
+      .catch((error) => !ignore && toast.error(errorMessage(error)));
+    return () => {
+      ignore = true;
+    };
+  }, [rideId]);
 
   const openModal = () => {
     setIsModalOpen(true);
@@ -91,20 +70,6 @@ const RidePlan = () => {
     } catch (error) {
       Swal.fire('Error!', errorMessage(error), 'error');
     }
-  };
-
-  const convertTo24HourFormat = (time: string) => {
-    const [timeStr, modifier] = time.split(' ');
-    // eslint-disable-next-line prefer-const
-    let [hours, minutes] = timeStr.split(':').map(Number);
-
-    if (modifier === 'PM' && hours !== 12) {
-      hours += 12;
-    } else if (modifier === 'AM' && hours === 12) {
-      hours = 0;
-    }
-
-    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
   };
 
   return (
@@ -160,7 +125,7 @@ const RidePlan = () => {
                   </div>
                   <div className="ml-4">
                     <p className="font-bold text-lg text-gray-700">
-                      {convertTo24HourFormat(selectedRide.rideTime)}
+                      {departureTime(selectedRide.rideTime)}
                       {' - '}
                       {selectedRide.start_address.split(',').slice(-3, -2)[0]}
                     </p>

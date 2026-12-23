@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Navbar from '../../Home/Navbar';
 import { carMakesAndModels } from '../../../../utils/Cars';
 import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
-import { errorMessage, rideApi, type RideInput } from '../../../../api';
-import { useSelector } from 'react-redux';
-import { RideData } from '../../../../interfaces/interface';
+import { errorMessage, rideApi } from '../../../../api';
+import { useAppDispatch, useAppSelector } from '../../../../service/redux/hooks';
+import { buildRideInput, ridePublished } from '../../../../service/redux/slices/rideDraftSlice';
 import { useNavigate } from 'react-router-dom';
 
 const RideVehicle = () => {
@@ -14,33 +14,9 @@ const RideVehicle = () => {
   const [carModels, setCarModels] = useState<string[]>([]);
   const [selectedMake, setSelectedMake] = useState<string>('');
   const [additionalInfo, setAdditionalInfo] = useState('');
-  const user = useSelector(
-    (store: {
-      user: { user: string; userId: string; email: string; phoneNumber: string; image: string };
-    }) => store.user,
-  );
-
   const navigate = useNavigate();
-
-  const [rideData, setRideData] = useState<RideData>({
-    start_lat: null,
-    start_lng: null,
-    start_address: '',
-    end_lat: null,
-    end_lng: null,
-    end_address: '',
-    routeName: '',
-    distance: '',
-    duration: '',
-    numSeats: null,
-    rideDate: '',
-    rideTime: '',
-    pricePerSeat: 0,
-    car: '',
-    additionalInfo: '',
-    status: 'available',
-    riderId: user ? user.userId : null,
-  });
+  const draft = useAppSelector((state) => state.rideDraft);
+  const dispatch = useAppDispatch();
 
   // Handle input change to filter car makes
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -70,50 +46,19 @@ const RideVehicle = () => {
     setSelectedMake('');
   };
 
-  useEffect(() => {
-    const pickUpLocation = JSON.parse(localStorage.getItem('pickUpLocation') || '{}');
-    const dropOffLocation = JSON.parse(localStorage.getItem('dropOffLocation') || '{}');
-    const routeDetails = JSON.parse(localStorage.getItem('routeDetails') || '{}');
-    const datePriceDetail = JSON.parse(localStorage.getItem('datePriceDetail') || '{}');
-
-    setRideData({
-      start_lat: pickUpLocation.lat,
-      start_lng: pickUpLocation.lng,
-      start_address: routeDetails.start_address,
-      end_lat: dropOffLocation.lat,
-      end_lng: dropOffLocation.lng,
-      end_address: routeDetails.end_address,
-      routeName: routeDetails.route,
-      distance: routeDetails.distance,
-      duration: routeDetails.duration,
-      numSeats: datePriceDetail.numofseat,
-      rideDate: datePriceDetail.date,
-      rideTime: datePriceDetail.time,
-      pricePerSeat: datePriceDetail.priceperseat,
-      car: inputValue ? inputValue : '',
-      additionalInfo: additionalInfo ? additionalInfo : '',
-      status: 'available',
-      riderId: user ? user.userId : null,
-    });
-  }, [additionalInfo, inputValue, user]);
-
   const handlePublishClick = async () => {
-    // Every earlier step must have been completed (e.g. not after a reload mid-way).
-    const { start_lat, start_lng, end_lat, end_lng, numSeats, rideDate, rideTime } = rideData;
-    if (
-      [start_lat, start_lng, end_lat, end_lng, numSeats].some((v) => v == null) ||
-      !rideDate ||
-      !rideTime
-    ) {
+    // Every earlier step must be complete (e.g. not a stale tab after publishing).
+    const rideInput = buildRideInput(draft, { car: inputValue, additionalInfo });
+    if (!rideInput) {
       toast.error('Some ride details are missing. Please start again.');
       navigate('/publish-ride');
       return;
     }
     try {
-      const data = await rideApi.publish(rideData as RideInput);
+      const data = await rideApi.publish(rideInput);
       if (data.message === 'Success' && data.rideId) {
         toast.success('Ride published');
-        localStorage.setItem('currentRide', JSON.stringify({ rideId: data.rideId }));
+        dispatch(ridePublished(data.rideId));
         navigate('/ride-complete');
       } else {
         toast.error(data.message);
