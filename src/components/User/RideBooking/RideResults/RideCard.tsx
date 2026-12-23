@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Ride } from '../../../../interfaces/interface';
 import { avatarUrl } from '../../../../utils/avatar';
-import { splitPlace } from '../../../../utils/place';
+import { distanceFrom, splitPlace } from '../../../../utils/place';
 import { arrivalTime, departureTime } from '../../../../utils/rideTime';
 import Status from '../../../ui/Status';
 import { rideStatus } from '../../../ui/rideStatus';
@@ -76,8 +76,8 @@ const RideCard: React.FC<{ ride: Ride }> = ({ ride }) => {
           word={verified ? 'verified' : driver?.isVerified === 'pending' ? 'pending' : 'unverified'}
         />
         <span className="text-tar/70">
-          Picks up {Math.round(ride.startDistance)} km from your start · drops{' '}
-          {Math.round(ride.endDistance)} km from your destination
+          Picks up {distanceFrom(ride.startDistance, 'your start')} · drops{' '}
+          {distanceFrom(ride.endDistance, 'your destination')}
         </span>
       </div>
 

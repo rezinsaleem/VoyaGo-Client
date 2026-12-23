@@ -6,7 +6,7 @@ import { errorMessage, rideApi } from '../../../../api';
 import { Ride } from '../../../../interfaces/interface';
 import { useAppSelector } from '../../../../service/redux/hooks';
 import { avatarUrl } from '../../../../utils/avatar';
-import { splitPlace } from '../../../../utils/place';
+import { distanceFrom, splitPlace } from '../../../../utils/place';
 import { dayLabel } from '../../../../utils/rideDay';
 import { arrivalTime, departureTime } from '../../../../utils/rideTime';
 import RouteMap from '../../../maps/RouteMap';
@@ -126,12 +126,12 @@ const RideOverview = () => {
               <Stop
                 time={departureTime(ride.rideTime)}
                 address={ride.start_address}
-                note={`${Math.round(ride.startDistance)} km from where you searched`}
+                note={`Stops ${distanceFrom(ride.startDistance, 'the place you searched')}`}
               />
               <Stop
                 time={arrivalTime(ride.rideTime, ride.duration)}
                 address={ride.end_address}
-                note={`${Math.round(ride.endDistance)} km from where you searched`}
+                note={`Stops ${distanceFrom(ride.endDistance, 'the place you searched')}`}
                 last
               />
             </RouteStops>

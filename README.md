@@ -6,6 +6,18 @@ The VoyaGo web app, built with React 18, TypeScript and Vite. Passengers search 
 
 It talks only to the [API Gateway](https://github.com/rezinsaleem/VoyaGo-ApiGateway), over REST and Socket.IO. The architecture, the full stack and the roadmap are documented in [VoyaGo-Infra](https://github.com/rezinsaleem/VoyaGo-Infra).
 
+![Searching Kannur to Kochi, picking a ride and opening the booking page](docs/screenshots/demo.gif)
+
+The design is a "lorry tailboard": enamel, marigold and vermilion paint, reflector tape, and Teko signwriter capitals, the way goods lorries on Indian highways are painted. The tokens and rules are in [DESIGN.md](DESIGN.md).
+
+|                                                                           |                                                                     |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| ![Landing page with the ride search](docs/screenshots/landing.png)        | ![Search results for Kannur to Kochi](docs/screenshots/results.png) |
+| ![Ride page with driver, price and booking](docs/screenshots/booking.png) | ![Publish a ride: the five steps](docs/screenshots/publish.png)     |
+| ![Real-time chat between rider and driver](docs/screenshots/chat.png)     | ![Admin dashboard](docs/screenshots/admin.png)                      |
+
+![Landing, results and ride pages on a phone](docs/screenshots/mobile.png)
+
 ## Run locally
 
 ```bash
@@ -31,7 +43,7 @@ Search and the publish-ride wizard need a browser key in `VITE_GOOGLE_API` with 
 - **Places API (New)**, or the legacy **Places API** on older keys (the app tries the new one first)
 - **Directions API**, for route choice when publishing
 
-Restrict the key to your HTTP referrers. Without a key the app still runs: the map pages show a notice, and sign-in, chat, profile and admin work as usual.
+Restrict the key to your HTTP referrers. Without a key the app still runs: place search falls back to a built-in list of Indian cities, so searching and booking work; the maps show a notice, and only the publish wizard's route step needs the key.
 
 ## How it's organised
 
