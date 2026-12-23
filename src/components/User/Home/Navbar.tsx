@@ -9,7 +9,8 @@ import { paintClass } from '../../ui/paint';
 import { avatarUrl } from '../../../utils/avatar';
 
 /** The top board on every user page: the plate on the left, the trip actions on the right. */
-const Navbar: React.FC = () => {
+/** `tape={false}` when a tape-framed board follows, so the reflector tape is never stacked. */
+const Navbar: React.FC<{ tape?: boolean }> = ({ tape = true }) => {
   const dispatch = useAppDispatch();
   const { image, user, loggedIn } = useAppSelector((state) => state.user);
   const [open, setOpen] = useState(false);
@@ -84,10 +85,7 @@ const Navbar: React.FC = () => {
                     />
                   </button>
                   {open && (
-                    <div
-                      role="menu"
-                      className="panel absolute right-0 top-[calc(100%+12px)] w-56 shadow-panel"
-                    >
+                    <div role="menu" className="panel absolute right-0 top-[calc(100%+12px)] w-56">
                       <p className="border-b-[3px] border-tar px-4 pb-2 pt-3 text-sm text-tar/70">
                         Signed in as <span className="font-semibold text-tar">{user}</span>
                       </p>
@@ -125,7 +123,7 @@ const Navbar: React.FC = () => {
           </div>
         </div>
       </nav>
-      <div className="tape-strip" aria-hidden />
+      {tape && <div className="tape-strip" aria-hidden />}
     </header>
   );
 };

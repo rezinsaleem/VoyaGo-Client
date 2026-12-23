@@ -47,7 +47,7 @@ const DefaultProfile = ({ onEdit, onVerify }: Props) => {
 
       <div className="grid content-start gap-5">
         {id !== 'verified' && (
-          <Reveal className="panel border-l-[10px] border-l-marigold p-5">
+          <Reveal className="panel bg-marigold p-5">
             <h3 className="text-lg font-semibold">
               {id === 'pending'
                 ? 'Your ID is with an admin'

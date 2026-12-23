@@ -1,30 +1,25 @@
-import { motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
+import { useArmedReveal } from './useArmedReveal';
 
-const TAGS = { div: motion.div, li: motion.li, section: motion.section };
+const HIDDEN = { opacity: 0, transform: 'translateY(28px)' };
+const SHOWN = { opacity: 1, transform: 'translateY(0px)' };
 
-/** A panel settling onto the board as it scrolls into view. */
+/** A panel settling onto the board as it scrolls into view (visible by default). */
 export default function Reveal({
   children,
   className = '',
   delay = 0,
-  as = 'div',
+  as: Tag = 'div',
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
-  as?: keyof typeof TAGS;
+  as?: 'div' | 'li' | 'section';
 }) {
-  const reduce = useReducedMotion();
-  const Tag = TAGS[as];
+  const ref = useArmedReveal<HTMLElement>(HIDDEN, SHOWN, { duration: 0.7, delay });
   return (
-    <Tag
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    <Tag ref={ref as any} className={className}>
       {children}
     </Tag>
   );

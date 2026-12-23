@@ -30,7 +30,7 @@ function Figure({
     </>
   );
   return to ? (
-    <Link to={to} className="panel block p-5 transition-shadow hover:shadow-lift">
+    <Link to={to} className="panel block p-5 transition-colors hover:bg-chalk-deep">
       {body}
     </Link>
   ) : (
@@ -118,7 +118,7 @@ const Dashboard = () => {
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{u.name}</span>
-                      <span className="block truncate text-sm text-tar/65">{u.email}</span>
+                      <span className="block truncate text-sm text-tar/70">{u.email}</span>
                     </span>
                     <span className="inline-flex shrink-0 items-center gap-2 font-semibold text-enamel">
                       Review <FaArrowRight aria-hidden className="text-sm" />
@@ -141,16 +141,16 @@ const Dashboard = () => {
               {upcoming.slice(0, 6).map((r) => (
                 <li
                   key={r._id}
-                  className="grid grid-cols-[9rem_1fr_auto] items-center gap-4 px-5 py-3"
+                  className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-3 sm:grid-cols-[9rem_1fr_auto]"
                 >
-                  <span className="figures text-sm">
+                  <span className="figures order-1 text-sm">
                     {dayLabel(r.rideDate, 'short')}
                     <span className="block font-semibold">{departureTime(r.rideTime)}</span>
                   </span>
-                  <span className="truncate font-semibold">
+                  <span className="order-3 col-span-2 font-semibold sm:order-2 sm:col-span-1 sm:truncate">
                     {splitPlace(r.start_address).name} → {splitPlace(r.end_address).name}
                   </span>
-                  <span className="figures text-sm text-tar/70">
+                  <span className="figures order-2 text-right text-sm text-tar/70 sm:order-3">
                     {r.passengers.length}/{r.numSeats} booked
                   </span>
                 </li>

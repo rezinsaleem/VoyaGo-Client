@@ -19,7 +19,7 @@ interface Props {
 export default function AuthBoard({ title, intro, notes, children, nav }: Props) {
   return (
     <div className="min-h-screen bg-tar">
-      {nav ?? <Navbar />}
+      {nav ?? <Navbar tape={false} />}
       <main className="p-2 md:p-4">
         <div className="tape bg-enamel text-chalk">
           <div className="mx-auto grid min-h-[calc(100svh-8rem)] max-w-board items-center gap-10 px-5 py-12 md:grid-cols-[1fr_minmax(0,30rem)] md:gap-16 md:px-10">
@@ -39,7 +39,7 @@ export default function AuthBoard({ title, intro, notes, children, nav }: Props)
                 </ul>
               )}
             </div>
-            <div className="panel p-6 shadow-panel md:p-8">
+            <div className="panel p-6 md:p-8">
               {children}
               <Signature className="mt-8 text-enamel" />
             </div>

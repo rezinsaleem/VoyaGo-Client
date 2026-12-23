@@ -67,6 +67,19 @@
 @tailwind utilities;
 
 @layer base {
+  /* Even heading lines; no single-word last lines in reading text. */
+  h1,
+  h2,
+  h3,
+  summary {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
   html {
     background: theme('colors.chalk.DEFAULT');
     color: theme('colors.tar.DEFAULT');
@@ -137,10 +150,10 @@
 
   /* Form fields lettered like a tailboard panel. */
   .field-label {
-    @apply letter text-letter-xs text-vermilion;
+    @apply letter text-letter-xs text-vermilion-deep;
   }
   .field-input {
-    @apply w-full border-0 bg-transparent p-0 text-lg font-medium text-tar placeholder:text-tar/45 focus:outline-none;
+    @apply w-full border-0 bg-transparent p-0 text-lg font-medium text-tar placeholder:text-tar/[0.62] focus:outline-none;
   }
   .field-box {
     @apply panel px-4 pb-3 pt-2 transition-colors focus-within:bg-white;

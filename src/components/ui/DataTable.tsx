@@ -56,7 +56,7 @@ export default function DataTable<T>({
     <div>
       {search && (
         <label className="mb-4 flex max-w-md items-center gap-3 border-[3px] border-tar bg-chalk px-3">
-          <FaSearch aria-hidden className="text-tar/60" />
+          <FaSearch aria-hidden className="text-tar/70" />
           <span className="sr-only">Search {label}</span>
           <input
             type="search"

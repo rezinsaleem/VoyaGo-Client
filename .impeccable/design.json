@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T10:38:56.482578+00:00",
+  "title": "Design System: VoyaGo",
+  "extensions": {
+    "colorMeta": {
+      "enamel": {
+        "role": "primary",
+        "displayName": "Lorry-body Enamel",
+        "canonical": "#1b2c6b",
+        "tonalRamp": [
+          "#0c1433",
+          "#142154",
+          "#1b2c6b",
+          "#2a3d82",
+          "#4a5ca3",
+          "#7685bf",
+          "#aeb7dc",
+          "#e3e7f4"
+        ]
+      },
+      "enamel-deep": {
+        "role": "primary",
+        "displayName": "Enamel Deep",
+        "canonical": "#142154"
+      },
+      "enamel-soft": {
+        "role": "primary",
+        "displayName": "Enamel Soft",
+        "canonical": "#2a3d82"
+      },
+      "marigold": {
+        "role": "secondary",
+        "displayName": "Marigold",
+        "canonical": "#f2a516",
+        "tonalRamp": [
+          "#3d2900",
+          "#6b4800",
+          "#a36d03",
+          "#d18a05",
+          "#f2a516",
+          "#f7c25e",
+          "#fbdca0",
+          "#fdf1da"
+        ]
+      },
+      "marigold-deep": {
+        "role": "secondary",
+        "displayName": "Marigold Deep",
+        "canonical": "#d18a05"
+      },
+      "vermilion": {
+        "role": "tertiary",
+        "displayName": "Vermilion",
+        "canonical": "#c3301f",
+        "tonalRamp": [
+          "#3a0e09",
+          "#6b1a12",
+          "#a3261c",
+          "#c3301f",
+          "#d9584a",
+          "#e88c81",
+          "#f3bdb7",
+          "#fbe8e5"
+        ]
+      },
+      "vermilion-deep": {
+        "role": "tertiary",
+        "displayName": "Vermilion Deep",
+        "canonical": "#a3261c"
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "canonical": "#f5f1e8",
+        "tonalRamp": [
+          "#2b2925",
+          "#57524a",
+          "#8a8376",
+          "#b8af9f",
+          "#d6cdbb",
+          "#e8e1d2",
+          "#f5f1e8",
+          "#fbf9f4"
+        ]
+      },
+      "chalk-deep": {
+        "role": "neutral",
+        "displayName": "Chalk Deep",
+        "canonical": "#e8e1d2"
+      },
+      "tar": {
+        "role": "neutral",
+        "displayName": "Tar",
+        "canonical": "#111317",
+        "tonalRamp": [
+          "#111317",
+          "#24272d",
+          "#3a3d45",
+          "#55595f",
+          "#777b82",
+          "#9fa2a8",
+          "#c9cbcf",
+          "#eeeff1"
+        ]
+      },
+      "tar-soft": {
+        "role": "neutral",
+        "displayName": "Tar Soft",
+        "canonical": "#3a3d45"
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff"
+      }
+    },
+    "typographyMeta": {
+      "letter-xl": {
+        "displayName": "Letter XL",
+        "purpose": "The hero headline only, two lines."
+      },
+      "letter-lg": {
+        "displayName": "Letter LG",
+        "purpose": "Page and section headings."
+      },
+      "letter-md": {
+        "displayName": "Letter MD",
+        "purpose": "Dialog, panel and card titles."
+      },
+      "letter-sm": {
+        "displayName": "Letter SM",
+        "purpose": "Nav links, medium buttons, lettered note lines."
+      },
+      "letter-xs": {
+        "displayName": "Letter XS",
+        "purpose": "Field labels, status plates, small buttons, signature, wizard steps."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text in Hind."
+      },
+      "body-lead": {
+        "displayName": "Body Lead",
+        "purpose": "Intro paragraphs under headings."
+      },
+      "figures": {
+        "displayName": "Figures",
+        "purpose": "Times, prices and distances in tabular lining numerals."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-brush",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every transition and reveal."
+      },
+      {
+        "name": "brush-wipe",
+        "value": "clip-path inset(0 100% 0 0) to inset(0 0 0 0), 0.9s, ease-brush",
+        "purpose": "Headings brush in left to right once (Lettering, .brush-in)."
+      },
+      {
+        "name": "panel-settle",
+        "value": "opacity 0 and translateY(28px) to rest, 0.7s, ease-brush",
+        "purpose": "Panels settle as they scroll in (Reveal). Armed only below the fold; off under reduced motion."
+      },
+      {
+        "name": "press",
+        "value": "background-color/color/transform 200ms ease-brush; active translateY(1px)",
+        "purpose": "Buttons."
+      },
+      {
+        "name": "tape-roll",
+        "value": "translateX(-28.28px), 0.8s linear infinite",
+        "purpose": "Loading bar; still under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "focus": {
+      "value": "3px solid #f2a516, offset 3px",
+      "purpose": "Global :focus-visible ring."
+    },
+    "tape": [
+      {
+        "name": "tape",
+        "value": "14px border-image, repeating-linear-gradient(135deg, vermilion 0 22px, chalk 22px 44px)",
+        "purpose": "Frame of a major board."
+      },
+      {
+        "name": "tape-strip",
+        "value": "10px band, repeating-linear-gradient(135deg, vermilion 0 18px, chalk 18px 36px)",
+        "purpose": "Closes a bar."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Vermilion Button",
+      "kind": "button",
+      "refersTo": "button-vermilion",
+      "description": "The default action, e.g. FIND A RIDE and confirm.",
+      "html": "<button class=\"ds-btn-vermilion\">Find a ride</button>",
+      "css": ".ds-btn-vermilion{font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid #111317;background:#c3301f;color:#f5f1e8;font-size:1.5rem;line-height:1;letter-spacing:0.08em;padding:12px 24px 8px;border-radius:0;cursor:pointer;transition:background-color .2s cubic-bezier(0.16,1,0.3,1),color .2s cubic-bezier(0.16,1,0.3,1),transform .2s;} .ds-btn-vermilion:hover{background:#a3261c;color:#f5f1e8;} .ds-btn-vermilion:focus-visible{outline:3px solid #f2a516;outline-offset:3px;} .ds-btn-vermilion:active{transform:translateY(1px);} .ds-btn-vermilion:disabled{opacity:.5;cursor:not-allowed;}"
+    },
+    {
+      "name": "Marigold Button",
+      "kind": "button",
+      "refersTo": "button-marigold",
+      "description": "Publish actions on enamel bars.",
+      "html": "<button class=\"ds-btn-marigold\">Publish ride</button>",
+      "css": ".ds-btn-marigold{font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid #111317;background:#f2a516;color:#111317;font-size:1.5rem;line-height:1;letter-spacing:0.08em;padding:12px 24px 8px;border-radius:0;cursor:pointer;transition:background-color .2s cubic-bezier(0.16,1,0.3,1),color .2s cubic-bezier(0.16,1,0.3,1),transform .2s;} .ds-btn-marigold:hover{background:#d18a05;color:#111317;} .ds-btn-marigold:focus-visible{outline:3px solid #f2a516;outline-offset:3px;} .ds-btn-marigold:active{transform:translateY(1px);} .ds-btn-marigold:disabled{opacity:.5;cursor:not-allowed;}"
+    },
+    {
+      "name": "Enamel Button",
+      "kind": "button",
+      "refersTo": "button-enamel",
+      "description": "Actions on marigold or chalk boards.",
+      "html": "<button class=\"ds-btn-enamel\">Sign up to drive</button>",
+      "css": ".ds-btn-enamel{font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid #111317;background:#1b2c6b;color:#f5f1e8;font-size:1.5rem;line-height:1;letter-spacing:0.08em;padding:12px 24px 8px;border-radius:0;cursor:pointer;transition:background-color .2s cubic-bezier(0.16,1,0.3,1),color .2s cubic-bezier(0.16,1,0.3,1),transform .2s;} .ds-btn-enamel:hover{background:#142154;color:#f5f1e8;} .ds-btn-enamel:focus-visible{outline:3px solid #f2a516;outline-offset:3px;} .ds-btn-enamel:active{transform:translateY(1px);} .ds-btn-enamel:disabled{opacity:.5;cursor:not-allowed;}"
+    },
+    {
+      "name": "Outline Tar Button",
+      "kind": "button",
+      "refersTo": "button-outline-tar-hover",
+      "description": "Secondary action on chalk, e.g. dialog cancel.",
+      "html": "<button class=\"ds-btn-outline-tar\">Keep it</button>",
+      "css": ".ds-btn-outline-tar{font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid #111317;background:transparent;color:#111317;font-size:1.5rem;line-height:1;letter-spacing:0.08em;padding:12px 24px 8px;border-radius:0;cursor:pointer;transition:background-color .2s cubic-bezier(0.16,1,0.3,1),color .2s cubic-bezier(0.16,1,0.3,1),transform .2s;} .ds-btn-outline-tar:hover{background:#111317;color:#f5f1e8;} .ds-btn-outline-tar:focus-visible{outline:3px solid #f2a516;outline-offset:3px;} .ds-btn-outline-tar:active{transform:translateY(1px);} .ds-btn-outline-tar:disabled{opacity:.5;cursor:not-allowed;}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field-box",
+      "description": "A lettered tailboard field: vermilion-deep label over a borderless input in a tar-outlined chalk box.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">From</span><input class=\"ds-field-input\" placeholder=\"Town or city\"></label>",
+      "css": ".ds-field{display:block;background:#f5f1e8;border:3px solid #111317;padding:8px 16px 12px;transition:background-color .2s;} .ds-field:focus-within{background:#ffffff;} .ds-field-label{display:block;font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;font-size:1.125rem;line-height:1;letter-spacing:0.12em;color:#a3261c;} .ds-field-input{width:100%;border:0;background:transparent;padding:0;font-family:Hind,system-ui,sans-serif;font-size:1.125rem;font-weight:500;color:#111317;caret-color:#c3301f;} .ds-field-input:focus{outline:none;} .ds-field-input::placeholder{color:rgba(17,19,23,.62);}"
+    },
+    {
+      "name": "Status Plates",
+      "kind": "chip",
+      "refersTo": "status-open",
+      "description": "Statuses as lettered words from a fixed ladder.",
+      "html": "<span class=\"ds-status ds-open\">open</span> <span class=\"ds-status ds-filling\">filling</span> <span class=\"ds-status ds-full\">full</span> <span class=\"ds-status ds-cancelled\">cancelled</span>",
+      "css": ".ds-status{display:inline-block;font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;font-size:1.125rem;line-height:1;letter-spacing:0.12em;border:2px solid #111317;padding:4px 8px 2px;} .ds-open{background:#f2a516;color:#111317;} .ds-filling{background:#f5f1e8;color:#111317;} .ds-full{background:#111317;color:#f5f1e8;} .ds-cancelled{background:#c3301f;color:#f5f1e8;}"
+    },
+    {
+      "name": "Registration Plate",
+      "kind": "nav",
+      "refersTo": "plate",
+      "description": "The nav mark: marigold plate, logo in a chalk inset, VOYAGO lettered, on the enamel bar closed by a tape strip. Where a tape-framed board comes straight after it (landing, publish, ride published, the auth boards), the nav is rendered with `tape={false}` so the tape never stacks.",
+      "html": "<header><nav class=\"ds-nav\"><a class=\"ds-plate\" href=\"#\"><span class=\"ds-plate-inset\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\"><path d=\"M5 6l9 16 9-16\" fill=\"none\" stroke=\"#1b2c6b\" stroke-width=\"4\"/></svg></span><span class=\"ds-plate-word\">VoyaGo</span></a><a class=\"ds-nav-link\" href=\"#\">Find a ride</a></nav><div class=\"ds-tape-strip\"></div></header>",
+      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;gap:24px;background:#1b2c6b;padding:12px 40px;} .ds-plate{display:inline-flex;align-items:center;gap:8px;background:#f2a516;border:3px solid #111317;padding:4px 12px 4px 4px;text-decoration:none;} .ds-plate:focus-visible,.ds-nav-link:focus-visible{outline:3px solid #f2a516;outline-offset:3px;} .ds-plate-inset{display:inline-flex;background:#f5f1e8;border:2px solid #111317;padding:2px;} .ds-plate-word{font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;font-size:1.75rem;line-height:1;letter-spacing:0.08em;color:#111317;padding-top:4px;} .ds-nav-link{font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;font-size:1.5rem;line-height:1;letter-spacing:0.08em;color:#f5f1e8;text-decoration:none;transition:color .2s;} .ds-nav-link:hover{color:#f2a516;} .ds-tape-strip{height:10px;background:repeating-linear-gradient(135deg,#c3301f 0 18px,#f5f1e8 18px 36px);}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "A painted slab: chalk, 3px tar outline, square corners, no shadow.",
+      "html": "<article class=\"ds-panel\"><h3 class=\"ds-panel-title\">Kannur to Kochi</h3><p class=\"ds-panel-fig\">14:15 &middot; &#8377;790</p></article>",
+      "css": ".ds-panel{background:#f5f1e8;color:#111317;border:3px solid #111317;padding:24px;font-family:Hind,system-ui,sans-serif;} .ds-panel-title{font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;font-size:2.25rem;line-height:.95;letter-spacing:0.02em;color:#1b2c6b;margin:0;} .ds-panel-fig{font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums lining-nums;margin:8px 0 0;}"
+    },
+    {
+      "name": "Tailboard",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "A major board: enamel framed in 14px reflector tape inside a tar gutter.",
+      "html": "<section class=\"ds-gutter\"><div class=\"ds-tailboard\"><h1 class=\"ds-xl\">Share the <span>long road</span></h1></div></section>",
+      "css": ".ds-gutter{background:#111317;padding:16px;} .ds-tailboard{background:#1b2c6b;color:#f5f1e8;border:14px solid transparent;border-image:repeating-linear-gradient(135deg,#c3301f 0 22px,#f5f1e8 22px 44px) 14;padding:48px 40px;} .ds-xl{font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;font-size:clamp(3.75rem,10vw,8.5rem);line-height:.82;margin:0;} .ds-xl span{display:block;color:#f2a516;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lorry Tailboard",
+    "overview": "VoyaGo is lettered like the back of an Indian highway lorry, where a vehicle declares who it is, where it goes and that it is permitted. Trust is painted on plainly: enamel-blue boards, signwriter capitals, marigold and vermilion accents, and red-and-white reflector tape around the boards that matter. Every surface is a flat painted slab with a hard tar outline and square corners. There is no gradient, no glass and no soft shadow anywhere in the build.\n\nHierarchy comes from the size of the lettering, not from extra colours. Four enamel paints and tar ink are the whole palette. Statuses are words painted on small plates from a fixed ladder, so meaning never depends on colour alone. The VoyaGo mark appears as a marigold registration plate in the nav, and the small \"Painted by VoyaGo\" signature closes a board.\n\nThe world rejects the category default: a white travel SaaS page with a blue search card floating over a road photo. It also rejects playful and corporate looks.",
+    "keyCharacteristics": [
+      "Four paints plus tar, nothing else.",
+      "Teko capitals for every heading, label and button. Hind for reading text and figures.",
+      "Flat slabs with 3px tar outlines and square corners. Hover changes the fill.",
+      "Reflector tape frames a major board once per frame.",
+      "Statuses are lettered words on painted plates.",
+      "Motion is the signwriter's brush: a left-to-right wipe, visible by default."
+    ],
+    "rules": [
+      {
+        "name": "The Four Paints Rule",
+        "body": "Enamel, marigold, vermilion and chalk, inked in tar. Nothing else is added: no grey scale, no tints as new colours, no gradients.",
+        "section": "colors"
+      },
+      {
+        "name": "The Faint Ink Rule",
+        "body": "Secondary text is tar or chalk at 70% opacity or higher (tar/70, tar/75, tar/80, chalk/80, chalk/85). Placeholders sit at tar/62 inside a field and are never the only label.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lettering Scale Rule",
+        "body": "Hierarchy comes from lettering size, not from adding a colour. A heading is enamel on chalk, chalk on enamel, or tar on marigold.",
+        "section": "typography"
+      },
+      {
+        "name": "The Painted Slab Rule",
+        "body": "No `box-shadow`, soft or hard offset. A surface separates from its ground by fill and outline only, and hover changes the fill, never the elevation.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Tape Rule",
+        "body": "Reflector tape is used once per frame. A section strip is never stacked against a tape-framed board.",
+        "section": "shapes"
+      },
+      {
+        "name": "The No Stripe Rule",
+        "body": "No side-stripe accents: no coloured left border on cards, alerts or list items. Emphasis is a fill or a lettered word.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do use only enamel (#1b2c6b), marigold (#f2a516), vermilion (#c3301f), chalk (#f5f1e8) and tar (#111317), with their deep and soft shades.",
+      "Do letter every heading, label, button and status in Teko 600 capitals, sized from the letter scale.",
+      "Do outline slabs with 3px solid tar and keep every corner square.",
+      "Do show hover as a fill change to the deep paint or white.",
+      "Do keep faint text at tar/70 or chalk/70 and above.",
+      "Do write statuses as words from the fixed ladders.",
+      "Do keep content visible by default and arm reveals only below the fold, never under reduced motion.",
+      "Do use tabular figures for prices, times and distances."
+    ],
+    "donts": [
+      "Don't use `box-shadow`, soft or hard offset, gradients (other than reflector tape) or glass.",
+      "Don't add side-stripe accents or coloured left borders.",
+      "Don't round corners.",
+      "Don't signal a status with colour alone or with a coloured dot.",
+      "Don't use reflector tape more than once per frame, or stack a tape strip against a tape-framed board.",
+      "Don't add a fifth paint, grey ramps or tints as new colours."
+    ]
+  }
+}

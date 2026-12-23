@@ -14,23 +14,19 @@ import Navbar from './Navbar';
 /** The four things VoyaGo does to keep a ride safe, in the order a passenger meets them. */
 const SAFEGUARDS = [
   {
-    when: 'Before you look',
     title: 'Every driver’s ID is checked by a person',
     body: 'Drivers upload a government ID. An admin reviews it by hand before the profile reads Verified, and a rejection comes with the reason.',
     states: ['pending', 'verified', 'rejected'] as const,
   },
   {
-    when: 'Before you book',
     title: 'You can talk to the driver first',
     body: 'Ask about the pickup point, luggage or a stop on the way. Messages arrive live, and you can see when they have been read.',
   },
   {
-    when: 'When you pay',
     title: 'Payment is confirmed on our server',
     body: 'You pay through Razorpay. VoyaGo checks the payment’s signature on its own server before a seat is yours, so nothing is taken on trust from the browser.',
   },
   {
-    when: 'On the day',
     title: 'A seat is never sold twice',
     body: 'If two people go for the last seat at the same moment, one booking goes through and the other is told straight away.',
     states: ['open', 'filling', 'full'] as const,
@@ -80,8 +76,7 @@ function SafetyRoad() {
               className="absolute left-[0.4rem] top-3 h-7 w-7 rotate-45 border-[3px] border-tar bg-marigold md:left-[1.4rem]"
             />
             <Reveal delay={i * 0.04}>
-              <p className="letter text-letter-xs text-vermilion">{item.when}</p>
-              <h3 className="letter mt-2 max-w-xl text-letter-md text-enamel">{item.title}</h3>
+              <h3 className="letter max-w-xl text-letter-md text-enamel">{item.title}</h3>
               <p className="mt-3 max-w-xl text-tar/80">{item.body}</p>
               {item.states && (
                 <p
@@ -116,7 +111,7 @@ function BrushArrow() {
 /** An example of a published ride, as passengers see it. Synthetic, and labelled so. */
 function ExampleRidePlate() {
   return (
-    <figure className="panel relative max-w-md shadow-panel">
+    <figure className="panel relative max-w-md">
       <figcaption className="letter absolute -top-4 right-4 border-[3px] border-tar bg-chalk px-2 pt-1 text-letter-xs">
         Example ride
       </figcaption>
@@ -149,7 +144,7 @@ const Landing: React.FC = () => {
 
   return (
     <div className="bg-chalk">
-      <Navbar />
+      <Navbar tape={false} />
 
       <main>
         {/* The tailboard: headline and the working search, framed in reflector tape. */}

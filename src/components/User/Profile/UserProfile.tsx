@@ -53,7 +53,7 @@ const UserProfile = () => {
           </div>
         </div>
         <div className="mx-auto max-w-board px-5 md:px-10">
-          <div role="tablist" aria-label="Profile" className="flex gap-1 overflow-x-auto">
+          <div role="tablist" aria-label="Profile" className="flex flex-wrap gap-1">
             {TABS.map((t, i) => {
               const active = tab === t.id;
               return (

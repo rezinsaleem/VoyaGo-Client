@@ -122,7 +122,7 @@ const EditProfile: React.FC<EditProfileProps> = ({ onUpdate }) => {
             <div className="field-box mb-6 bg-chalk-deep">
               <span className="field-label block">Email</span>
               <span className="block py-1 text-tar/75">{currentUser.email}</span>
-              <span className="text-sm text-tar/60">
+              <span className="text-sm text-tar/70">
                 Your email is your sign-in and can't be changed.
               </span>
             </div>

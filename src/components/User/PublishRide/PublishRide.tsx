@@ -39,7 +39,7 @@ const FACTS = [
 
 const PublishRide = () => (
   <div className="flex min-h-screen flex-col bg-chalk">
-    <Navbar />
+    <Navbar tape={false} />
     <main className="flex-1">
       <section className="bg-tar p-2 md:p-4">
         <div className="tape bg-enamel px-5 py-14 text-chalk md:px-12 md:py-20">
@@ -58,13 +58,17 @@ const PublishRide = () => (
                 Publish a ride
               </PaintedLink>
             </div>
-            <ol className="space-y-2" aria-label="The five steps">
-              {STEPS.map(([name], i) => (
-                <li key={name} className="flex items-center gap-4 border-b-2 border-chalk/25 pb-2">
-                  <span className="figures letter w-8 text-letter-md leading-none text-marigold">
+            <ol className="space-y-3" aria-label="Publishing takes five steps">
+              {STEPS.map(([name, body], i) => (
+                <li
+                  key={name}
+                  className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-b-2 border-chalk/25 pb-3"
+                >
+                  <span className="figures letter row-span-2 text-letter-md leading-none text-marigold">
                     {i + 1}
                   </span>
-                  <span className="letter text-letter-sm">{name}</span>
+                  <span className="letter text-letter-sm leading-none">{name}</span>
+                  <span className="mt-1 text-sm text-chalk/80">{body}</span>
                 </li>
               ))}
             </ol>
@@ -72,28 +76,7 @@ const PublishRide = () => (
         </div>
       </section>
 
-      <section
-        aria-labelledby="steps-title"
-        className="mx-auto max-w-board px-5 py-16 md:px-10 md:py-24"
-      >
-        <Lettering id="steps-title" className="mb-10 text-letter-lg text-enamel">
-          Five steps to publish
-        </Lettering>
-        <ol className="grid gap-5 md:grid-cols-5">
-          {STEPS.map(([name, body], i) => (
-            <Reveal key={name} as="li" delay={i * 0.06} className="panel flex flex-col p-5">
-              <span className="figures letter text-[3.5rem] leading-none text-vermilion">
-                {i + 1}
-              </span>
-              <h3 className="letter mt-3 text-letter-sm">{name}</h3>
-              <p className="mt-2 text-tar/75">{body}</p>
-            </Reveal>
-          ))}
-        </ol>
-      </section>
-
       <section aria-labelledby="facts-title" className="bg-chalk-deep">
-        <div className="tape-strip" aria-hidden />
         <div className="mx-auto grid max-w-board gap-10 px-5 py-16 md:grid-cols-[1fr_2fr] md:px-10 md:py-24">
           <div className="md:sticky md:top-32 md:self-start">
             <Lettering id="facts-title" className="text-letter-lg text-enamel">

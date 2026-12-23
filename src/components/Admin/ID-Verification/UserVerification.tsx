@@ -39,7 +39,7 @@ const UserVerification = () => {
       render: (u) => (
         <span>
           <span className="block font-semibold">{u.name}</span>
-          <span className="text-sm text-tar/65">{u.email}</span>
+          <span className="text-sm text-tar/70">{u.email}</span>
         </span>
       ),
     },

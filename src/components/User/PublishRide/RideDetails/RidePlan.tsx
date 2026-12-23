@@ -73,7 +73,11 @@ const RidePlan = () => {
           <h1 className="letter brush-in mt-2 text-letter-lg md:text-[4.5rem] md:leading-[0.9]">
             {ride ? (
               <>
-                {splitPlace(ride.start_address).name} <span className="text-vermilion">→</span>{' '}
+                {splitPlace(ride.start_address).name}{' '}
+                <span aria-hidden className="text-vermilion">
+                  →
+                </span>
+                <span className="sr-only">to</span>{' '}
                 <span className="text-marigold">{splitPlace(ride.end_address).name}</span>
               </>
             ) : (
@@ -164,11 +168,11 @@ const RidePlan = () => {
             </div>
 
             <aside aria-label="Ride summary" className="md:sticky md:top-28 md:self-start">
-              <div className="panel shadow-panel">
+              <div className="panel">
                 <div className="flex items-start justify-between gap-4 border-b-[3px] border-tar p-5">
                   <p className="figures letter text-[3rem] leading-none text-enamel">
                     ₹{ride.pricePerSeat}
-                    <span className="block font-sans text-base normal-case tracking-normal text-tar/65">
+                    <span className="block font-sans text-base normal-case tracking-normal text-tar/70">
                       per seat
                     </span>
                   </p>

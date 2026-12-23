@@ -81,7 +81,11 @@ const RideResults = () => {
       <header className="bg-enamel text-chalk">
         <div className="mx-auto max-w-board px-5 pb-10 pt-10 md:px-10">
           <h1 className="letter brush-in text-letter-lg md:text-[4.5rem] md:leading-[0.9]">
-            {from || 'Your start'} <span className="text-vermilion">→</span>{' '}
+            {from || 'Your start'}{' '}
+            <span aria-hidden className="text-vermilion">
+              →
+            </span>
+            <span className="sr-only">to</span>{' '}
             <span className="text-marigold">{to || 'your destination'}</span>
           </h1>
           <p className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-lg text-chalk/85">

@@ -28,7 +28,7 @@ function setup(available = true) {
       <PlacesAutocomplete label="Leaving from" onSelect={onSelect} onClear={onClear} />
     </MapsAvailableContext.Provider>,
   );
-  return { user, onSelect, onClear, input: screen.getByRole(available ? 'combobox' : 'textbox') };
+  return { user, onSelect, onClear, input: screen.getByRole('combobox') };
 }
 
 /** Waits out the 250 ms debounce and the fake search. */
@@ -107,9 +107,16 @@ describe('PlacesAutocomplete', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true');
   });
 
-  it('renders a disabled field when Maps is not configured', () => {
-    const { input } = setup(false);
-    expect((input as HTMLInputElement).disabled).toBe(true);
-    expect(input.getAttribute('aria-label')).toBe('Leaving from');
+  it('suggests built-in cities with coordinates when Maps is not configured', async () => {
+    const { user, input, onSelect } = setup(false);
+    await user.type(input, 'kann');
+    await listShown(input);
+    await user.click(screen.getByRole('option', { name: /Kannur/ }));
+    expect(suggest).not.toHaveBeenCalled(); // Google search is never used
+    expect(onSelect).toHaveBeenCalledWith({
+      address: 'Kannur, Kerala, India',
+      lat: 11.8745,
+      lng: 75.3704,
+    });
   });
 });

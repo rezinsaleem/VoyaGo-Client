@@ -106,8 +106,11 @@ const RideOverview = () => {
         <div className="mx-auto max-w-board px-5 pb-10 pt-10 md:px-10">
           <p className="text-lg text-chalk/85">{day}</p>
           <h1 className="letter brush-in mt-2 text-letter-lg md:text-[4.5rem] md:leading-[0.9]">
-            {from} <span className="text-vermilion">→</span>{' '}
-            <span className="text-marigold">{to}</span>
+            {from}{' '}
+            <span aria-hidden className="text-vermilion">
+              →
+            </span>
+            <span className="sr-only">to</span> <span className="text-marigold">{to}</span>
           </h1>
         </div>
         <div className="tape-strip" aria-hidden />
@@ -188,11 +191,11 @@ const RideOverview = () => {
 
         {/* The booking panel stays in view while you read the trip. */}
         <aside className="md:sticky md:top-28 md:self-start" aria-label="Book this ride">
-          <div className="panel shadow-panel">
+          <div className="panel">
             <div className="flex items-start justify-between gap-4 border-b-[3px] border-tar p-6">
               <p className="figures letter text-[3.5rem] leading-none text-enamel">
                 ₹{ride.pricePerSeat}
-                <span className="ml-1 block font-sans text-base normal-case tracking-normal text-tar/65">
+                <span className="ml-1 block font-sans text-base normal-case tracking-normal text-tar/70">
                   per seat
                 </span>
               </p>
@@ -262,7 +265,7 @@ const RideOverview = () => {
         <div className="sticky bottom-0 z-40 flex items-center justify-between gap-4 border-t-[3px] border-tar bg-chalk px-5 py-3 md:hidden">
           <p className="figures letter text-letter-md leading-none text-enamel">
             ₹{ride.pricePerSeat}
-            <span className="ml-1 font-sans text-sm normal-case tracking-normal text-tar/65">
+            <span className="ml-1 font-sans text-sm normal-case tracking-normal text-tar/70">
               /seat
             </span>
           </p>

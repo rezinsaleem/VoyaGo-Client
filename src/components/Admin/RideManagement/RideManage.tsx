@@ -81,12 +81,12 @@ const RideManage = () => {
             {r.passengers.map((p) => (
               <li key={p.id}>
                 {p.name}
-                {p.phoneNumber && <span className="figures text-tar/60"> · {p.phoneNumber}</span>}
+                {p.phoneNumber && <span className="figures text-tar/70"> · {p.phoneNumber}</span>}
               </li>
             ))}
           </ul>
         ) : (
-          <span className="text-sm text-tar/50">None yet</span>
+          <span className="text-sm text-tar/70">None yet</span>
         ),
     },
     {

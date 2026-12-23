@@ -53,9 +53,9 @@ export default function AdminShell({ title, intro, actions, children }: Props) {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `letter flex shrink-0 items-center gap-3 border-b-[4px] px-5 pb-2 pt-3 text-letter-xs transition-colors md:border-b-0 md:border-l-[6px] md:py-3 md:text-letter-sm ${
+                `letter flex shrink-0 items-center gap-3 border-b-[4px] px-5 pb-2 pt-3 text-letter-xs transition-colors md:border-b-0 md:py-3 md:text-letter-sm ${
                   isActive
-                    ? 'border-marigold text-marigold'
+                    ? 'border-marigold text-marigold md:bg-enamel'
                     : 'border-transparent text-chalk/80 hover:text-chalk'
                 }`
               }

@@ -112,7 +112,7 @@ function Directions() {
   if (!leg) return null;
 
   return (
-    <div className="panel absolute inset-x-3 bottom-3 z-10 max-h-[60%] overflow-y-auto shadow-lift md:inset-x-auto md:bottom-auto md:right-6 md:top-6 md:w-96">
+    <div className="panel absolute inset-x-3 bottom-3 z-10 max-h-[60%] overflow-y-auto md:inset-x-auto md:bottom-auto md:right-6 md:top-6 md:w-96">
       <fieldset className="p-5">
         <legend className="letter float-left w-full text-letter-sm text-enamel">
           Choose a road

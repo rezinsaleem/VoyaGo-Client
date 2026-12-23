@@ -22,7 +22,7 @@ const Footer: React.FC = () => {
     <footer className="bg-enamel text-chalk">
       <div className="tape-strip" aria-hidden />
       <div className="mx-auto max-w-board px-5 pb-10 pt-16 md:px-10">
-        <p className="letter text-letter-xl text-chalk/95">
+        <p className="letter text-letter-lg text-chalk/95">
           Share the <span className="text-marigold">long road</span>
         </p>
         <nav aria-label="Footer" className="mt-10 flex flex-wrap gap-x-10 gap-y-3">

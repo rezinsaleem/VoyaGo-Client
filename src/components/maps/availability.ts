@@ -5,5 +5,4 @@ export const MapsAvailableContext = createContext(false);
 
 export const useMapsAvailable = () => useContext(MapsAvailableContext);
 
-export const MAPS_UNAVAILABLE =
-  'Maps need a Google Maps API key (VITE_GOOGLE_API in the client .env).';
+export const MAPS_UNAVAILABLE = "The map can't be shown right now.";

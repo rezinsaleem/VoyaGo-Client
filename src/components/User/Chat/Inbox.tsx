@@ -263,9 +263,7 @@ export default function Inbox() {
                       onClick={() => setSelected(contact)}
                       aria-current={active ? 'true' : undefined}
                       className={`flex w-full items-center gap-3 border-b-2 border-tar/15 py-3 pl-4 pr-5 text-left transition-colors ${
-                        active
-                          ? 'border-l-[6px] border-l-marigold bg-chalk-deep pl-[10px]'
-                          : 'hover:bg-chalk-deep'
+                        active ? 'bg-marigold' : 'hover:bg-chalk-deep'
                       }`}
                     >
                       <img
@@ -354,7 +352,7 @@ export default function Inbox() {
                 return (
                   <div key={message.id}>
                     {newDay && (
-                      <p className="letter my-4 flex items-center gap-3 text-letter-xs text-tar/60">
+                      <p className="letter my-4 flex items-center gap-3 text-letter-xs text-tar/70">
                         <span aria-hidden className="h-[2px] flex-1 bg-tar/15" />
                         {dayHeading(message.createdAt)}
                         <span aria-hidden className="h-[2px] flex-1 bg-tar/15" />
@@ -369,7 +367,7 @@ export default function Inbox() {
                     >
                       <p className="whitespace-pre-wrap break-words">{message.text}</p>
                       <p
-                        className={`figures mt-1 flex items-center justify-end gap-1.5 text-xs ${mine ? 'text-chalk/75' : 'text-tar/60'}`}
+                        className={`figures mt-1 flex items-center justify-end gap-1.5 text-xs ${mine ? 'text-chalk/75' : 'text-tar/70'}`}
                       >
                         {clock(message.createdAt)}
                         {mine &&

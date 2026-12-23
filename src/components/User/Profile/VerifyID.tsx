@@ -132,7 +132,7 @@ const VerifyID = () => {
           other people only see whether you are verified.
         </p>
         {status === 'rejected' && (
-          <p className="mt-4 border-l-[6px] border-vermilion pl-3 text-tar">
+          <p className="mt-4 border-[3px] border-vermilion p-3 text-tar">
             Your last upload was not accepted. Check the photo is sharp and the number matches.
           </p>
         )}

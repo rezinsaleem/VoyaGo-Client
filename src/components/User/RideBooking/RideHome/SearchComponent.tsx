@@ -79,7 +79,7 @@ const SearchComponent: React.FC = () => {
     <form
       onSubmit={handleSearch}
       aria-label="Find a ride"
-      className="grid border-[3px] border-tar bg-tar shadow-panel md:grid-cols-[1.25fr_1.25fr_0.85fr_auto]"
+      className="grid border-[3px] border-tar bg-tar md:grid-cols-[1.25fr_1.25fr_0.85fr_auto]"
     >
       <div className="field-box border-0 border-b-[3px] border-tar md:border-b-0 md:border-r-[3px]">
         <span className="field-label" aria-hidden>
@@ -88,7 +88,7 @@ const SearchComponent: React.FC = () => {
         <PlacesAutocomplete
           label="Leaving from"
           placeholder="Town or city"
-          className="field-input"
+          className="field-input text-2xl font-semibold"
           onSelect={(place) => {
             setStart(place);
             goingToRef.current?.focus();
@@ -104,7 +104,7 @@ const SearchComponent: React.FC = () => {
           ref={goingToRef}
           label="Going to"
           placeholder="Town or city"
-          className="field-input"
+          className="field-input text-2xl font-semibold"
           onSelect={(place) => {
             setEnd(place);
             datePickerRef.current?.focus();
@@ -123,7 +123,11 @@ const SearchComponent: React.FC = () => {
           dateFormat="EEE d MMM"
           minDate={new Date()}
           customInput={
-            <input ref={datePickerRef} aria-label="Date of travel" className="field-input" />
+            <input
+              ref={datePickerRef}
+              aria-label="Date of travel"
+              className="field-input text-2xl font-semibold"
+            />
           }
         />
       </div>

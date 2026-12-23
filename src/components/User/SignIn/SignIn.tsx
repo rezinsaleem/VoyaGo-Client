@@ -123,7 +123,7 @@ const SignIn = () => {
           </Form>
         )}
       </Formik>
-      <div className="my-6 flex items-center gap-3 text-sm text-tar/60" aria-hidden>
+      <div className="my-6 flex items-center gap-3 text-sm text-tar/70" aria-hidden>
         <span className="h-[2px] flex-1 bg-tar/20" />
         or
         <span className="h-[2px] flex-1 bg-tar/20" />

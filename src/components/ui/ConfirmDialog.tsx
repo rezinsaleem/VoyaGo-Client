@@ -42,7 +42,7 @@ export default function ConfirmDialog({
       aria-labelledby="confirm-title"
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="w-[min(32rem,calc(100vw-2.5rem))] border-[3px] border-tar bg-chalk p-0 text-tar shadow-lift backdrop:bg-tar/60"
+      className="w-[min(32rem,calc(100vw-2.5rem))] border-[3px] border-tar bg-chalk p-0 text-tar backdrop:bg-tar/60"
     >
       <div className="tape-strip" aria-hidden />
       <div className="p-6">

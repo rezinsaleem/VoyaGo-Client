@@ -19,8 +19,8 @@ const RideCard: React.FC<{ ride: Ride }> = ({ ride }) => {
 
   return (
     <article
-      className={`panel group relative grid transition-[transform,box-shadow] duration-300 ease-brush md:grid-cols-[1fr_auto] ${
-        bookable ? 'hover:-translate-y-0.5 hover:shadow-lift' : 'opacity-70'
+      className={`panel group relative grid transition-colors duration-200 ease-brush md:grid-cols-[1fr_auto] ${
+        bookable ? 'hover:bg-chalk-deep' : 'opacity-70'
       }`}
     >
       <div className="grid grid-cols-[auto_auto_1fr] grid-rows-[auto_1fr_auto] gap-x-4 gap-y-1 p-5">
@@ -33,23 +33,23 @@ const RideCard: React.FC<{ ride: Ride }> = ({ ride }) => {
         </span>
         <p className="self-center">
           <span className="text-lg font-semibold">{from.name}</span>{' '}
-          <span className="text-sm text-tar/65">{from.area}</span>
+          <span className="text-sm text-tar/70">{from.area}</span>
         </p>
-        <p className="letter py-1 text-letter-xs text-tar/60">{ride.duration}</p>
+        <p className="letter py-1 text-letter-xs text-tar/70">{ride.duration}</p>
         <span />
         <p className="figures text-2xl font-semibold">
           {arrivalTime(ride.rideTime, ride.duration) || '—'}
         </p>
         <p className="self-center">
           <span className="text-lg font-semibold">{to.name}</span>{' '}
-          <span className="text-sm text-tar/65">{to.area}</span>
+          <span className="text-sm text-tar/70">{to.area}</span>
         </p>
       </div>
 
       <div className="flex items-center justify-between gap-4 border-t-[3px] border-tar p-5 md:flex-col md:items-end md:justify-center md:border-l-[3px] md:border-t-0">
         <p className="figures letter text-[2.75rem] leading-none text-enamel">
           ₹{ride.pricePerSeat}
-          <span className="ml-1 font-sans text-sm normal-case tracking-normal text-tar/60">
+          <span className="ml-1 font-sans text-sm normal-case tracking-normal text-tar/70">
             /seat
           </span>
         </p>

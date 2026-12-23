@@ -26,7 +26,7 @@ export default function WizardBoard({ step, title, intro, children, wide }: Prop
                 key={name}
                 aria-current={i === step ? 'step' : undefined}
                 className={`letter flex items-center gap-2 text-letter-xs ${
-                  i === step ? 'text-marigold' : i < step ? 'text-chalk' : 'text-chalk/55'
+                  i === step ? 'text-marigold' : i < step ? 'text-chalk' : 'text-chalk/70'
                 }`}
               >
                 <span
@@ -36,7 +36,7 @@ export default function WizardBoard({ step, title, intro, children, wide }: Prop
                       ? 'border-marigold bg-marigold text-tar'
                       : i < step
                         ? 'border-chalk bg-chalk text-enamel'
-                        : 'border-chalk/55'
+                        : 'border-chalk/70'
                   }`}
                 >
                   {i + 1}

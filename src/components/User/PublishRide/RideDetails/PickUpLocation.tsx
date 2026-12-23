@@ -75,8 +75,8 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
           </div>
 
           {address && (
-            <p className="border-l-[6px] border-marigold bg-chalk-deep p-4">
-              <span className="field-label block">
+            <p className="panel bg-marigold p-4">
+              <span className="field-label block text-tar">
                 {isPickUp ? 'Picking up at' : 'Dropping off at'}
               </span>
               <span className="text-lg font-semibold">{splitPlace(address).name}</span>

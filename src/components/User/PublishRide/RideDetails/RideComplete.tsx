@@ -39,7 +39,7 @@ const RideComplete = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-chalk">
-      <Navbar />
+      <Navbar tape={false} />
       <main className="flex-1">
         <section className="bg-tar p-2 md:p-4">
           <div className="tape bg-marigold px-5 py-12 md:px-12 md:py-16">
@@ -58,7 +58,7 @@ const RideComplete = () => {
               <img
                 src={avatarUrl(user.image)}
                 alt=""
-                className="h-28 w-28 shrink-0 border-[4px] border-tar object-cover shadow-panel md:h-36 md:w-36"
+                className="h-28 w-28 shrink-0 border-[4px] border-tar object-cover md:h-36 md:w-36"
               />
             </div>
           </div>

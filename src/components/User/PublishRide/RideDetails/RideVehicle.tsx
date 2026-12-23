@@ -120,7 +120,7 @@ const RideVehicle = () => {
                 id={listId}
                 role="listbox"
                 aria-label="Car makes"
-                className="absolute inset-x-0 top-full z-20 -mt-[3px] max-h-64 overflow-y-auto border-[3px] border-tar bg-chalk shadow-lift"
+                className="absolute inset-x-0 top-full z-20 -mt-[3px] max-h-64 overflow-y-auto border-[3px] border-tar bg-chalk"
               >
                 {matches.map((m, i) => (
                   <li
