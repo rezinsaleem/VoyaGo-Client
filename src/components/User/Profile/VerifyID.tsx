@@ -1,42 +1,105 @@
-import * as Yup from 'yup';
-import { ErrorMessage, Field, Formik, Form } from 'formik'; // Use Formik's Form
-import Select from 'react-select';
-import { errorMessage, userApi } from '../../../api';
-import { useDispatch, useSelector } from 'react-redux';
-import { profileUpdated } from '../../../service/redux/slices/userAuthSlice';
+import { useEffect, useState } from 'react';
+import { ErrorMessage, Field, Form, Formik } from 'formik';
+import { FaFileUpload } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-import { Player } from '@lottiefiles/react-lottie-player';
-import { UserState } from '../../../interfaces/interface';
+import * as Yup from 'yup';
+import { errorMessage, userApi } from '../../../api';
+import { useAppDispatch, useAppSelector } from '../../../service/redux/hooks';
+import { profileUpdated } from '../../../service/redux/slices/userAuthSlice';
+import Button from '../../ui/Button';
+import Status from '../../ui/Status';
+import { idStatus } from './idStatus';
 
 type GovIdType = 'passport' | 'aadhaar' | 'driver-license' | 'voter-id' | 'pan-card';
 
 interface VerifyFormValues {
-  govIdType: GovIdType;
+  govIdType: GovIdType | '';
   govIdNumber: string;
   document: File | null;
 }
 
-interface OptionType {
-  value: GovIdType;
-  label: string;
-}
+const ID_TYPES: { value: GovIdType; label: string; hint: string; pattern: RegExp }[] = [
+  { value: 'aadhaar', label: 'Aadhaar card', hint: '12 digits', pattern: /^\d{12}$/ },
+  {
+    value: 'driver-license',
+    label: "Driver's licence",
+    hint: '5 to 15 letters or digits',
+    pattern: /^[a-zA-Z0-9]{5,15}$/,
+  },
+  {
+    value: 'pan-card',
+    label: 'PAN card',
+    hint: 'e.g. ABCDE1234F',
+    pattern: /^[A-Z]{5}\d{4}[A-Z]{1}$/,
+  },
+  {
+    value: 'voter-id',
+    label: 'Voter ID',
+    hint: 'Up to 15 letters or digits',
+    pattern: /^[a-zA-Z0-9]{1,15}$/,
+  },
+  {
+    value: 'passport',
+    label: 'Passport',
+    hint: '5 to 17 letters or digits',
+    pattern: /^[a-zA-Z0-9]{5,17}$/,
+  },
+];
+
+const ACCEPTED = ['image/jpg', 'image/jpeg', 'image/png', 'image/avif', 'image/webp'];
+const MAX_BYTES = 5 * 1024 * 1024;
+
+const verificationSchema = Yup.object().shape({
+  govIdType: Yup.string().required('Choose the type of ID'),
+  govIdNumber: Yup.string()
+    .required('Enter the number on the document')
+    .test('matches-pattern', 'That number does not match the chosen ID', function (value) {
+      const type = ID_TYPES.find((t) => t.value === this.parent.govIdType);
+      return !!value && !!type && type.pattern.test(value);
+    }),
+  document: Yup.mixed<File>()
+    .required('Upload a photo of the document')
+    .test('fileSize', 'The photo must be under 5 MB', (value) => !!value && value.size <= MAX_BYTES)
+    .test(
+      'fileType',
+      'Use a JPG, PNG, WebP or AVIF image',
+      (value) => !!value && ACCEPTED.includes(value.type),
+    ),
+});
+
+const FieldError = ({ name }: { name: string }) => (
+  <ErrorMessage name={name}>
+    {(msg) => (
+      <p role="alert" className="mt-1.5 text-sm font-medium text-vermilion">
+        {msg}
+      </p>
+    )}
+  </ErrorMessage>
+);
 
 const VerifyID = () => {
-  const user = useSelector((store: { user: UserState['user'] }) => store.user);
-  const dispatch = useDispatch();
+  const user = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
+  const status = idStatus(user.isVerified);
+  const [preview, setPreview] = useState<string | null>(null);
+
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
 
   const handleVerifySubmit = async (values: VerifyFormValues) => {
     try {
       const formData = new FormData();
       formData.append('govIdType', values.govIdType);
       formData.append('govIdNumber', values.govIdNumber);
-      if (values.document) {
-        formData.append('document', values.document);
-      }
+      if (values.document) formData.append('document', values.document);
       const data = await userApi.submitVerification(user.userId, formData);
       if (data.message === 'success') {
         dispatch(profileUpdated({ isVerified: 'pending' }));
-        toast.success('Verification requested. An admin will review it.');
+        toast.success('Sent. An admin will review your ID.');
       } else {
         toast.error(data.message);
       }
@@ -45,204 +108,127 @@ const VerifyID = () => {
     }
   };
 
-  const idNumberPatterns: Record<GovIdType, RegExp> = {
-    passport: /^[a-zA-Z0-9]{5,17}$/,
-    aadhaar: /^\d{12}$/,
-    'driver-license': /^[a-zA-Z0-9]{5,15}$/,
-    'voter-id': /^[a-zA-Z0-9]{1,15}$/,
-    'pan-card': /^[A-Z]{5}\d{4}[A-Z]{1}$/,
-  };
-
-  const verificationSchema = Yup.object().shape({
-    govIdType: Yup.string().required('Please select the type of government ID'),
-    govIdNumber: Yup.string()
-      .required('Please enter your ID number')
-      .test(
-        'matches-pattern',
-        'Invalid ID number format for the selected ID type',
-        function (value) {
-          const { govIdType } = this.parent;
-          if (value && govIdType) {
-            const pattern = idNumberPatterns[govIdType as GovIdType];
-            return pattern ? pattern.test(value) : false;
-          }
-          return false;
-        },
-      ),
-    document: Yup.mixed<File>()
-      .required('Please upload your document')
-      .test('fileSize', 'File too large', (value) => value && value.size <= 5 * 1024 * 1024)
-      .test('fileType', 'Unsupported File Format', (value) =>
-        value
-          ? ['image/jpg', 'image/jpeg', 'image/png', 'image/avif', 'image/webp'].includes(
-              value.type,
-            )
-          : false,
-      ),
-  });
-
-  const options: OptionType[] = [
-    { value: 'passport', label: 'Passport' },
-    { value: 'aadhaar', label: 'Aadhaar Card' },
-    { value: 'driver-license', label: "Driver's License" },
-    { value: 'voter-id', label: 'Voter ID' },
-    { value: 'pan-card', label: 'PAN Card' },
-  ];
+  if (status === 'verified' || status === 'pending') {
+    return (
+      <div className="panel max-w-2xl p-6">
+        <Status word={status} />
+        <h2 className="letter mt-3 text-letter-md text-enamel">
+          {status === 'verified' ? 'Your ID is checked' : 'Your ID is with an admin'}
+        </h2>
+        <p className="mt-2 text-tar/75">
+          {status === 'verified'
+            ? 'Everyone you ride with sees "verified" next to your name.'
+            : 'You will see "verified" here once it is approved. You can keep using VoyaGo meanwhile.'}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="bg-white p-6 rounded shadow mt-3 min-h-[400px]">
-      <div className="p-3 max-w-lg mx-auto ">
-        <h2 className="text-2xl text-center font-semibold mb-8">KYC Verification</h2>
-        {/* Conditionally render based on isVerified status */}
-        {user.isVerified === 'true' ? (
-          <div className="text-center">
-            <p className="text-xl text-green-700">Your account is verified</p>
-            <div className="hidden md:block w-full md:w-1/2 ml-32">
-              <Player
-                autoplay
-                loop
-                src={'/verified.json'}
-                style={{ height: '100%', width: '100%', background: 'transparent' }}
-              />
-            </div>
-          </div>
-        ) : user.isVerified === 'pending' ? (
-          <div className="text-center">
-            <p className="text-xl text-yellow-700">Your verification is in progress...</p>
-            <div className="hidden md:block w-full md:w-1/2 ml-32">
-              <Player
-                autoplay
-                loop
-                src={'/pending.json'}
-                style={{ height: '100%', width: '100%', background: 'transparent' }}
-              />
-            </div>
-          </div>
-        ) : (
-          <Formik
-            initialValues={{ govIdType: '' as GovIdType, govIdNumber: '', document: null }}
-            validationSchema={verificationSchema}
-            onSubmit={handleVerifySubmit}
-          >
-            {({ setFieldValue, values }) => (
-              <Form>
-                <div className="mb-4">
-                  <label
-                    className="block text-gray-700 text-sm font-bold mb-2"
-                    htmlFor="gov-id-type"
-                  >
-                    Type of Government ID
-                  </label>
-                  <Select
-                    id="gov-id-type"
-                    name="govIdType"
-                    options={options}
-                    value={options.find((option) => option.value === values.govIdType)}
-                    onChange={(option) => setFieldValue('govIdType', option?.value)}
-                    classNamePrefix="react-select"
-                    styles={{
-                      control: (provided) => ({
-                        ...provided,
-                        width: '100%',
-                        padding: '0.35rem',
-                        paddingLeft: '0.60rem',
-                        backgroundColor: '#e2e8f0',
-                        border: '1px solid #d1d5db',
-                        borderRadius: '0.5rem',
-                        fontWeight: 500,
-                        color: '#334155',
-                        boxShadow: 'none',
-                        '&:hover': {
-                          borderColor: '#d1d5db',
-                        },
-                        '&:focus-within': {
-                          borderColor: 'black',
-                          boxShadow: '0 0 0 2px black',
-                        },
-                      }),
-                      option: (provided, state) => ({
-                        ...provided,
-                        color: state.isSelected ? 'white' : '#334155',
-                        backgroundColor: state.isSelected
-                          ? 'black'
-                          : state.isFocused
-                            ? '#f1f5f9'
-                            : 'white',
-                        ':hover': {
-                          backgroundColor: '#f1f5f9',
-                          color: '#334155',
-                        },
-                      }),
-                      singleValue: (provided) => ({
-                        ...provided,
-                        color: '#334155',
-                        fontWeight: 500,
-                      }),
-                    }}
-                  />
-                  <ErrorMessage
-                    name="govIdType"
-                    component="div"
-                    className="text-red-500 text-sm mt-1"
-                  />
-                </div>
-
-                <div className="mb-4">
-                  <label
-                    className="block text-gray-700 text-sm font-bold mb-2"
-                    htmlFor="gov-id-number"
-                  >
-                    Government ID Number
+    <div className="grid max-w-4xl gap-8 md:grid-cols-[14rem_1fr]">
+      <div className="text-tar/75">
+        <p>
+          An admin compares the number with the photo and your name. Only admins see the document;
+          other people only see whether you are verified.
+        </p>
+        {status === 'rejected' && (
+          <p className="mt-4 border-l-[6px] border-vermilion pl-3 text-tar">
+            Your last upload was not accepted. Check the photo is sharp and the number matches.
+          </p>
+        )}
+      </div>
+      <Formik<VerifyFormValues>
+        initialValues={{ govIdType: '', govIdNumber: '', document: null }}
+        validationSchema={verificationSchema}
+        onSubmit={handleVerifySubmit}
+      >
+        {({ setFieldValue, setFieldTouched, values, isSubmitting }) => {
+          const type = ID_TYPES.find((t) => t.value === values.govIdType);
+          return (
+            <Form className="panel p-5">
+              <div className="mb-4">
+                <div className="field-box">
+                  <label htmlFor="gov-id-type" className="field-label block">
+                    Type of ID
                   </label>
                   <Field
-                    type="text"
+                    as="select"
+                    id="gov-id-type"
+                    name="govIdType"
+                    className="field-input cursor-pointer"
+                  >
+                    <option value="">Choose one</option>
+                    {ID_TYPES.map((t) => (
+                      <option key={t.value} value={t.value}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </Field>
+                </div>
+                <FieldError name="govIdType" />
+              </div>
+
+              <div className="mb-4">
+                <div className="field-box">
+                  <label htmlFor="gov-id-number" className="field-label block">
+                    ID number
+                  </label>
+                  <Field
                     id="gov-id-number"
                     name="govIdNumber"
-                    className="w-full p-3 pl-5 bg-slate-200 border border-gray-300 rounded-lg font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-black"
-                    placeholder="Enter your ID number"
-                  />
-                  <ErrorMessage
-                    name="govIdNumber"
-                    component="div"
-                    className="text-red-500 text-sm mt-1"
+                    autoComplete="off"
+                    placeholder={type?.hint ?? 'The number printed on the document'}
+                    className="field-input figures"
                   />
                 </div>
+                <FieldError name="govIdNumber" />
+              </div>
 
-                <div className="mb-4">
-                  <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="document">
-                    Upload Document
-                  </label>
+              <div className="mb-6">
+                <label
+                  htmlFor="document"
+                  className="flex cursor-pointer items-center gap-4 border-[3px] border-dashed border-tar/50 p-4 transition-colors hover:border-tar hover:bg-chalk-deep focus-within:border-tar"
+                >
+                  {preview ? (
+                    <img
+                      src={preview}
+                      alt=""
+                      className="h-16 w-24 border-2 border-tar object-cover"
+                    />
+                  ) : (
+                    <FaFileUpload aria-hidden className="h-8 w-8 text-enamel" />
+                  )}
+                  <span>
+                    <span className="block font-semibold">
+                      {values.document ? values.document.name : 'Photo of the document'}
+                    </span>
+                    <span className="text-sm text-tar/70">JPG, PNG, WebP or AVIF, under 5 MB</span>
+                  </span>
                   <input
                     type="file"
                     id="document"
                     name="document"
-                    className="shadow appearance-none p-3 pl-5 bg-slate-200 border border-gray-300 rounded-lg font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-black w-full"
-                    onChange={(event) => {
-                      if (event.currentTarget.files && event.currentTarget.files[0]) {
-                        setFieldValue('document', event.currentTarget.files[0]);
-                      }
+                    accept={ACCEPTED.join(',')}
+                    className="sr-only"
+                    onChange={(e) => {
+                      const file = e.currentTarget.files?.[0];
+                      if (!file) return;
+                      setFieldValue('document', file);
+                      setFieldTouched('document', true, false);
+                      setPreview(URL.createObjectURL(file));
                     }}
                   />
-                  <ErrorMessage
-                    name="document"
-                    component="div"
-                    className="text-red-500 text-sm mt-1"
-                  />
-                </div>
+                </label>
+                <FieldError name="document" />
+              </div>
 
-                <div className="mt-6">
-                  <button
-                    type="submit"
-                    className={`bg-gray-800 w-full text-white py-2 px-4 rounded-lg font-semibold hover:bg-black transition`}
-                  >
-                    Verify ID
-                  </button>
-                </div>
-              </Form>
-            )}
-          </Formik>
-        )}
-      </div>
+              <Button type="submit" paint="vermilion" disabled={isSubmitting}>
+                {isSubmitting ? 'Sending…' : 'Verify ID'}
+              </Button>
+            </Form>
+          );
+        }}
+      </Formik>
     </div>
   );
 };

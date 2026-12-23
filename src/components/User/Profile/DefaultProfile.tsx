@@ -1,101 +1,94 @@
-import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { FaComments, FaMusic, FaSmoking, FaPaw } from 'react-icons/fa';
+import { FaArrowRight } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import { useAppSelector } from '../../../service/redux/hooks';
+import Reveal from '../../ui/Reveal';
+import { idStatus } from './idStatus';
 
-const preferencesArray = [
-  { label: 'I’m chatty when I feel comfortable.', icon: <FaComments /> },
-  { label: 'I’ll jam depending on the mood.', icon: <FaMusic /> },
-  { label: 'Cigarette breaks outside the car are ok.', icon: <FaSmoking /> },
-  { label: 'I’ll travel with pets depending on the animal.', icon: <FaPaw /> },
-];
+interface Props {
+  onEdit: () => void;
+  onVerify: () => void;
+}
 
-const DefaultProfile: React.FC = () => {
-  const user = useSelector(
-    (store: {
-      user: {
-        user: string;
-        userId: string;
-        email: string;
-        phoneNumber: string;
-        image: string;
-        isVerified?: string;
-      };
-    }) => store.user,
-  );
+/** The account at a glance, plus what to do next. */
+const DefaultProfile = ({ onEdit, onVerify }: Props) => {
+  const user = useAppSelector((state) => state.user);
+  const publishedRideId = useAppSelector((state) => state.rideDraft.publishedRideId);
+  const id = idStatus(user.isVerified);
 
-  const [selectedPreferences, setSelectedPreferences] = useState<string[]>([]);
+  const action = 'mt-3 inline-flex items-center gap-2 font-semibold text-enamel underline';
 
-  const handleCheckboxChange = (preference: string) => {
-    setSelectedPreferences(
-      (prev: string[]) =>
-        prev.includes(preference)
-          ? prev.filter((p) => p !== preference) // Deselect if already selected
-          : [...prev, preference], // Select if not already selected
-    );
-  };
-  const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
-  const REGION = import.meta.env.VITE_AWS_S3_REGION;
-  console.log(user.image);
   return (
-    <div className="relative bg-white p-6 rounded shadow mt-3">
-      {/* Verified Badge */}
-      {user.isVerified === 'true' && (
-        <div className="absolute top-4 right-4 flex items-center space-x-1 bg-green-100 text-green-600 text-sm font-semibold rounded-full px-3 py-1">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-            className="w-4 h-4"
-          >
-            <path d="M20.292 5.292a1 1 0 0 1 1.416 1.416l-11 11a1 1 0 0 1-1.416 0l-5-5a1 1 0 1 1 1.416-1.416L10 15.584l10.292-10.292z" />
-          </svg>
-          <span className="ml-1">Verified</span>
-        </div>
-      )}
-
-      {/* Profile Content */}
-      <h2 className="text-xl font-semibold">Your Profile</h2>
-      <div className="flex items-center mt-4">
-        <img
-          className="object-cover rounded-full w-14 h-14 border-2 border-blue-300"
-          src={
-            user.image
-              ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${user.image}`
-              : 'userdefault.jpg'
-          }
-          alt="User"
-        />
-        <div className="ml-4">
-          <p className="text-xl font-bold">{user.user}</p>
-          <p className="text-gray-600"></p>
-        </div>
-      </div>
-
-      <div className="flex mt-4">
-        <span className="font-semibold">Email account :</span>
-        <span className="text-gray-500 ml-2">{user.email}</span>
-      </div>
-      <div className="flex mt-4">
-        <span className="font-semibold">Mobile :</span>
-        <span className="text-gray-500 ml-2">{user.phoneNumber}</span>
-      </div>
-      <div className="mt-4">
-        <label className="block text-lg font-medium text-gray-700">Travel Preferences:</label>
-        <div className="mt-2 flex flex-col">
-          {preferencesArray.map((preference, index) => (
-            <label key={index} className="inline-flex items-center mt-3">
-              <input
-                type="checkbox"
-                className="form-checkbox"
-                checked={selectedPreferences.includes(preference.label)}
-                onChange={() => handleCheckboxChange(preference.label)}
-              />
-              <span className="ml-2 flex text-lg items-center">
-                {preference.icon} <span className="ml-2">{preference.label}</span>
-              </span>
-            </label>
+    <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
+      <section aria-labelledby="account-title" className="panel self-start">
+        <h2
+          id="account-title"
+          className="letter border-b-[3px] border-tar px-5 pb-1.5 pt-3 text-letter-sm text-enamel"
+        >
+          Account
+        </h2>
+        <dl className="divide-y-2 divide-tar/15">
+          {[
+            ['Name', user.user],
+            ['Email', user.email],
+            ['Mobile', user.phoneNumber || 'Not added'],
+          ].map(([k, v]) => (
+            <div key={k} className="grid grid-cols-[6rem_1fr] gap-4 px-5 py-3">
+              <dt className="field-label pt-0.5">{k}</dt>
+              <dd className="figures min-w-0 break-words font-semibold">{v}</dd>
+            </div>
           ))}
+        </dl>
+        <div className="border-t-[3px] border-tar px-5 py-3">
+          <button type="button" onClick={onEdit} className={`${action} mt-0`}>
+            Edit details <FaArrowRight aria-hidden className="text-sm" />
+          </button>
         </div>
+      </section>
+
+      <div className="grid content-start gap-5">
+        {id !== 'verified' && (
+          <Reveal className="panel border-l-[10px] border-l-marigold p-5">
+            <h3 className="text-lg font-semibold">
+              {id === 'pending'
+                ? 'Your ID is with an admin'
+                : id === 'rejected'
+                  ? 'Your ID was not accepted'
+                  : 'Get your ID checked'}
+            </h3>
+            <p className="mt-1 text-tar/75">
+              {id === 'pending'
+                ? 'Once it is approved, "verified" shows next to your name on every ride.'
+                : id === 'rejected'
+                  ? 'Upload a clear photo of the document again and check the number matches.'
+                  : 'Drivers and passengers look for "verified" before anything else.'}
+            </p>
+            {id !== 'pending' && (
+              <button type="button" onClick={onVerify} className={action}>
+                {id === 'rejected' ? 'Try again' : 'Upload your ID'}{' '}
+                <FaArrowRight aria-hidden className="text-sm" />
+              </button>
+            )}
+          </Reveal>
+        )}
+        <Reveal delay={0.06} className="panel p-5">
+          <h3 className="text-lg font-semibold">Your rides</h3>
+          <p className="mt-1 text-tar/75">
+            {publishedRideId
+              ? 'See who has booked your latest ride, or cancel it.'
+              : 'Driving somewhere soon? Publish the trip and share the cost.'}
+          </p>
+          <Link to={publishedRideId ? '/ride-plan' : '/publish-ride'} className={action}>
+            {publishedRideId ? 'Open your ride plan' : 'Publish a ride'}{' '}
+            <FaArrowRight aria-hidden className="text-sm" />
+          </Link>
+        </Reveal>
+        <Reveal delay={0.12} className="panel p-5">
+          <h3 className="text-lg font-semibold">Messages</h3>
+          <p className="mt-1 text-tar/75">Questions to drivers and from passengers.</p>
+          <Link to="/inbox" className={action}>
+            Open your inbox <FaArrowRight aria-hidden className="text-sm" />
+          </Link>
+        </Reveal>
       </div>
     </div>
   );
