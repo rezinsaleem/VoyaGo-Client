@@ -1,21 +1,20 @@
-import { Formik, Field, Form, ErrorMessage } from 'formik';
+import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import { toast } from 'react-toastify';
-import { Link, useNavigate } from 'react-router-dom';
-import Navbar from '../Home/Navbar';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import AuthBoard from '../../ui/AuthBoard';
+import Button from '../../ui/Button';
+import TextField from '../../ui/TextField';
 import { CredentialResponse, GoogleLogin } from '@react-oauth/google';
-import { useState } from 'react';
 import { errorMessage, userApi, type Session } from '../../../api';
 import { useAppDispatch } from '../../../service/redux/hooks';
 import { startUserSession } from '../../../service/redux/session';
 
 const SignIn = () => {
-  const [showPassword, setShowPassword] = useState(false);
-
-  const togglePasswordVisibility = () => {
-    setShowPassword((prevState) => !prevState);
-  };
   const navigate = useNavigate();
+  // A search started while signed out continues here after sign-in.
+  const next = (useLocation().state as { next?: { pathname: string; state?: unknown } } | null)
+    ?.next;
   const dispatch = useAppDispatch();
 
   const validationSchema = Yup.object().shape({
@@ -35,7 +34,7 @@ const SignIn = () => {
       case 'Success':
         dispatch(startUserSession(data));
         toast.success('Signed in');
-        navigate('/');
+        navigate(next?.pathname ?? '/', { state: next?.state, replace: true });
         break;
       case 'InvalidCredentials':
         toast.error('Invalid email or password');
@@ -73,122 +72,72 @@ const SignIn = () => {
   };
 
   return (
-    <>
-      <Navbar />
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-r from-blue-100 to-gray-200">
-        {/* Heading */}
-        <h2 className="text-4xl font-bold text-gray-700 my-10 text-center">
-          Welcome Back to <span style={{ color: 'rgb(129, 190, 91)' }}>Voya</span>
-          <span className="text-gray-600">Go</span>!
-        </h2>
-
-        {/* Main Container */}
-        <div className="flex w-full max-w-6xl mx-auto relative">
-          {/* Left Image Section */}
-          <div className="hidden md:block w-1/3 fixed left-0 top-2/5 h-screen items-center justify-center">
-            <img src="/signup.svg" alt="Left Image" className="w-full" />
-          </div>
-
-          {/* Center Section: Sign In */}
-          <div className="w-full md:w-1/3 bg-white mx-auto bg-opacity-30 backdrop-blur-md p-8 rounded-lg relative shadow-lg mb-4 z-20 min-h-[400px] flex flex-col justify-center">
-            <Formik
-              initialValues={{
-                email: '',
-                password: '',
-              }}
-              validationSchema={validationSchema}
-              onSubmit={handleSubmit}
+    <AuthBoard
+      title={
+        <>
+          Welcome <span className="text-marigold">back</span>
+        </>
+      }
+      intro={
+        next
+          ? 'Sign in and we will take you straight to the drivers on your route.'
+          : 'Pick up where you left off: your rides, your messages, your next trip.'
+      }
+      notes={['ID-checked drivers', 'Chat before you book', 'Payments verified']}
+    >
+      <Formik
+        initialValues={{ email: '', password: '' }}
+        validationSchema={validationSchema}
+        onSubmit={handleSubmit}
+      >
+        {({ isSubmitting }) => (
+          <Form noValidate>
+            <TextField
+              name="email"
+              label="Email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+            />
+            <TextField
+              name="password"
+              label="Password"
+              type="password"
+              placeholder="Your password"
+              autoComplete="current-password"
+            />
+            <p className="-mt-1 mb-6 text-sm">
+              <Link to="/forgot-password" className="font-medium text-enamel underline">
+                Forgot password?
+              </Link>
+            </p>
+            <Button
+              type="submit"
+              paint="vermilion"
+              size="md"
+              className="w-full"
+              disabled={isSubmitting}
             >
-              {({ isSubmitting }) => (
-                <>
-                  <Form>
-                    <div className="mb-4">
-                      <label className="block text-gray-700 font-medium mb-1">Email</label>
-                      <Field
-                        type="email"
-                        name="email"
-                        className="w-full p-2 border rounded-md shadow-sm focus:outline-none focus:border-slate-700"
-                        placeholder="Enter your email"
-                      />
-                      <ErrorMessage
-                        name="email"
-                        component="div"
-                        className="text-red-500 text-sm mt-1"
-                      />
-                    </div>
-
-                    <div className="mb-4 relative">
-                      <label className="block text-gray-700 font-medium mb-1">Password</label>
-                      <div className="relative">
-                        <Field
-                          type={showPassword ? 'text' : 'password'}
-                          name="password"
-                          className="w-full p-2 pr-10 border rounded-md shadow-sm focus:outline-none focus:border-slate-700"
-                          placeholder="Enter your password"
-                        />
-                        <button
-                          type="button"
-                          onClick={togglePasswordVisibility}
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
-                        >
-                          <img
-                            src={showPassword ? '/hide.png' : '/show.png'}
-                            alt={showPassword ? 'Hide password' : 'Show password'}
-                            className="w-5 h-5"
-                          />
-                        </button>
-                      </div>
-                      <ErrorMessage
-                        name="password"
-                        component="div"
-                        className="text-red-500 text-sm mt-1"
-                      />
-                    </div>
-                    <div className="-mt-3 mb-5 ml-1 text-sm">
-                      <Link to={'/forgot-password'} className="text-blue-600 hover:underline">
-                        Forgot Password?
-                      </Link>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full bg-slate-800 hover:bg-black text-white font-semibold py-2 px-4 rounded-md shadow-md mb-6"
-                      disabled={isSubmitting}
-                    >
-                      Sign In
-                    </button>
-                  </Form>
-                  <div className="mt-4 flex items-center justify-center">
-                    <span className="text-gray-400">or</span>
-                  </div>
-
-                  <div className="w-full mt-3 flex items-center justify-center">
-                    <GoogleLogin
-                      ux_mode="popup"
-                      onSuccess={googleLogin}
-                      size="large"
-                      shape="pill"
-                      theme="filled_black"
-                    />
-                  </div>
-                  <p className="mt-6 text-center text-gray-600">
-                    Don't have an account?{' '}
-                    <Link to={'/signup'} className="text-blue-600 hover:underline">
-                      Sign Up
-                    </Link>
-                  </p>
-                </>
-              )}
-            </Formik>
-          </div>
-
-          {/* Right Image Section */}
-          <div className="hidden md:block w-1/3 fixed right-0 top-2/5 h-screen items-center justify-center">
-            <img src="/signup1.svg" alt="Right Image" className="w-full" />
-          </div>
-        </div>
+              {isSubmitting ? 'Signing in…' : 'Sign In'}
+            </Button>
+          </Form>
+        )}
+      </Formik>
+      <div className="my-6 flex items-center gap-3 text-sm text-tar/60" aria-hidden>
+        <span className="h-[2px] flex-1 bg-tar/20" />
+        or
+        <span className="h-[2px] flex-1 bg-tar/20" />
       </div>
-    </>
+      <div className="flex justify-center">
+        <GoogleLogin ux_mode="popup" onSuccess={googleLogin} size="large" shape="rectangular" />
+      </div>
+      <p className="mt-6 text-center text-tar/75">
+        New to VoyaGo?{' '}
+        <Link to="/signup" className="font-semibold text-enamel underline">
+          Create an account
+        </Link>
+      </p>
+    </AuthBoard>
   );
 };
 

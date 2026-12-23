@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import Navbar from '../Home/Navbar';
-import { Formik, Form, Field, ErrorMessage } from 'formik';
+import { Formik, Form } from 'formik';
+import AuthBoard from '../../ui/AuthBoard';
+import Button from '../../ui/Button';
+import TextField from '../../ui/TextField';
 import * as Yup from 'yup';
 import { errorMessage, userApi } from '../../../api';
 import { toast } from 'react-toastify';
@@ -8,20 +10,7 @@ import OtpComponent from './OtpComponent';
 import { Link } from 'react-router-dom';
 import { SignUpFormValues } from '../../../interfaces/interface';
 
-type PasswordField = 'password' | 'confirmPassword';
-
 const SignUp: React.FC = () => {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const togglePasswordVisibility = (field: PasswordField) => {
-    if (field === 'password') {
-      setShowPassword((prev) => !prev);
-    } else if (field === 'confirmPassword') {
-      setShowConfirmPassword((prev) => !prev);
-    }
-  };
-
   const [otpPage, setOtpPage] = useState<boolean | null>(null);
   const [formValues, setFormValues] = useState<SignUpFormValues>({
     username: '',
@@ -76,177 +65,97 @@ const SignUp: React.FC = () => {
   };
 
   return (
-    <>
-      <Navbar />
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-r from-blue-100 to-gray-200">
-        {/* Heading */}
-        <h2 className="text-4xl font-bold text-gray-700 my-10 text-center">
-          Join <span style={{ color: 'rgb(129, 190, 91)' }}>Voya</span>
-          <span className="text-gray-600">Go</span> Today
-        </h2>
-
-        {/* Main Container */}
-        <div className="flex w-full max-w-6xl mx-auto relative">
-          {/* Left Image Section */}
-          <div className="hidden md:block w-1/3 fixed left-0 top-2/5 h-screen items-center justify-center">
-            <img src="/signup.svg" alt="Left Image" className="w-full" />
-          </div>
-
-          {/* Center Section: SignUp or OTP based on otpPage */}
-          <div className="w-full md:w-1/3 bg-white mx-auto bg-opacity-30 backdrop-blur-md p-8 rounded-lg relative shadow-lg mb-4 z-20 min-h-[500px] flex flex-col justify-center">
-            {otpPage ? (
-              <OtpComponent values={formValues} />
-            ) : (
-              <>
-                {/* Signup Form */}
-                <Formik
-                  initialValues={{
-                    username: '',
-                    email: '',
-                    phoneNumber: '',
-                    password: '',
-                    confirmPassword: '',
-                  }}
-                  validationSchema={validationSchema}
-                  onSubmit={handleSubmit}
-                >
-                  {({ isSubmitting }) => (
-                    <>
-                      <Form>
-                        <div className="mb-4">
-                          <label className="block text-gray-700 font-medium mb-1">Username</label>
-                          <Field
-                            type="text"
-                            name="username"
-                            className="w-full p-2 border rounded-md shadow-sm focus:outline-none focus:border-blue-500"
-                            placeholder="Enter your username"
-                          />
-                          <ErrorMessage
-                            name="username"
-                            component="div"
-                            className="text-red-500 text-sm mt-1"
-                          />
-                        </div>
-
-                        <div className="mb-4">
-                          <label className="block text-gray-700 font-medium mb-1">Email</label>
-                          <Field
-                            type="email"
-                            name="email"
-                            className="w-full p-2 border rounded-md shadow-sm focus:outline-none focus:border-blue-500"
-                            placeholder="Enter your email"
-                          />
-                          <ErrorMessage
-                            name="email"
-                            component="div"
-                            className="text-red-500 text-sm mt-1"
-                          />
-                        </div>
-
-                        <div className="mb-4">
-                          <label className="block text-gray-700 font-medium mb-1">
-                            Phone Number
-                          </label>
-                          <Field
-                            type="text"
-                            name="phoneNumber"
-                            className="w-full p-2 border rounded-md shadow-sm focus:outline-none focus:border-blue-500"
-                            placeholder="Enter your phone number"
-                          />
-                          <ErrorMessage
-                            name="phoneNumber"
-                            component="div"
-                            className="text-red-500 text-sm mt-1"
-                          />
-                        </div>
-
-                        <div className="mb-4 relative">
-                          <label className="block text-gray-700 font-medium mb-1">Password</label>
-                          <div className="relative">
-                            <Field
-                              type={showPassword ? 'text' : 'password'}
-                              name="password"
-                              className="w-full p-2 pr-10 border rounded-md shadow-sm focus:outline-none focus:border-blue-500"
-                              placeholder="Enter your password"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => togglePasswordVisibility('password')}
-                              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
-                            >
-                              <img
-                                src={showPassword ? '/hide.png' : '/show.png'}
-                                alt={showPassword ? 'Hide password' : 'Show password'}
-                                className="w-5 h-5"
-                              />
-                            </button>
-                          </div>
-                          <ErrorMessage
-                            name="password"
-                            component="div"
-                            className="text-red-500 text-sm mt-1"
-                          />
-                        </div>
-
-                        {/* Confirm Password Field */}
-                        <div className="mb-6 relative">
-                          <label className="block text-gray-700 font-medium mb-1">
-                            Confirm Password
-                          </label>
-                          <div className="relative">
-                            <Field
-                              type={showConfirmPassword ? 'text' : 'password'}
-                              name="confirmPassword"
-                              className="w-full p-2 pr-10 border rounded-md shadow-sm focus:outline-none focus:border-blue-500"
-                              placeholder="Confirm your password"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => togglePasswordVisibility('confirmPassword')}
-                              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
-                            >
-                              <img
-                                src={showConfirmPassword ? '/hide.png' : '/show.png'}
-                                alt={showConfirmPassword ? 'Hide password' : 'Show password'}
-                                className="w-5 h-5"
-                              />
-                            </button>
-                          </div>
-                          <ErrorMessage
-                            name="confirmPassword"
-                            component="div"
-                            className="text-red-500 text-sm mt-1"
-                          />
-                        </div>
-
-                        <button
-                          type="submit"
-                          className="w-full bg-slate-800 hover:bg-black text-white font-semibold py-2 px-4 rounded-md shadow-md mb-6"
-                          disabled={isSubmitting}
-                        >
-                          Sign Up
-                        </button>
-                      </Form>
-                      <p className="mt-6 text-center text-gray-600">
-                        Have an account?{' '}
-                        <Link to={'/signin'} className="text-blue-600 hover:underline">
-                          Sign In
-                        </Link>
-                      </p>
-                    </>
-                  )}
-                </Formik>
-              </>
-            )}
-          </div>
-
-          {/* Right Image Section */}
-          <div className="hidden md:block w-1/3 fixed right-0 top-2/5 h-screen items-center justify-center">
-            <img src="/signup1.svg" alt="Right Image" className="w-full" />
-          </div>
-        </div>
-      </div>
-    </>
+    <AuthBoard
+      title={
+        otpPage ? (
+          <>
+            Check your <span className="text-marigold">email</span>
+          </>
+        ) : (
+          <>
+            Join the <span className="text-marigold">road</span>
+          </>
+        )
+      }
+      intro={
+        otpPage
+          ? `We sent a 4-digit code to ${formValues.email}. Enter it to finish creating your account.`
+          : 'One account to find rides, publish your own, and talk to the people you travel with.'
+      }
+      notes={
+        otpPage ? undefined : ['We confirm your email with a code', 'Verify your ID later to drive']
+      }
+    >
+      {otpPage ? (
+        <OtpComponent values={formValues} />
+      ) : (
+        <Formik
+          initialValues={{
+            username: '',
+            email: '',
+            phoneNumber: '',
+            password: '',
+            confirmPassword: '',
+          }}
+          validationSchema={validationSchema}
+          onSubmit={handleSubmit}
+        >
+          {({ isSubmitting }) => (
+            <Form noValidate>
+              <TextField
+                name="username"
+                label="Your name"
+                placeholder="As on your ID"
+                autoComplete="name"
+              />
+              <TextField
+                name="email"
+                label="Email"
+                type="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+              />
+              <TextField
+                name="phoneNumber"
+                label="Phone"
+                type="tel"
+                inputMode="tel"
+                placeholder="10-digit mobile number"
+                autoComplete="tel-national"
+              />
+              <TextField
+                name="password"
+                label="Password"
+                type="password"
+                placeholder="At least 8 characters"
+                autoComplete="new-password"
+              />
+              <TextField
+                name="confirmPassword"
+                label="Confirm password"
+                type="password"
+                placeholder="Type it again"
+                autoComplete="new-password"
+              />
+              <Button
+                type="submit"
+                paint="vermilion"
+                className="mt-2 w-full"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Sending code…' : 'Sign Up'}
+              </Button>
+              <p className="mt-6 text-center text-tar/75">
+                Already have an account?{' '}
+                <Link to="/signin" className="font-semibold text-enamel underline">
+                  Sign in
+                </Link>
+              </p>
+            </Form>
+          )}
+        </Formik>
+      )}
+    </AuthBoard>
   );
 };
 
