@@ -1,4 +1,4 @@
- export const carMakesAndModels = {
+export const carMakesAndModels = {
   Toyota: ['Corolla', 'Camry', 'RAV4', 'Highlander', 'Tacoma'],
   Honda: ['Civic', 'Accord', 'CR-V', 'Pilot', 'Fit'],
   Ford: ['F-150', 'Mustang', 'Escape', 'Explorer', 'Fusion'],
@@ -27,7 +27,7 @@
   Infiniti: ['QX60', 'Q50', 'QX80', 'QX50'],
   LandRover: ['Defender', 'Discovery', 'Range Rover', 'Evoque'],
   Lincoln: ['Nautilus', 'Aviator', 'Corsair', 'Navigator'],
-  
+
   // Indian car makes and models
   Tata: ['Nexon', 'Altroz', 'Harrier', 'Safari', 'Tiago'],
   Mahindra: ['XUV700', 'Thar', 'Scorpio', 'Bolero', 'Marazzo'],

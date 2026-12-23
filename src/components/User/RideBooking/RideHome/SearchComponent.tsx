@@ -1,22 +1,22 @@
-import { useRef, useState } from "react";
+import { useRef, useState } from 'react';
 import {
   Combobox,
   ComboboxInput,
   ComboboxPopover,
   ComboboxList,
   ComboboxOption,
-} from "@reach/combobox";
-import "@reach/combobox/styles.css";
-import { FaLocationArrow, FaCalendarAlt } from "react-icons/fa";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
+} from '@reach/combobox';
+import '@reach/combobox/styles.css';
+import { FaLocationArrow, FaCalendarAlt } from 'react-icons/fa';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import usePlacesAutocomplete, {
   getGeocode,
   getLatLng,
   GeocodeResult,
-} from "use-places-autocomplete";
-import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+} from 'use-places-autocomplete';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 // Improved type definition
 interface SearchData {
@@ -41,15 +41,14 @@ const SearchComponent: React.FC = () => {
 
   const usePlaces = (
     updateField: (fieldData: Partial<SearchData>) => void,
-    focusNextField?: () => void
+    focusNextField?: () => void,
   ) => {
-    const { ready, value, suggestions, setValue, clearSuggestions } =
-      usePlacesAutocomplete({
-        debounce: 300, // Add debounce to reduce unnecessary API calls
-        requestOptions: {
-          // Optional: Add any Google Places API request options
-        },
-      });
+    const { ready, value, suggestions, setValue, clearSuggestions } = usePlacesAutocomplete({
+      debounce: 300, // Add debounce to reduce unnecessary API calls
+      requestOptions: {
+        // Optional: Add any Google Places API request options
+      },
+    });
 
     const handleSelect = async (address: string) => {
       setValue(address, false);
@@ -67,9 +66,9 @@ const SearchComponent: React.FC = () => {
           if (focusNextField) focusNextField();
         }
       } catch (error) {
-        console.error("Error fetching geocode:", error);
+        console.error('Error fetching geocode:', error);
         // Optional: Add user-friendly error handling
-        alert("Could not find the location. Please try again.");
+        alert('Could not find the location. Please try again.');
       }
     };
 
@@ -96,14 +95,15 @@ const SearchComponent: React.FC = () => {
 
   const updateDate = (date: Date | null) => {
     if (date) {
-      const localDateString = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString();
+      const localDateString = new Date(
+        date.getTime() - date.getTimezoneOffset() * 60000,
+      ).toISOString();
       setSearchData((prev) => ({
         ...prev,
         date: localDateString,
       }));
     }
   };
-  
 
   const leavingFromProps = usePlaces(updateLeavingFrom, () => {
     goingToRef.current?.focus();
@@ -113,19 +113,18 @@ const SearchComponent: React.FC = () => {
     datePickerRef.current?.focus();
   });
 
-  const isSubmitDisabled =
-    !searchData.start_lat || !searchData.end_lat || !searchData.date;
+  const isSubmitDisabled = !searchData.start_lat || !searchData.end_lat || !searchData.date;
 
   const handleSearch = async () => {
     if (isSubmitDisabled) {
-      toast.error("Please fill in all required fields");
+      toast.error('Please fill in all required fields');
       return;
     }
     try {
-      navigate("/ride-results", { state: { searchData } });
+      navigate('/ride-results', { state: { searchData } });
     } catch (error) {
-      console.error("Error fetching rides from backend:", error);
-      toast.error("Failed to search rides. Please try again.");
+      console.error('Error fetching rides from backend:', error);
+      toast.error('Failed to search rides. Please try again.');
     }
   };
 
@@ -144,12 +143,10 @@ const SearchComponent: React.FC = () => {
           />
           <ComboboxPopover>
             <ComboboxList>
-              {leavingFromProps.suggestions.status === "OK" &&
-                leavingFromProps.suggestions.data.map(
-                  ({ place_id, description }) => (
-                    <ComboboxOption key={place_id} value={description} />
-                  )
-                )}
+              {leavingFromProps.suggestions.status === 'OK' &&
+                leavingFromProps.suggestions.data.map(({ place_id, description }) => (
+                  <ComboboxOption key={place_id} value={description} />
+                ))}
             </ComboboxList>
           </ComboboxPopover>
         </Combobox>
@@ -169,12 +166,10 @@ const SearchComponent: React.FC = () => {
           />
           <ComboboxPopover>
             <ComboboxList>
-              {goingToProps.suggestions.status === "OK" &&
-                goingToProps.suggestions.data.map(
-                  ({ place_id, description }) => (
-                    <ComboboxOption key={place_id} value={description} />
-                  )
-                )}
+              {goingToProps.suggestions.status === 'OK' &&
+                goingToProps.suggestions.data.map(({ place_id, description }) => (
+                  <ComboboxOption key={place_id} value={description} />
+                ))}
             </ComboboxList>
           </ComboboxPopover>
         </Combobox>
@@ -203,8 +198,8 @@ const SearchComponent: React.FC = () => {
       <button
         className={`px-8 py-2 rounded-lg ${
           isSubmitDisabled
-            ? "bg-gradient-to-r from-blue-500 to-blue-700 opacity-70 text-white"
-            : "bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
+            ? 'bg-gradient-to-r from-blue-500 to-blue-700 opacity-70 text-white'
+            : 'bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white'
         }`}
         disabled={isSubmitDisabled}
         onClick={handleSearch}

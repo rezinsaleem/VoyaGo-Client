@@ -1,10 +1,7 @@
-import UserDetails from "../../components/Admin/ID-Verification/UserDetails"
-
+import UserDetails from '../../components/Admin/ID-Verification/UserDetails';
 
 const AdminUserIdPage = () => {
-  return (
-    <UserDetails/>
-  )
-}
+  return <UserDetails />;
+};
 
-export default AdminUserIdPage
+export default AdminUserIdPage;

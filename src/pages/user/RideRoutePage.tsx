@@ -1,10 +1,7 @@
-import RideRoute from "../../components/User/PublishRide/RideDetails/RideRoute"
-
+import RideRoute from '../../components/User/PublishRide/RideDetails/RideRoute';
 
 const RideRoutePage = () => {
-  return (
-    <RideRoute/>
-  )
-}
+  return <RideRoute />;
+};
 
-export default RideRoutePage
+export default RideRoutePage;

@@ -33,10 +33,11 @@ const UserVerification = () => {
     try {
       const { data } = await axiosAdmin().get('/getUsers');
       if (data) {
-        const filteredUsers = data.filter((user: User) =>
-          user.isVerified === 'true' ||
-          user.isVerified === 'pending' ||
-          user.isVerified === 'rejected'
+        const filteredUsers = data.filter(
+          (user: User) =>
+            user.isVerified === 'true' ||
+            user.isVerified === 'pending' ||
+            user.isVerified === 'rejected',
         );
 
         // Sort users with 'pending' status first
@@ -89,10 +90,10 @@ const UserVerification = () => {
       dataIndex: 'isVerified',
       key: 'isVerified',
       render: (isVerified: string) => {
-        if (isVerified === 'pending') return <span className='text-orange-500'>Pending</span>;
-        if (isVerified === 'true') return <span className='text-green-500'>Verified</span>;
-        if (isVerified === 'rejected') return <span className='text-red-500'>Rejected</span>;
-        return <span className='text-gray-500'>Not Requested</span>;
+        if (isVerified === 'pending') return <span className="text-orange-500">Pending</span>;
+        if (isVerified === 'true') return <span className="text-green-500">Verified</span>;
+        if (isVerified === 'rejected') return <span className="text-red-500">Rejected</span>;
+        return <span className="text-gray-500">Not Requested</span>;
       },
     },
     {
@@ -101,7 +102,7 @@ const UserVerification = () => {
       width: 150,
       render: (_text: string, user: User) => (
         <Link to={`/admin/users/${user._id}`}>
-          <p className='text-blue-600 underline'>View more...</p>
+          <p className="text-blue-600 underline">View more...</p>
         </Link>
       ),
     },
@@ -119,7 +120,7 @@ const UserVerification = () => {
         </div>
       ) : (
         <div className="flex justify-center items-center flex-col w-full">
-          <h1 className='p-2 m-2 text-3xl font-medium'>User ID Approval</h1>
+          <h1 className="p-2 m-2 text-3xl font-medium">User ID Approval</h1>
           <Table
             dataSource={paginatedUsers}
             columns={columns}

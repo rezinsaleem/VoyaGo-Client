@@ -1,14 +1,13 @@
-import  { useEffect, useState } from "react";
-import { toast } from "react-toastify";
-import axiosUser from "../../../service/axios/axiosUser";
-import NewPassword from "./NewPassword";
-
+import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+import axiosUser from '../../../service/axios/axiosUser';
+import NewPassword from './NewPassword';
 
 const ForgotPassOtp = ({ email }: { email: string | null }) => {
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
   // Issued by the server once the OTP is verified; required to set the new password.
-  const [resetToken, setResetToken] = useState<string>("");
-  const [otp, setOtp] = useState<string[]>(new Array(4).fill(""));
+  const [resetToken, setResetToken] = useState<string>('');
+  const [otp, setOtp] = useState<string[]>(new Array(4).fill(''));
   const [timeLeft, setTimeLeft] = useState<number>(30);
 
   useEffect(() => {
@@ -27,52 +26,52 @@ const ForgotPassOtp = ({ email }: { email: string | null }) => {
     if (isNaN(Number(element.value))) return;
 
     const newOtp = [...otp];
-    newOtp[index] = element.value; 
+    newOtp[index] = element.value;
     setOtp(newOtp);
 
     if (element.nextSibling && element.value) {
       (element.nextSibling as HTMLInputElement).focus();
     }
 
-    if (element.value === "") {
+    if (element.value === '') {
       if (element.previousSibling) {
         (element.previousSibling as HTMLInputElement).focus();
       }
     }
 
-    if (newOtp.every((digit) => digit !== "")) {
-      document.getElementById("verify-button")?.focus(); 
+    if (newOtp.every((digit) => digit !== '')) {
+      document.getElementById('verify-button')?.focus();
     }
   };
 
   const handleResend = async () => {
-    setOtp(new Array(4).fill(""));
+    setOtp(new Array(4).fill(''));
     setTimeLeft(30);
-    
+
     const requestData = {
-        email: email,
-        name: 'User',
+      email: email,
+      name: 'User',
     };
 
     try {
-        const { data } = await axiosUser().post("/resendOtp", requestData,{
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
-        if (data.message === "success") {
-            toast.success("OTP sent Successfully");
-        } else {
-            toast.error("Failed to send OTP.");
-        }
+      const { data } = await axiosUser().post('/resendOtp', requestData, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      if (data.message === 'success') {
+        toast.success('OTP sent Successfully');
+      } else {
+        toast.error('Failed to send OTP.');
+      }
     } catch (error) {
-        console.error('Error sending OTP:', error);
-        toast.error((error as Error).message + ' kkkk');
+      console.error('Error sending OTP:', error);
+      toast.error((error as Error).message + ' kkkk');
     }
-};
+  };
 
   const verifyOtp = async () => {
-    const otpValue = otp.join(""); 
+    const otpValue = otp.join('');
 
     const formData = {
       email,
@@ -96,12 +95,10 @@ const ForgotPassOtp = ({ email }: { email: string | null }) => {
     }
   };
 
- 
-
   return (
     <>
       {showNewPassword ? (
-        <NewPassword email={email||''} resetToken={resetToken}/>
+        <NewPassword email={email || ''} resetToken={resetToken} />
       ) : (
         <>
           <h1 className="text-2xl font-semibold mb-4 text-gray-700 text-center">Verify OTP</h1>
@@ -122,7 +119,10 @@ const ForgotPassOtp = ({ email }: { email: string | null }) => {
             {timeLeft > 0 ? (
               <p className="text-gray-600">Resend OTP in {timeLeft} seconds</p>
             ) : (
-              <button onClick={handleResend} className="text-blue-500 font-semibold hover:underline">
+              <button
+                onClick={handleResend}
+                className="text-blue-500 font-semibold hover:underline"
+              >
                 Resend OTP
               </button>
             )}
@@ -138,7 +138,6 @@ const ForgotPassOtp = ({ email }: { email: string | null }) => {
       )}
     </>
   );
-  
 };
 
 export default ForgotPassOtp;

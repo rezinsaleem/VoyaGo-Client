@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, ReactNode } from 'react';
-import { connectSocket, disconnectSocket } from '../socketUtils'; 
+import { connectSocket, disconnectSocket } from '../socketUtils';
 import { Socket } from 'socket.io-client';
 import { useSelector } from 'react-redux';
 
@@ -14,16 +14,12 @@ interface SocketProviderProps {
 }
 
 export const SocketProvider = ({ children }: SocketProviderProps): JSX.Element => {
-  const {userId} = useSelector(
-    (store: { user: { userId: string } }) =>
-      store.user
-  );
+  const { userId } = useSelector((store: { user: { userId: string } }) => store.user);
 
   const socket = useMemo(() => {
-    const token =  localStorage.getItem('userToken');
-    const refreshToken =  localStorage.getItem('refreshToken');
-    
-    
+    const token = localStorage.getItem('userToken');
+    const refreshToken = localStorage.getItem('refreshToken');
+
     if (token && refreshToken) {
       return connectSocket(token, refreshToken);
     }
@@ -39,11 +35,7 @@ export const SocketProvider = ({ children }: SocketProviderProps): JSX.Element =
     };
   }, [socket]);
 
-  return (
-    <SocketContext.Provider value={{ socket }}>
-      {children}
-    </SocketContext.Provider>
-  );
+  return <SocketContext.Provider value={{ socket }}>{children}</SocketContext.Provider>;
 };
 
 // eslint-disable-next-line react-refresh/only-export-components

@@ -1,15 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { APIProvider, Map, Marker, InfoWindow } from '@vis.gl/react-google-maps';
 import { motion } from 'framer-motion';
-import usePlacesAutocomplete, { getGeocode, getLatLng } from "use-places-autocomplete";
+import usePlacesAutocomplete, { getGeocode, getLatLng } from 'use-places-autocomplete';
 import {
   Combobox,
   ComboboxInput,
   ComboboxPopover,
   ComboboxList,
   ComboboxOption,
-} from "@reach/combobox";
-import "@reach/combobox/styles.css";
+} from '@reach/combobox';
+import '@reach/combobox/styles.css';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import Navbar from '../../Home/Navbar';
@@ -27,7 +27,7 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
   const navigate = useNavigate();
   const [position, setPosition] = useState({ lat: 11.8747, lng: 75.3704 });
   const [open, setOpen] = useState(false);
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState('');
   const apiKey = import.meta.env.VITE_GOOGLE_API;
   const hasSelectedLocation = useRef(false);
 
@@ -51,20 +51,20 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
           }
         },
         (error) => {
-          console.error("Error getting location:", error);
+          console.error('Error getting location:', error);
         },
         {
           enableHighAccuracy: true,
           timeout: 10000,
           maximumAge: 0,
-        }
+        },
       );
 
       return () => {
         navigator.geolocation.clearWatch(watchId);
       };
     } else {
-      console.error("Geolocation is not supported by this browser.");
+      console.error('Geolocation is not supported by this browser.');
     }
   }, []);
 
@@ -76,7 +76,8 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
       confirmButtonText: 'Got it!',
       customClass: {
         popup: 'rounded-xl',
-        confirmButton: 'bg-blue-500 hover:bg-blue-600 text-white font-medium px-4 py-2 rounded-full',
+        confirmButton:
+          'bg-blue-500 hover:bg-blue-600 text-white font-medium px-4 py-2 rounded-full',
       },
       buttonsStyling: false,
     });
@@ -102,21 +103,24 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
     }
   };
 
-  const handleContinue = async() => {
-    await localStorage.setItem(storageKey, JSON.stringify({
-      lat: position.lat,
-      lng: position.lng,
-      address: address,
-    }));
+  const handleContinue = async () => {
+    await localStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        lat: position.lat,
+        lng: position.lng,
+        address: address,
+      }),
+    );
     navigate(navigateRoute);
-    console.log("Location details saved:", { lat: position.lat, lng: position.lng, address });
+    console.log('Location details saved:', { lat: position.lat, lng: position.lng, address });
   };
 
   return (
     <>
       <Navbar />
-      <div className='flex items-center'>
-        <div className='w-1/2 p-5'>
+      <div className="flex items-center">
+        <div className="w-1/2 p-5">
           <motion.h1
             className="text-4xl text-slate-700 text-center font-bold mb-7"
             initial={{ opacity: 0, y: 20 }}
@@ -125,7 +129,12 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
           >
             {heading}
           </motion.h1>
-          <button className='font-medium py-3 px-4 w-[200px] text-gray-500 border-2 border-gray-300 rounded-full mb-5' onClick={handleShowModal}>why exact location?</button>
+          <button
+            className="font-medium py-3 px-4 w-[200px] text-gray-500 border-2 border-gray-300 rounded-full mb-5"
+            onClick={handleShowModal}
+          >
+            why exact location?
+          </button>
           <Combobox onSelect={handleSelect}>
             <ComboboxInput
               value={value}
@@ -136,14 +145,18 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
             />
             <ComboboxPopover>
               <ComboboxList>
-                {status === "OK" &&
+                {status === 'OK' &&
                   data.map(({ place_id, description }) => (
-                    <ComboboxOption key={place_id} value={description} className=' bg-blue-50 text-lg text-gray-700 font-semibold' />
+                    <ComboboxOption
+                      key={place_id}
+                      value={description}
+                      className=" bg-blue-50 text-lg text-gray-700 font-semibold"
+                    />
                   ))}
               </ComboboxList>
             </ComboboxPopover>
           </Combobox>
-          <div className='flex justify-center mt-1'>
+          <div className="flex justify-center mt-1">
             <button
               className={`bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-medium py-3 px-4 w-[200px] shadow-lg rounded-full transition duration-300 ease-in-out transform hover:scale-105 mt-10 ${!value ? 'opacity-50 cursor-not-allowed' : ''}`}
               onClick={handleContinue}
@@ -154,8 +167,8 @@ const PickUpLocation: React.FC<PickUpLocationProps> = ({ heading, navigateRoute,
           </div>
         </div>
 
-        <div className='w-1/2 p-5'>
-          <div className='w-[100%] h-[100vh]'>
+        <div className="w-1/2 p-5">
+          <div className="w-[100%] h-[100vh]">
             <APIProvider apiKey={apiKey}>
               <Map defaultCenter={position} defaultZoom={12}>
                 <Marker position={position} onClick={() => setOpen(true)} />

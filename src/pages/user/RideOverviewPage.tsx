@@ -1,9 +1,7 @@
-import RideOverview from "../../components/User/RideBooking/BookRide/RideOverview"
+import RideOverview from '../../components/User/RideBooking/BookRide/RideOverview';
 
 const RideOverviewPage = () => {
-  return (
-    <RideOverview/>
-  )
-}
+  return <RideOverview />;
+};
 
-export default RideOverviewPage
+export default RideOverviewPage;

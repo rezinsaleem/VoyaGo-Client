@@ -1,15 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { toast } from "react-toastify";
-import axiosUser from "../../../service/axios/axiosUser";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { userLogin } from "../../../service/redux/slices/userAuthSlice";
-import { OtpComponentProps } from "../../../interfaces/interface";
-
-
+import React, { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+import axiosUser from '../../../service/axios/axiosUser';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { userLogin } from '../../../service/redux/slices/userAuthSlice';
+import { OtpComponentProps } from '../../../interfaces/interface';
 
 const OtpComponent: React.FC<OtpComponentProps> = ({ values }) => {
-  const [otp, setOtp] = useState<string[]>(new Array(4).fill(""));
+  const [otp, setOtp] = useState<string[]>(new Array(4).fill(''));
   const [timeLeft, setTimeLeft] = useState<number>(30);
 
   useEffect(() => {
@@ -28,53 +26,53 @@ const OtpComponent: React.FC<OtpComponentProps> = ({ values }) => {
     if (isNaN(Number(element.value))) return;
 
     const newOtp = [...otp];
-    newOtp[index] = element.value; 
+    newOtp[index] = element.value;
     setOtp(newOtp);
 
     if (element.nextSibling && element.value) {
       (element.nextSibling as HTMLInputElement).focus();
     }
 
-    if (element.value === "") {
+    if (element.value === '') {
       if (element.previousSibling) {
         (element.previousSibling as HTMLInputElement).focus();
       }
     }
 
-    if (newOtp.every((digit) => digit !== "")) {
-      document.getElementById("verify-button")?.focus(); 
+    if (newOtp.every((digit) => digit !== '')) {
+      document.getElementById('verify-button')?.focus();
     }
   };
 
   const handleResend = async () => {
-    setOtp(new Array(4).fill(""));
+    setOtp(new Array(4).fill(''));
     setTimeLeft(30);
-    
+
     const requestData = {
-        email: values.email,
-        name: values.username,
+      email: values.email,
+      name: values.username,
     };
-    console.log("Request Data for resendOtp:", requestData);
+    console.log('Request Data for resendOtp:', requestData);
 
     try {
-        const { data } = await axiosUser().post("/resendOtp", requestData,{
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
-        if (data.message === "success") {
-            toast.success("OTP sent Successfully");
-        } else {
-            toast.error("Failed to send OTP.");
-        }
+      const { data } = await axiosUser().post('/resendOtp', requestData, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      if (data.message === 'success') {
+        toast.success('OTP sent Successfully');
+      } else {
+        toast.error('Failed to send OTP.');
+      }
     } catch (error) {
-        console.error('Error sending OTP:', error);
-        toast.error((error as Error).message + ' kkkk');
+      console.error('Error sending OTP:', error);
+      toast.error((error as Error).message + ' kkkk');
     }
-};
+  };
 
   const verifyOtp = async () => {
-    const otpValue = otp.join(""); 
+    const otpValue = otp.join('');
 
     const formData = {
       email: values.email,
@@ -98,10 +96,10 @@ const OtpComponent: React.FC<OtpComponentProps> = ({ values }) => {
             userId: data._id,
             email: data.email,
             loggedIn: true,
-            image: "",
+            image: '',
             phoneNumber: data.phoneNumber,
-            isVerified: data.isVerified
-          })
+            isVerified: data.isVerified,
+          }),
         );
         toast.success('User registered successfully');
         navigate('/signin');
@@ -147,7 +145,8 @@ const OtpComponent: React.FC<OtpComponentProps> = ({ values }) => {
       </div>
       <button
         onClick={verifyOtp}
-        id="verify-button" className="w-full py-2 mt-4 bg-slate-800 text-white rounded hover:bg-black"
+        id="verify-button"
+        className="w-full py-2 mt-4 bg-slate-800 text-white rounded hover:bg-black"
       >
         Verify
       </button>

@@ -1,9 +1,7 @@
-import RideManagement from "../../components/Admin/RideManagement/RideManagement"
+import RideManagement from '../../components/Admin/RideManagement/RideManagement';
 
 const AdminRidesPage = () => {
-  return (
-    <RideManagement/>
-  )
-}
+  return <RideManagement />;
+};
 
-export default AdminRidesPage
+export default AdminRidesPage;

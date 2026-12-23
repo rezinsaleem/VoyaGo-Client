@@ -1,10 +1,7 @@
-import RideVehicle from "../../components/User/PublishRide/RideDetails/RideVehicle"
-
+import RideVehicle from '../../components/User/PublishRide/RideDetails/RideVehicle';
 
 const RideVehiclePage = () => {
-  return (
-    <RideVehicle/>
-  )
-}
+  return <RideVehicle />;
+};
 
-export default RideVehiclePage
+export default RideVehiclePage;

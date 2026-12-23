@@ -1,16 +1,16 @@
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "./Avatar";
-import { Button } from "./Button";
-import { Input } from "./Input";
-import { ScrollArea } from "./ScrollArea";
-import { cn } from "../../../utils/InboxUtils";
-import { ArrowLeft, Car, Check, CheckCheck, Send } from "lucide-react";
-import { useParams } from "react-router-dom";
-import { ChatContact, ChatMessage } from "../../../interfaces/interface";
-import axiosChat from "../../../service/axios/axiosChat";
-import { useSelector } from "react-redux";
-import { useSocket } from "../../../context/SocketContext";
-import { toast } from "react-toastify";
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { Avatar, AvatarFallback, AvatarImage } from './Avatar';
+import { Button } from './Button';
+import { Input } from './Input';
+import { ScrollArea } from './ScrollArea';
+import { cn } from '../../../utils/InboxUtils';
+import { ArrowLeft, Car, Check, CheckCheck, Send } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import { ChatContact, ChatMessage } from '../../../interfaces/interface';
+import axiosChat from '../../../service/axios/axiosChat';
+import { useSelector } from 'react-redux';
+import { useSocket } from '../../../context/SocketContext';
+import { toast } from 'react-toastify';
 
 const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
 const REGION = import.meta.env.VITE_AWS_S3_REGION;
@@ -19,14 +19,14 @@ const TYPING_SIGNAL_MS = 2000;
 const TYPING_DISPLAY_MS = 3000;
 
 const avatarUrl = (key?: string) =>
-  key ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${key}` : "/userdefault.jpg";
+  key ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${key}` : '/userdefault.jpg';
 
 const formatTime = (iso: string) =>
   new Date(iso).toLocaleString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-    day: "numeric",
-    month: "short",
+    hour: '2-digit',
+    minute: '2-digit',
+    day: 'numeric',
+    month: 'short',
   });
 
 type SendAck = { ok: boolean; message?: ChatMessage; error?: string };
@@ -40,7 +40,7 @@ export default function Inbox() {
   const [selected, setSelected] = useState<ChatContact | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [hasMore, setHasMore] = useState(false);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [typingFrom, setTypingFrom] = useState<string | null>(null);
 
@@ -53,14 +53,14 @@ export default function Inbox() {
 
   const loadContacts = useCallback(async () => {
     try {
-      const { data } = await axiosChat().get<ChatContact[]>("/inboxUsers");
+      const { data } = await axiosChat().get<ChatContact[]>('/inboxUsers');
       setContacts((prev) => {
         // Keep a contact opened from a ride page that has no messages yet.
         const opened = prev.find((c) => c.id === selectedRef.current?.id);
         return opened && !data.some((c) => c.id === opened.id) ? [opened, ...data] : data;
       });
     } catch (error) {
-      console.error("Error fetching conversations:", error);
+      console.error('Error fetching conversations:', error);
     }
   }, []);
 
@@ -76,7 +76,7 @@ export default function Inbox() {
       id: details._id,
       name: details.name,
       userImage: details.userImage,
-      lastMessage: "",
+      lastMessage: '',
       unreadCount: 0,
     };
     setContacts((prev) => (prev.some((c) => c.id === contact.id) ? prev : [contact, ...prev]));
@@ -89,7 +89,7 @@ export default function Inbox() {
     let cancelled = false;
     setMessages([]);
     axiosChat()
-      .get<{ messages: ChatMessage[]; hasMore: boolean }>("/messages", {
+      .get<{ messages: ChatMessage[]; hasMore: boolean }>('/messages', {
         params: { userId: selected.id },
       })
       .then(({ data }) => {
@@ -97,9 +97,9 @@ export default function Inbox() {
         setMessages(data.messages);
         setHasMore(data.hasMore);
       })
-      .catch((error) => console.error("Error fetching messages:", error));
+      .catch((error) => console.error('Error fetching messages:', error));
 
-    socket?.emit("mark_read", { from: selected.id });
+    socket?.emit('mark_read', { from: selected.id });
     setContacts((prev) => prev.map((c) => (c.id === selected.id ? { ...c, unreadCount: 0 } : c)));
     return () => {
       cancelled = true;
@@ -110,8 +110,8 @@ export default function Inbox() {
   const loadOlder = async () => {
     if (!selected || messages.length === 0) return;
     const { data } = await axiosChat().get<{ messages: ChatMessage[]; hasMore: boolean }>(
-      "/messages",
-      { params: { userId: selected.id, before: messages[0].id } }
+      '/messages',
+      { params: { userId: selected.id, before: messages[0].id } },
     );
     setMessages((prev) => [...data.messages, ...prev]);
     setHasMore(data.hasMore);
@@ -127,7 +127,7 @@ export default function Inbox() {
 
       if (isOpen) {
         setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
-        if (message.senderId !== userId) socket.emit("mark_read", { from: otherId });
+        if (message.senderId !== userId) socket.emit('mark_read', { from: otherId });
       }
 
       setContacts((prev) => {
@@ -141,7 +141,9 @@ export default function Inbox() {
           lastMessage: message.text,
           lastMessageAt: message.createdAt,
           unreadCount:
-            !isOpen && message.senderId !== userId ? existing.unreadCount + 1 : existing.unreadCount,
+            !isOpen && message.senderId !== userId
+              ? existing.unreadCount + 1
+              : existing.unreadCount,
         };
         return [updated, ...prev.filter((c) => c.id !== otherId)];
       });
@@ -151,7 +153,7 @@ export default function Inbox() {
     const onRead = ({ by, at }: { by: string; at: string }) => {
       if (selectedRef.current?.id !== by) return;
       setMessages((prev) =>
-        prev.map((m) => (m.senderId === userId && !m.readAt ? { ...m, readAt: at } : m))
+        prev.map((m) => (m.senderId === userId && !m.readAt ? { ...m, readAt: at } : m)),
       );
     };
 
@@ -161,19 +163,19 @@ export default function Inbox() {
       typingTimer.current = setTimeout(() => setTypingFrom(null), TYPING_DISPLAY_MS);
     };
 
-    socket.on("new_message", onNewMessage);
-    socket.on("messages_read", onRead);
-    socket.on("typing", onTyping);
+    socket.on('new_message', onNewMessage);
+    socket.on('messages_read', onRead);
+    socket.on('typing', onTyping);
     return () => {
-      socket.off("new_message", onNewMessage);
-      socket.off("messages_read", onRead);
-      socket.off("typing", onTyping);
+      socket.off('new_message', onNewMessage);
+      socket.off('messages_read', onRead);
+      socket.off('typing', onTyping);
       clearTimeout(typingTimer.current);
     };
   }, [socket, userId, loadContacts]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, typingFrom]);
 
   const onDraftChange = (value: string) => {
@@ -181,7 +183,7 @@ export default function Inbox() {
     const now = Date.now();
     if (selected && socket && now - lastTypingSignal.current > TYPING_SIGNAL_MS) {
       lastTypingSignal.current = now;
-      socket.emit("typing", { to: selected.id });
+      socket.emit('typing', { to: selected.id });
     }
   };
 
@@ -190,20 +192,18 @@ export default function Inbox() {
     const text = draft.trim();
     if (!text || !selected || sending) return;
     if (!socket?.connected) {
-      toast.error("Not connected to chat. Please try again in a moment.");
+      toast.error('Not connected to chat. Please try again in a moment.');
       return;
     }
     setSending(true);
-    socket.timeout(10_000).emit(
-      "send_message",
-      { to: selected.id, text },
-      (err: Error | null, ack: SendAck) => {
+    socket
+      .timeout(10_000)
+      .emit('send_message', { to: selected.id, text }, (err: Error | null, ack: SendAck) => {
         setSending(false);
-        if (err) return toast.error("Message timed out. Please try again.");
-        if (!ack.ok) return toast.error(ack.error ?? "Message could not be sent");
-        setDraft(""); // the message itself arrives via new_message
-      }
-    );
+        if (err) return toast.error('Message timed out. Please try again.');
+        if (!ack.ok) return toast.error(ack.error ?? 'Message could not be sent');
+        setDraft(''); // the message itself arrives via new_message
+      });
   };
 
   return (
@@ -224,8 +224,8 @@ export default function Inbox() {
               key={contact.id}
               onClick={() => setSelected(contact)}
               className={cn(
-                "flex items-center w-full p-4 hover:bg-gray-200 transition-colors",
-                selected?.id === contact.id && "bg-gray-200"
+                'flex items-center w-full p-4 hover:bg-gray-200 transition-colors',
+                selected?.id === contact.id && 'bg-gray-200',
               )}
             >
               <Avatar className="h-10 w-10">
@@ -254,7 +254,12 @@ export default function Inbox() {
         {selected ? (
           <>
             <div className="p-4 border-b flex items-center">
-              <Button variant="ghost" size="icon" onClick={() => setSelected(null)} className="mr-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setSelected(null)}
+                className="mr-2"
+              >
                 <ArrowLeft className="h-4 w-4" />
                 <span className="sr-only">Back to welcome screen</span>
               </Button>
@@ -282,10 +287,10 @@ export default function Inbox() {
                   <div
                     key={message.id}
                     className={cn(
-                      "mb-4 max-w-[65%] p-3 rounded-lg shadow-sm",
+                      'mb-4 max-w-[65%] p-3 rounded-lg shadow-sm',
                       mine
-                        ? "bg-gray-800 text-white ml-auto border border-gray-900"
-                        : "bg-white text-slate-800 border border-gray-300"
+                        ? 'bg-gray-800 text-white ml-auto border border-gray-900'
+                        : 'bg-white text-slate-800 border border-gray-300',
                     )}
                   >
                     <p className="whitespace-pre-wrap break-words">{message.text}</p>

@@ -1,4 +1,4 @@
-import  { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Table, Button, Avatar, Pagination } from 'antd';
 import { axiosAdmin } from '../../../service/axios/axiosAdmin';
 import { toast } from 'react-toastify';
@@ -52,15 +52,17 @@ const UserManage = () => {
   const handleBlockUnblock = async (userId: string, currentStatus: 'Blocked' | 'UnBlocked') => {
     try {
       const newStatus = currentStatus === 'UnBlocked' ? 'Blocked' : 'UnBlocked';
-      const {data} = await axiosAdmin().put(`/users/${userId}/block-unblock`, { accountStatus: newStatus });
-      if(data.message === 'success') {
+      const { data } = await axiosAdmin().put(`/users/${userId}/block-unblock`, {
+        accountStatus: newStatus,
+      });
+      if (data.message === 'success') {
         toast.success(`User has been ${newStatus.toLowerCase()} successfully!`);
         fetchUserData();
       } else {
         toast.error(data.message);
       }
     } catch (error) {
-      toast.error((error as Error).message+'catch');
+      toast.error((error as Error).message + 'catch');
     }
   };
 
@@ -68,16 +70,20 @@ const UserManage = () => {
     setCurrentPage(page);
   };
 
-  const dataSource = users.slice((currentPage - 1) * usersPerPage, currentPage * usersPerPage).map((user) => ({
-    _id: user._id,
-    userImage: user.userImage ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${user.userImage}` : '',
-    name: user.name,
-    email: user.email,
-    phoneNumber: user.phoneNumber,
-    accountStatus: user.accountStatus,
-    isVerified: user.isVerified,
-    verificationDetails:user.verificationDetails,
-  }));
+  const dataSource = users
+    .slice((currentPage - 1) * usersPerPage, currentPage * usersPerPage)
+    .map((user) => ({
+      _id: user._id,
+      userImage: user.userImage
+        ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${user.userImage}`
+        : '',
+      name: user.name,
+      email: user.email,
+      phoneNumber: user.phoneNumber,
+      accountStatus: user.accountStatus,
+      isVerified: user.isVerified,
+      verificationDetails: user.verificationDetails,
+    }));
 
   const columns = [
     {
@@ -110,7 +116,7 @@ const UserManage = () => {
         <Button
           onClick={() => handleBlockUnblock(record._id, status)}
           type={status === 'UnBlocked' ? 'default' : 'primary'}
-          className='w-24'
+          className="w-24"
         >
           {status === 'UnBlocked' ? 'Block' : 'Unblock'}
         </Button>
@@ -150,7 +156,6 @@ const UserManage = () => {
       )}
     </div>
   );
-  
 };
 
 export default UserManage;

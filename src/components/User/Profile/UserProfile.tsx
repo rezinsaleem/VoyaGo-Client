@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import ChangePassword from './ChangePassword';
 import VerifyID from './VerifyID';
 import DefaultProfile from './DefaultProfile';
-import RideHistory from './RideHistory'; 
+import RideHistory from './RideHistory';
 import Navbar from '../Home/Navbar';
 import EditProfile from './EditProfile';
 import Footer from '../Home/Footer';
@@ -28,7 +28,7 @@ const UserProfile: React.FC = () => {
       case 'EditProfile':
         return <EditProfile onUpdate={navigateToDefaultProfile} />;
       case 'ChangePassword':
-        return <ChangePassword onUpdate={navigateToDefaultProfile}/>;
+        return <ChangePassword onUpdate={navigateToDefaultProfile} />;
       case 'VerifyId':
         return <VerifyID />;
       case 'RideHistory':
@@ -51,7 +51,7 @@ const UserProfile: React.FC = () => {
               { name: 'EditProfile', icon: 'fas fa-edit' },
               { name: 'ChangePassword', icon: 'fas fa-lock' },
               { name: 'VerifyId', icon: 'fas fa-check-circle' },
-              { name: 'RideHistory', icon: 'fas fa-history' }, 
+              { name: 'RideHistory', icon: 'fas fa-history' },
             ].map(({ name, icon }) => (
               <li key={name}>
                 <button
@@ -71,7 +71,7 @@ const UserProfile: React.FC = () => {
         {/* Main Content */}
         <div className="flex-1 p-6">{renderComponent()}</div>
       </div>
-      <Footer/>
+      <Footer />
     </>
   );
 };

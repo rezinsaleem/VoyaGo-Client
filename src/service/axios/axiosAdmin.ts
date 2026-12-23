@@ -38,7 +38,7 @@ export const axiosAdmin = () => {
       if (token) {
         if (isTokenExpired(token)) {
           console.log('Token has expired');
-          store.dispatch(adminLogout()); 
+          store.dispatch(adminLogout());
         } else {
           console.log('Token is still valid');
         }
@@ -55,7 +55,7 @@ export const axiosAdmin = () => {
     },
     (error: any) => {
       return Promise.reject(error);
-    }
+    },
   );
 
   // Response interceptor
@@ -65,7 +65,7 @@ export const axiosAdmin = () => {
     },
     (error) => {
       return Promise.reject(error);
-    }
+    },
   );
 
   return axiosInstance;

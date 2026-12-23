@@ -1,12 +1,7 @@
-import Login from "../../components/Admin/Login/Login"
-
-
-
+import Login from '../../components/Admin/Login/Login';
 
 const AdminLoginPage = () => {
-  return (
-    <Login/>
-  )
-}
+  return <Login />;
+};
 
-export default AdminLoginPage
+export default AdminLoginPage;

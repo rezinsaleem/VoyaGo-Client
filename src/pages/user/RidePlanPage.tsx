@@ -1,9 +1,7 @@
-import RidePlan from "../../components/User/PublishRide/RideDetails/RidePlan"
+import RidePlan from '../../components/User/PublishRide/RideDetails/RidePlan';
 
 const RidePlanPage = () => {
-  return (
-    <RidePlan/>
-  )
-}
+  return <RidePlan />;
+};
 
-export default RidePlanPage
+export default RidePlanPage;

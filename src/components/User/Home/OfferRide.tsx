@@ -11,7 +11,6 @@ const OfferRide: React.FC = () => {
       viewport={{ once: true }}
     >
       <div className="container mx-auto flex justify-between items-center px-4">
-   
         <div className="w-full md:w-1/2 ml-[50px]">
           <motion.h1
             className="text-4xl text-slate-700 font-bold mb-7"
@@ -21,16 +20,17 @@ const OfferRide: React.FC = () => {
           >
             Offer a Ride and Earn with VoyaGo!
           </motion.h1>
-          
+
           <motion.p
             className="text-slate-400 mb-6"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.6 }}
           >
-            With VoyaGo, you can easily publish your ride, connect with passengers, and earn while helping others reach their destinations. 
-            Our platform makes it simple to share your journey, whether you're commuting or taking a road trip. Start offering rides today 
-            and experience the benefits of flexible, eco-friendly travel.
+            With VoyaGo, you can easily publish your ride, connect with passengers, and earn while
+            helping others reach their destinations. Our platform makes it simple to share your
+            journey, whether you're commuting or taking a road trip. Start offering rides today and
+            experience the benefits of flexible, eco-friendly travel.
           </motion.p>
 
           <motion.div

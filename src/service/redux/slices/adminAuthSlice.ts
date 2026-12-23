@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 interface AdminState {
   name: string;
@@ -18,13 +18,13 @@ const adminAuthSlice = createSlice({
       state.name = action.payload.name;
       state.loggedIn = action.payload.loggedIn;
     },
-       adminLogout: (state) => {
-            state.name = "";
-            state.loggedIn = false;
-            localStorage.removeItem('adminToken');
-       },
-    }
-})
+    adminLogout: (state) => {
+      state.name = '';
+      state.loggedIn = false;
+      localStorage.removeItem('adminToken');
+    },
+  },
+});
 
 export const { adminLogin, adminLogout } = adminAuthSlice.actions;
 

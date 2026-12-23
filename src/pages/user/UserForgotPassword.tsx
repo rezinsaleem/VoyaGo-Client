@@ -1,10 +1,11 @@
-import ForgotPassword from "../../components/User/SignIn/ForgotPassword"
-
+import ForgotPassword from '../../components/User/SignIn/ForgotPassword';
 
 const UserForgotPassword = () => {
   return (
-    <div><ForgotPassword/></div>
-  )
-}
+    <div>
+      <ForgotPassword />
+    </div>
+  );
+};
 
-export default UserForgotPassword
+export default UserForgotPassword;

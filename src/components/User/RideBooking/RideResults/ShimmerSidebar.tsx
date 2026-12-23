@@ -1,5 +1,4 @@
-
-import React from "react";
+import React from 'react';
 
 const ShimmerSidebar: React.FC = () => {
   return (
@@ -20,4 +19,3 @@ const ShimmerSidebar: React.FC = () => {
 };
 
 export default ShimmerSidebar;
-

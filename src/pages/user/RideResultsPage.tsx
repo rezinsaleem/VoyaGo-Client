@@ -1,9 +1,7 @@
-import RideResults from "../../components/User/RideBooking/RideResults/RideResults"
+import RideResults from '../../components/User/RideBooking/RideResults/RideResults';
 
 const RideResultsPage = () => {
-  return (
-    <RideResults/>
-  )
-}
+  return <RideResults />;
+};
 
-export default RideResultsPage
+export default RideResultsPage;

@@ -26,7 +26,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sortRides, totalRides }) => {
                 type="radio"
                 name="sort"
                 className="form-radio"
-                onChange={() => sortRides("shortest_ride")}
+                onChange={() => sortRides('shortest_ride')}
               />
               <span>Shortest Ride</span>
             </label>
@@ -37,7 +37,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sortRides, totalRides }) => {
                 type="radio"
                 name="sort"
                 className="form-radio"
-                onChange={() => sortRides("lowest_price")}
+                onChange={() => sortRides('lowest_price')}
               />
               <span>Lowest price</span>
             </label>
@@ -48,7 +48,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sortRides, totalRides }) => {
                 type="radio"
                 name="sort"
                 className="form-radio"
-                onChange={() => sortRides("departure_proximity")}
+                onChange={() => sortRides('departure_proximity')}
               />
               <span>Close to departure point</span>
             </label>
@@ -59,7 +59,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sortRides, totalRides }) => {
                 type="radio"
                 name="sort"
                 className="form-radio"
-                onChange={() => sortRides("arrival_proximity")}
+                onChange={() => sortRides('arrival_proximity')}
               />
               <span>Close to arrival point</span>
             </label>

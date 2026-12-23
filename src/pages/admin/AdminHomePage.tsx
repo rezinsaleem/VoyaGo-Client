@@ -1,10 +1,7 @@
-import Main from "../../components/Admin/Home/Main"
-
+import Main from '../../components/Admin/Home/Main';
 
 const AdminHomePage = () => {
-  return (
-    <Main/>
-  )
-}
+  return <Main />;
+};
 
-export default AdminHomePage
+export default AdminHomePage;

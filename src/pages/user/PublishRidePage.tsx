@@ -1,9 +1,7 @@
-import PublishRide from "../../components/User/PublishRide/PublishRide"
+import PublishRide from '../../components/User/PublishRide/PublishRide';
 
 const PublishRidePage = () => {
-  return (
-    <PublishRide/>
-  )
-}
+  return <PublishRide />;
+};
 
-export default PublishRidePage
+export default PublishRidePage;

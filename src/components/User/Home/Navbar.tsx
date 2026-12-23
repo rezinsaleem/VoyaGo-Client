@@ -1,15 +1,14 @@
-import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
-import { toast } from "react-toastify";
-import { userLogout } from "../../../service/redux/slices/userAuthSlice";
-import { FaPlus, FaCaretDown, FaCaretUp } from "react-icons/fa";
-import { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { userLogout } from '../../../service/redux/slices/userAuthSlice';
+import { FaPlus, FaCaretDown, FaCaretUp } from 'react-icons/fa';
+import { useEffect, useRef, useState } from 'react';
 
 const Navbar: React.FC = () => {
   const dispatch = useDispatch();
   const { image, user } = useSelector(
-    (store: { user: { user: string; image: string; userId: string } }) =>
-      store.user
+    (store: { user: { user: string; image: string; userId: string } }) => store.user,
   );
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -17,7 +16,7 @@ const Navbar: React.FC = () => {
 
   const handleLogout = () => {
     dispatch(userLogout());
-    toast.success("Logged out Successfully");
+    toast.success('Logged out Successfully');
   };
 
   const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
@@ -31,9 +30,9 @@ const Navbar: React.FC = () => {
   };
 
   useEffect(() => {
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
 
@@ -42,13 +41,9 @@ const Navbar: React.FC = () => {
       <div className="container mx-auto flex justify-between items-center">
         {/* Logo */}
         <Link to="/" className="flex items-center">
-          <img
-            src="/VOYAGO.png"
-            alt="Company Logo"
-            className="h-8 w-8 mr-2 ml-5"
-          />
+          <img src="/VOYAGO.png" alt="Company Logo" className="h-8 w-8 mr-2 ml-5" />
           <span className="text-2xl font-bold">
-            <span style={{ color: "rgb(129, 190, 91)" }}>Voya</span>
+            <span style={{ color: 'rgb(129, 190, 91)' }}>Voya</span>
             <span className="text-gray-600">Go.</span>
           </span>
         </Link>
@@ -60,14 +55,12 @@ const Navbar: React.FC = () => {
           </Link>
 
           {user && (
-          <Link to="/publish-ride" className="flex items-center">
-          <button className="flex items-center space-x-2 border-2 border-blue-500 bg-transparent text-blue-500 font-semibold py-1 px-3 rounded-full transition duration-300 hover:bg-blue-500 hover:text-white hover:shadow-lg">
-            <FaPlus className="text-lg" />
-            <span>Publish Ride</span>
-          </button>
-        </Link>
-        
-         
+            <Link to="/publish-ride" className="flex items-center">
+              <button className="flex items-center space-x-2 border-2 border-blue-500 bg-transparent text-blue-500 font-semibold py-1 px-3 rounded-full transition duration-300 hover:bg-blue-500 hover:text-white hover:shadow-lg">
+                <FaPlus className="text-lg" />
+                <span>Publish Ride</span>
+              </button>
+            </Link>
           )}
 
           {user ? (
@@ -80,12 +73,16 @@ const Navbar: React.FC = () => {
                     src={
                       image
                         ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${image}`
-                        : "userdefault.jpg"
+                        : 'userdefault.jpg'
                     }
                     alt="User"
                   />
                 </div>
-                {dropdownOpen ? <FaCaretUp className="ml-1 text-gray-400" /> : <FaCaretDown className="ml-1 text-gray-400" />}
+                {dropdownOpen ? (
+                  <FaCaretUp className="ml-1 text-gray-400" />
+                ) : (
+                  <FaCaretDown className="ml-1 text-gray-400" />
+                )}
               </button>
 
               {/* Dropdown Menu */}

@@ -1,10 +1,7 @@
-
-import RideDetails from '../../components/User/PublishRide/RideDetails/RideDetails'
+import RideDetails from '../../components/User/PublishRide/RideDetails/RideDetails';
 
 const RideDatePage = () => {
-  return (
-   <RideDetails/>
-  )
-}
+  return <RideDetails />;
+};
 
-export default RideDatePage
+export default RideDatePage;

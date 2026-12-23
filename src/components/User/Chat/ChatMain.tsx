@@ -1,9 +1,8 @@
 // ChatMain Component
-import Navbar from "../Home/Navbar";
-import Inbox from "./Inbox";
+import Navbar from '../Home/Navbar';
+import Inbox from './Inbox';
 
 const ChatMain = () => {
-  
   // useEffect(() => {
   //   document.body.classList.add("no-scrollbar");
 
@@ -11,7 +10,6 @@ const ChatMain = () => {
   //     document.body.classList.remove("no-scrollbar");
   //   };
   // }, []);
-
 
   return (
     <>

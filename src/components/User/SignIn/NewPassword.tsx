@@ -7,12 +7,12 @@ import { useState } from 'react';
 
 const validationSchema = Yup.object({
   password: Yup.string()
-    .min(8, "Password must be at least 8 characters")
-    .matches(/^\S*$/, "Password cannot contain blank spaces")
-    .required("Password is required"),
+    .min(8, 'Password must be at least 8 characters')
+    .matches(/^\S*$/, 'Password cannot contain blank spaces')
+    .required('Password is required'),
   confirmPassword: Yup.string()
-    .oneOf([Yup.ref("password")], "Passwords must match")
-    .required("Confirm password is required"),
+    .oneOf([Yup.ref('password')], 'Passwords must match')
+    .required('Confirm password is required'),
 });
 
 const NewPassword = ({ email, resetToken }: { email: string; resetToken: string }) => {
@@ -61,62 +61,65 @@ const NewPassword = ({ email, resetToken }: { email: string; resetToken: string 
 
       {/* Password Field */}
       <div className="mb-4 relative">
-  <div className="relative h-11"> {/* Set fixed height */}
-    <input
-      type={showPassword ? 'text' : 'password'}
-      name="password"
-      value={formik.values.password}
-      onChange={formik.handleChange}
-      onBlur={formik.handleBlur}
-      className="w-full p-2 pr-10 border rounded-md shadow-sm focus:outline-none focus:border-blue-500"
-      placeholder="Enter new password"
-    />
-    <button
-      type="button"
-      onClick={() => togglePasswordVisibility('password')}
-      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
-    >
-      <img
-        src={showPassword ? '/hide.png' : '/show.png'}
-        alt={showPassword ? 'Hide password' : 'Show password'}
-        className="w-5 h-5"
-      />
-    </button>
-  </div>
-  {formik.touched.password && formik.errors.password ? (
-    <div className="text-red-500 text-sm mt-1">{formik.errors.password}</div>
-  ) : null}
-</div>
+        <div className="relative h-11">
+          {' '}
+          {/* Set fixed height */}
+          <input
+            type={showPassword ? 'text' : 'password'}
+            name="password"
+            value={formik.values.password}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            className="w-full p-2 pr-10 border rounded-md shadow-sm focus:outline-none focus:border-blue-500"
+            placeholder="Enter new password"
+          />
+          <button
+            type="button"
+            onClick={() => togglePasswordVisibility('password')}
+            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
+          >
+            <img
+              src={showPassword ? '/hide.png' : '/show.png'}
+              alt={showPassword ? 'Hide password' : 'Show password'}
+              className="w-5 h-5"
+            />
+          </button>
+        </div>
+        {formik.touched.password && formik.errors.password ? (
+          <div className="text-red-500 text-sm mt-1">{formik.errors.password}</div>
+        ) : null}
+      </div>
 
-{/* Confirm Password Field */}
-<div className="mb-6 relative">
-  <div className="relative h-11"> {/* Set fixed height */}
-    <input
-      type={showConfirmPassword ? 'text' : 'password'}
-      name="confirmPassword"
-      value={formik.values.confirmPassword}
-      onChange={formik.handleChange}
-      onBlur={formik.handleBlur}
-      className="w-full p-2 pr-10 border rounded-md shadow-sm focus:outline-none focus:border-blue-500"
-      placeholder="Confirm new password"
-    />
-    <button
-      type="button"
-      onClick={() => togglePasswordVisibility('confirmPassword')}
-      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
-    >
-      <img
-        src={showConfirmPassword ? '/hide.png' : '/show.png'}
-        alt={showConfirmPassword ? 'Hide password' : 'Show password'}
-        className="w-5 h-5"
-      />
-    </button>
-  </div>
-  {formik.touched.confirmPassword && formik.errors.confirmPassword ? (
-    <div className="text-red-500 text-sm mt-1">{formik.errors.confirmPassword}</div>
-  ) : null}
-</div>
-
+      {/* Confirm Password Field */}
+      <div className="mb-6 relative">
+        <div className="relative h-11">
+          {' '}
+          {/* Set fixed height */}
+          <input
+            type={showConfirmPassword ? 'text' : 'password'}
+            name="confirmPassword"
+            value={formik.values.confirmPassword}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            className="w-full p-2 pr-10 border rounded-md shadow-sm focus:outline-none focus:border-blue-500"
+            placeholder="Confirm new password"
+          />
+          <button
+            type="button"
+            onClick={() => togglePasswordVisibility('confirmPassword')}
+            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
+          >
+            <img
+              src={showConfirmPassword ? '/hide.png' : '/show.png'}
+              alt={showConfirmPassword ? 'Hide password' : 'Show password'}
+              className="w-5 h-5"
+            />
+          </button>
+        </div>
+        {formik.touched.confirmPassword && formik.errors.confirmPassword ? (
+          <div className="text-red-500 text-sm mt-1">{formik.errors.confirmPassword}</div>
+        ) : null}
+      </div>
 
       <button
         type="submit"

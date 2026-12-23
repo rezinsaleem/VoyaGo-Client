@@ -1,24 +1,24 @@
-import { Formik, Field, Form, ErrorMessage } from "formik";
-import * as Yup from "yup";
-import { Player } from "@lottiefiles/react-lottie-player"; 
-import {  useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { toast } from "react-toastify"; 
-import { axiosAdmin } from "../../../service/axios/axiosAdmin";
-import { adminLogin } from "../../../service/redux/slices/adminAuthSlice";
-import { useState } from "react";
+import { Formik, Field, Form, ErrorMessage } from 'formik';
+import * as Yup from 'yup';
+import { Player } from '@lottiefiles/react-lottie-player';
+import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { toast } from 'react-toastify';
+import { axiosAdmin } from '../../../service/axios/axiosAdmin';
+import { adminLogin } from '../../../service/redux/slices/adminAuthSlice';
+import { useState } from 'react';
 
 const validationSchema = Yup.object().shape({
   email: Yup.string()
-    .email("Invalid email")
-    .required("Email is required")
-    .test("no-blank-spaces", "Email cannot be blank", (value) => {
-      return value?.trim() !== "";
+    .email('Invalid email')
+    .required('Email is required')
+    .test('no-blank-spaces', 'Email cannot be blank', (value) => {
+      return value?.trim() !== '';
     }),
   password: Yup.string()
-    .required("Password is required")
-    .test("no-blank-spaces", "Password cannot be blank", (value) => {
-      return value?.trim() !== "";
+    .required('Password is required')
+    .test('no-blank-spaces', 'Password cannot be blank', (value) => {
+      return value?.trim() !== '';
     }),
 });
 
@@ -30,7 +30,6 @@ const Login = () => {
   const togglePasswordVisibility = () => {
     setShowPassword((prev) => !prev);
   };
-
 
   const formHandleSubmit = async (values: { email: string; password: string }) => {
     try {
@@ -58,34 +57,27 @@ const Login = () => {
       <div className="flex flex-col md:flex-row items-center md:items-start bg-white shadow-xl max-w-4xl w-full">
         {/* Left Side - Lottie Animation */}
         <div className="hidden md:block w-full md:w-1/2 bg-gradient-to-r from-green-100 to-blue-200 p-6">
-          <Player
-            autoplay
-            loop
-            src="/admin.json" 
-            style={{ height: "400px", width: "400px" }}
-          />
+          <Player autoplay loop src="/admin.json" style={{ height: '400px', width: '400px' }} />
         </div>
 
         {/* Right Side - Form */}
         <div className="w-full h-[448px] md:w-1/2 bg-blue-200 p-8 ">
           <h2 className="text-3xl font-bold text-gray-600 mb-6 text-center">
-            <span style={{ color: "rgb(129, 190, 91)" }}>Voya</span>
+            <span style={{ color: 'rgb(129, 190, 91)' }}>Voya</span>
             <span className="text-gray-600">Go</span> Admin
           </h2>
 
           <Formik
-            initialValues={{ email: "", password: "" }}
+            initialValues={{ email: '', password: '' }}
             validationSchema={validationSchema}
             onSubmit={async (values) => {
-              await formHandleSubmit(values); 
+              await formHandleSubmit(values);
             }}
           >
             {({ isSubmitting }) => (
               <Form>
                 <div className="mb-4">
-                  <label className="block text-gray-700 font-medium mb-2">
-                    Email
-                  </label>
+                  <label className="block text-gray-700 font-medium mb-2">Email</label>
                   <Field
                     type="email"
                     name="email"
@@ -100,34 +92,36 @@ const Login = () => {
                 </div>
 
                 <div className="mb-6">
-  <label className="block text-gray-700 font-medium mb-2">Password</label>
-  
-  {/* Wrapping div with relative positioning */}
-  <div className="relative">
-    <Field
-      type={showPassword ? "text" : "password"}
-      name="password"
-      className="w-full p-3 pr-10 border rounded-md focus:outline-none focus:ring focus:border-blue-500"
-      placeholder="Enter your password"
-    />
-    
-    <button
-      type="button"
-      onClick={togglePasswordVisibility}
-      className="absolute right-3 top-4 text-gray-500"
-    >
-      <img
-        src={showPassword ? "/hide.png" : "/show.png"}
-        alt={showPassword ? "Hide password" : "Show password"}
-        className="w-5 h-5"
-      />
-    </button>
-  </div>
-  
-  <ErrorMessage name="password" component="div" className="text-red-500 text-sm mt-1" />
-</div>
+                  <label className="block text-gray-700 font-medium mb-2">Password</label>
 
+                  {/* Wrapping div with relative positioning */}
+                  <div className="relative">
+                    <Field
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      className="w-full p-3 pr-10 border rounded-md focus:outline-none focus:ring focus:border-blue-500"
+                      placeholder="Enter your password"
+                    />
 
+                    <button
+                      type="button"
+                      onClick={togglePasswordVisibility}
+                      className="absolute right-3 top-4 text-gray-500"
+                    >
+                      <img
+                        src={showPassword ? '/hide.png' : '/show.png'}
+                        alt={showPassword ? 'Hide password' : 'Show password'}
+                        className="w-5 h-5"
+                      />
+                    </button>
+                  </div>
+
+                  <ErrorMessage
+                    name="password"
+                    component="div"
+                    className="text-red-500 text-sm mt-1"
+                  />
+                </div>
 
                 <button
                   type="submit"
@@ -136,8 +130,6 @@ const Login = () => {
                 >
                   Login
                 </button>
-
-                
               </Form>
             )}
           </Formik>

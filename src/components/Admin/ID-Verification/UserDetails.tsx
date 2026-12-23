@@ -7,7 +7,6 @@ import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import 'animate.css';
 
-
 interface User {
   _id: string;
   name: string;
@@ -24,19 +23,18 @@ interface VerificationDetails {
   document: string;
 }
 
-const BUCKET =  import.meta.env.VITE_AWS_S3_BUCKET;
-const REGION =  import.meta.env.VITE_AWS_S3_REGION;
+const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
+const REGION = import.meta.env.VITE_AWS_S3_REGION;
 
 const UserDetails = () => {
-  
   const [selectedOption, setSelectedOption] = useState('ID Approval');
   const [user, setUser] = useState<User | null>(null);
   const { id } = useParams();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchUser();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const fetchUser = async () => {
@@ -48,7 +46,6 @@ const UserDetails = () => {
       toast.error((error as Error).message);
     }
   };
-
 
   const handleVerificationAction = async (action: 'accepted' | 'rejected') => {
     let reason = '';
@@ -102,10 +99,10 @@ const UserDetails = () => {
       });
       if (data.message === 'verified') {
         toast.success(`User Verified successfully!`);
-        navigate('/admin/ID-approval')
+        navigate('/admin/ID-approval');
       } else if (data.message === 'rejected') {
         toast.success('User Verification Rejected successfully');
-        navigate('/admin/ID-approval')
+        navigate('/admin/ID-approval');
       } else {
         toast.error(data.message);
       }
@@ -116,10 +113,7 @@ const UserDetails = () => {
 
   return (
     <div className="ml-60 mt-16 p-8 flex overflow-y-auto bg-gray-200 w-[80%] min-h-[600px] mx-auto">
-      <Sidebar
-        selectedOption={selectedOption}
-        setSelectedOption={setSelectedOption}
-      />
+      <Sidebar selectedOption={selectedOption} setSelectedOption={setSelectedOption} />
       <div className="flex-1 flex flex-col">
         <Navbar />
         <div className="p-6">
@@ -131,37 +125,34 @@ const UserDetails = () => {
                 {user.userImage && (
                   <div className="flex-shrink-0">
                     <img
-                      src={user?.userImage?`https://${BUCKET}.s3.${REGION}.amazonaws.com/${user.userImage}`:'image'}
+                      src={
+                        user?.userImage
+                          ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${user.userImage}`
+                          : 'image'
+                      }
                       alt={user.name}
                       className="rounded-full w-24 h-24 object-cover shadow-lg border-2 border-gray-200"
                     />
                   </div>
                 )}
                 <div className="ml-6">
-                  <h2 className="text-2xl font-bold text-gray-800">
-                    {user.name}
-                  </h2>
+                  <h2 className="text-2xl font-bold text-gray-800">{user.name}</h2>
                   <p className="text-gray-500">{user.email}</p>
                   <p className="text-gray-500">Mobile: {user.phoneNumber}</p>
-                 
                 </div>
               </div>
 
               {/* Verification Status */}
               <div className="bg-gray-100 p-4 rounded-lg border shadow-lg">
-                <h2 className="text-lg font-semibold mb-4">
-                  Verification Status
-                </h2>
+                <h2 className="text-lg font-semibold mb-4">Verification Status</h2>
                 <div className="mb-3">
                   <p className="text-lg font-semibold">
                     Current Status:
                     <span className="text-black font-semibold text-base">
                       {user.isVerified === 'true' && ' Verified'}
-                      {user.isVerified === 'pending' &&
-                        ' Verification Pending'}
+                      {user.isVerified === 'pending' && ' Verification Pending'}
                       {user.isVerified === 'false' && ' Not Requested'}
-                      {user.isVerified === 'rejected' &&
-                        ' Verification Rejected'}
+                      {user.isVerified === 'rejected' && ' Verification Rejected'}
                     </span>
                   </p>
                 </div>
@@ -170,16 +161,12 @@ const UserDetails = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <h2 className="text-lg font-semibold">Gov ID Type</h2>
-                    <p className="text-gray-700">
-                      {user.verificationDetails.govIdType}
-                    </p>
+                    <p className="text-gray-700">{user.verificationDetails.govIdType}</p>
                   </div>
 
                   <div>
                     <h2 className="text-lg font-semibold">Gov ID Number</h2>
-                    <p className="text-gray-700">
-                      {user.verificationDetails.govIdNumber}
-                    </p>
+                    <p className="text-gray-700">{user.verificationDetails.govIdNumber}</p>
                   </div>
 
                   <div className="col-span-2">
@@ -187,7 +174,11 @@ const UserDetails = () => {
                     {user.verificationDetails.document && (
                       <img
                         className="w-[500px] h-auto rounded-md"
-                        src={user?.verificationDetails?.document?`https://${BUCKET}.s3.${REGION}.amazonaws.com/${user.verificationDetails.document}`:'image'}
+                        src={
+                          user?.verificationDetails?.document
+                            ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${user.verificationDetails.document}`
+                            : 'image'
+                        }
                       />
                     )}
                   </div>

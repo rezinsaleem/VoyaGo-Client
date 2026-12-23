@@ -1,15 +1,15 @@
-import { useLocation } from "react-router-dom";
-import Navbar from "../../Home/Navbar";
-import RideCard from "./RideCard";
-import Sidebar from "./Sidebar";
-import { motion } from "framer-motion";
-import { Key, useEffect, useState } from "react";
-import { Ride } from "../../../../interfaces/interface";
-import axiosRide from "../../../../service/axios/axiosRide";
-import ShimmerSidebar from "./ShimmerSidebar";
-import ShimmerRideCard from "./ShimmerRideCard";
-import Footer from "../../Home/Footer";
-import { Player } from "@lottiefiles/react-lottie-player";
+import { useLocation } from 'react-router-dom';
+import Navbar from '../../Home/Navbar';
+import RideCard from './RideCard';
+import Sidebar from './Sidebar';
+import { motion } from 'framer-motion';
+import { Key, useEffect, useState } from 'react';
+import { Ride } from '../../../../interfaces/interface';
+import axiosRide from '../../../../service/axios/axiosRide';
+import ShimmerSidebar from './ShimmerSidebar';
+import ShimmerRideCard from './ShimmerRideCard';
+import Footer from '../../Home/Footer';
+import { Player } from '@lottiefiles/react-lottie-player';
 
 const RideResults = () => {
   const [rides, setRides] = useState<Ride[]>([]);
@@ -25,19 +25,19 @@ const RideResults = () => {
   }, []);
 
   const fetchRidesData = async () => {
-    console.log(searchData, "Search Data Received");
+    console.log(searchData, 'Search Data Received');
 
     try {
-      const response = await axiosRide().post("/search-rides", searchData);
+      const response = await axiosRide().post('/search-rides', searchData);
       const data = response.data;
 
       if (data) {
         setRides(data);
         setSortedRides(data); // Default sorting: earliest departure
-        console.log(data, "Fetched Rides");
+        console.log(data, 'Fetched Rides');
       }
     } catch (error) {
-      console.error("Error fetching rides:", error);
+      console.error('Error fetching rides:', error);
     } finally {
       setLoading(false); // Stop loading when API call completes
     }
@@ -56,18 +56,17 @@ const RideResults = () => {
     });
 
     const sortFunction = (ridesToSort: Ride[]) => {
-      if (option === "shortest_ride") {
+      if (option === 'shortest_ride') {
         return ridesToSort.sort((a, b) => {
-          const distanceA = Number(a.distance.split(' ')[0])
-          const distanceB = Number(b.distance.split(' ')[0])
+          const distanceA = Number(a.distance.split(' ')[0]);
+          const distanceB = Number(b.distance.split(' ')[0]);
           return distanceA - distanceB;
         });
-        
-      } else if (option === "lowest_price") {
+      } else if (option === 'lowest_price') {
         return ridesToSort.sort((a, b) => a.pricePerSeat - b.pricePerSeat);
-      } else if (option === "departure_proximity") {
+      } else if (option === 'departure_proximity') {
         return ridesToSort.sort((a, b) => a.startDistance - b.startDistance);
-      } else if (option === "arrival_proximity") {
+      } else if (option === 'arrival_proximity') {
         return ridesToSort.sort((a, b) => a.endDistance - b.endDistance);
       }
       return ridesToSort; // Default case: return unsorted
@@ -106,36 +105,42 @@ const RideResults = () => {
         <div className="w-3/4 p-6 bg-gray-50">
           {/* Rides for Search Date */}
           <h1 className="text-xl font-semibold text-gray-700 ml-2 my-4">
-            {searchDate?.toLocaleDateString("en-US", {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
+            {searchDate?.toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
             })}
           </h1>
-          {sortedRides.filter((ride) => new Date(ride.rideDate).toDateString() === searchDate.toDateString()).length > 0 ? (
+          {sortedRides.filter(
+            (ride) => new Date(ride.rideDate).toDateString() === searchDate.toDateString(),
+          ).length > 0 ? (
             sortedRides
-              .filter((ride) => new Date(ride.rideDate).toDateString() === searchDate.toDateString())
-              .map((ride: Ride, index: Key | null | undefined) => <RideCard key={index} ride={ride} />)
+              .filter(
+                (ride) => new Date(ride.rideDate).toDateString() === searchDate.toDateString(),
+              )
+              .map((ride: Ride, index: Key | null | undefined) => (
+                <RideCard key={index} ride={ride} />
+              ))
           ) : (
             <>
-            <motion.h2
-              className="text-xl ml-3 font-semibold text-slate-700 mt-4"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1, duration: 0.4 }}
-            >
-             Oops! No rides available for the selected date.
-            </motion.h2>
-            <div className="container mx-auto flex items-center h-[70vh] px-4">
-        <div className="hidden md:block w-full md:w-1/2">
-          <Player
-            autoplay
-            loop
-            src={'/NoRides.json'}
-            style={{ height: '100%', width: '100%', background: 'transparent' }}
-          />
-        </div>
-        </div>
+              <motion.h2
+                className="text-xl ml-3 font-semibold text-slate-700 mt-4"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1, duration: 0.4 }}
+              >
+                Oops! No rides available for the selected date.
+              </motion.h2>
+              <div className="container mx-auto flex items-center h-[70vh] px-4">
+                <div className="hidden md:block w-full md:w-1/2">
+                  <Player
+                    autoplay
+                    loop
+                    src={'/NoRides.json'}
+                    style={{ height: '100%', width: '100%', background: 'transparent' }}
+                  />
+                </div>
+              </div>
             </>
           )}
 
@@ -147,7 +152,9 @@ const RideResults = () => {
               </h2>
               {sortedRides
                 .filter((ride) => new Date(ride.rideDate) > searchDate)
-                .map((ride: Ride, index: Key | null | undefined) => <RideCard key={index} ride={ride} />)}
+                .map((ride: Ride, index: Key | null | undefined) => (
+                  <RideCard key={index} ride={ride} />
+                ))}
             </>
           )}
         </div>

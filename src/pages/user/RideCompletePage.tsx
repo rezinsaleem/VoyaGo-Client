@@ -1,10 +1,7 @@
-import RideComplete from "../../components/User/PublishRide/RideDetails/RideComplete"
-
+import RideComplete from '../../components/User/PublishRide/RideDetails/RideComplete';
 
 const RideCompletePage = () => {
-  return (
-    <RideComplete/>
-  )
-}
+  return <RideComplete />;
+};
 
-export default RideCompletePage
+export default RideCompletePage;

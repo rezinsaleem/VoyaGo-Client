@@ -3,7 +3,7 @@ import * as Yup from 'yup';
 import { toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import Navbar from '../Home/Navbar';
-import axiosUser from "../../../service/axios/axiosUser";
+import axiosUser from '../../../service/axios/axiosUser';
 import { useState } from 'react';
 import ForgotPassOtp from './ForgotPassOtp';
 
@@ -25,7 +25,7 @@ const ForgotPassword = () => {
   const forgotOtp = async (email: string): Promise<void> => {
     try {
       const { data } = await axiosUser().post('/forgotPassOtp', { email });
-      if (data.message === "success") {
+      if (data.message === 'success') {
         toast.success('OTP sent Successfully');
         setEmail(email);
         setOtpPage(true);
@@ -43,7 +43,7 @@ const ForgotPassword = () => {
       <Navbar />
       <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-r from-blue-100 to-gray-200">
         <h2 className="text-4xl font-bold text-gray-700 my-10 text-center">
-          <span style={{ color: "rgb(129, 190, 91)" }}>Voya</span>
+          <span style={{ color: 'rgb(129, 190, 91)' }}>Voya</span>
           <span className="text-gray-600">Go</span>!
         </h2>
         <div className="flex w-full max-w-6xl mx-auto relative">
@@ -55,7 +55,7 @@ const ForgotPassword = () => {
               <ForgotPassOtp email={email} />
             ) : (
               <Formik
-                initialValues={{ email: "" }}
+                initialValues={{ email: '' }}
                 validationSchema={validationSchema}
                 onSubmit={handleSubmit}
               >

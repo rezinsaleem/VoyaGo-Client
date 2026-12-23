@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { Table, Pagination } from 'antd';
 import { axiosAdmin } from '../../../service/axios/axiosAdmin';
@@ -7,7 +6,7 @@ import { Rides } from '../../../interfaces/interface';
 
 interface Passengers {
   name: string;
-  phoneNumber: number; 
+  phoneNumber: number;
 }
 
 const RideManage = () => {
@@ -40,15 +39,17 @@ const RideManage = () => {
     setCurrentPage(page);
   };
 
-  const dataSource = rides.slice((currentPage - 1) * ridesPerPage, currentPage * ridesPerPage).map((ride) => ({
-    startAddress: ride.start_address.split(',').slice(-3,-2).join(','),
-    endAddress: ride.end_address.split(',').slice(-3,-2).join(','),
-    rideDate: ride.rideDate.split(' ').slice(0,4).join(' '),
-    rideTime: ride.rideTime,
-    passengers: ride.passengers,
-    numOfSeats: ride.numSeats,
-    pricePerSeat: ride.pricePerSeat,
-  }));
+  const dataSource = rides
+    .slice((currentPage - 1) * ridesPerPage, currentPage * ridesPerPage)
+    .map((ride) => ({
+      startAddress: ride.start_address.split(',').slice(-3, -2).join(','),
+      endAddress: ride.end_address.split(',').slice(-3, -2).join(','),
+      rideDate: ride.rideDate.split(' ').slice(0, 4).join(' '),
+      rideTime: ride.rideTime,
+      passengers: ride.passengers,
+      numOfSeats: ride.numSeats,
+      pricePerSeat: ride.pricePerSeat,
+    }));
 
   const columns = [
     {
@@ -87,7 +88,7 @@ const RideManage = () => {
           )}
         </ul>
       ),
-      
+
       width: '20%',
     },
     {

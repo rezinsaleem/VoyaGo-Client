@@ -28,11 +28,10 @@ export interface ProfileValues {
   userImage: string;
 }
 
-
 export interface EditProfileValues {
   name: string;
   phoneNumber: string;
-  userImage: File | null; 
+  userImage: File | null;
 }
 export interface ProfileUpdates {
   name?: string;
@@ -55,7 +54,6 @@ export interface DecodedToken {
   id: string;
   role: string;
 }
-
 
 export interface SidebarProps {
   selectedOption: string;
@@ -113,7 +111,7 @@ export interface RidePlanState {
 interface Passenger {
   id: number;
   name: string;
-  phoneNumber: number,
+  phoneNumber: number;
 }
 
 interface VerifyValues {
@@ -122,7 +120,7 @@ interface VerifyValues {
   document: string;
 }
 export interface Ride {
-  _id : string;
+  _id: string;
   passengers: Passenger[];
   start_lat: number;
   start_lng: number;
@@ -157,50 +155,48 @@ export interface Ride {
   };
 }
 
-  
-  export interface Rides{
-    _id: string;
-    start_address: string;
-    end_address: string;
-    numSeats: number;
-    rideDate: string;
-    rideTime: string;
-    pricePerSeat: number;
-    riderId : string;
-    passengers: Passenger[];
-  }
-  
-  export interface User {
-    id: string;
-    name: string;
-    avatar: string;
-    lastMessage: string;
-  }
-  
-  export interface Message {
-    id: string;
-    senderId: string; 
-    text: string;
-    timestamp: string;
-  }  
+export interface Rides {
+  _id: string;
+  start_address: string;
+  end_address: string;
+  numSeats: number;
+  rideDate: string;
+  rideTime: string;
+  pricePerSeat: number;
+  riderId: string;
+  passengers: Passenger[];
+}
 
+export interface User {
+  id: string;
+  name: string;
+  avatar: string;
+  lastMessage: string;
+}
 
-  /** A person in the chat inbox (from GET /chat/inboxUsers). */
-  export interface ChatContact {
-    id: string;
-    name: string;
-    userImage?: string;
-    lastMessage: string;
-    lastMessageAt?: string;
-    unreadCount: number;
-  }
+export interface Message {
+  id: string;
+  senderId: string;
+  text: string;
+  timestamp: string;
+}
 
-  /** A persisted chat message (REST history and the `new_message` socket event). */
-  export interface ChatMessage {
-    id: string;
-    senderId: string;
-    receiverId: string;
-    text: string;
-    createdAt: string;
-    readAt: string; // empty while unread
-  }
+/** A person in the chat inbox (from GET /chat/inboxUsers). */
+export interface ChatContact {
+  id: string;
+  name: string;
+  userImage?: string;
+  lastMessage: string;
+  lastMessageAt?: string;
+  unreadCount: number;
+}
+
+/** A persisted chat message (REST history and the `new_message` socket event). */
+export interface ChatMessage {
+  id: string;
+  senderId: string;
+  receiverId: string;
+  text: string;
+  createdAt: string;
+  readAt: string; // empty while unread
+}

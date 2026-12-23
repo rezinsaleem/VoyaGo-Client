@@ -1,16 +1,10 @@
-
 import { io, Socket } from 'socket.io-client';
 
-const SOCKET_SERVER_URL =
-  import.meta.env.VITE_SOCKET_BASE_URL;
+const SOCKET_SERVER_URL = import.meta.env.VITE_SOCKET_BASE_URL;
 
 let socket: Socket | null = null;
 
-
-export const connectSocket = (
-  accessToken: string,
-  refreshToken: string
-) => {
+export const connectSocket = (accessToken: string, refreshToken: string) => {
   if (!socket) {
     socket = io(SOCKET_SERVER_URL, {
       withCredentials: true,
@@ -24,7 +18,6 @@ export const connectSocket = (
     socket.on('connect', () => {
       console.log('Socket connected');
     });
-
 
     socket.on('connect_error', (error) => {
       console.error('Socket connection error:', error.message);

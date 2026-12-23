@@ -1,10 +1,7 @@
-import UserVerify from "../../components/Admin/ID-Verification/UserVerify"
-
+import UserVerify from '../../components/Admin/ID-Verification/UserVerify';
 
 const AdminIdApprovalPage = () => {
-  return (
-    <UserVerify/>
-  )
-}
+  return <UserVerify />;
+};
 
-export default AdminIdApprovalPage
+export default AdminIdApprovalPage;

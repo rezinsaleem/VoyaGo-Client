@@ -16,7 +16,6 @@ interface VerifyFormValues {
   document: File | null;
 }
 
-
 interface OptionType {
   value: GovIdType;
   label: string;
@@ -47,7 +46,7 @@ const VerifyID = () => {
             userLogin({
               ...user,
               isVerified: 'pending', // Update to 'pending'
-            })
+            }),
           );
           console.log(user);
           toast.success('Verification Requested successfully');
@@ -74,19 +73,27 @@ const VerifyID = () => {
     govIdType: Yup.string().required('Please select the type of government ID'),
     govIdNumber: Yup.string()
       .required('Please enter your ID number')
-      .test('matches-pattern', 'Invalid ID number format for the selected ID type', function (value) {
-        const { govIdType } = this.parent;
-        if (value && govIdType) {
-          const pattern = idNumberPatterns[govIdType as GovIdType];
-          return pattern ? pattern.test(value) : false;
-        }
-        return false;
-      }),
+      .test(
+        'matches-pattern',
+        'Invalid ID number format for the selected ID type',
+        function (value) {
+          const { govIdType } = this.parent;
+          if (value && govIdType) {
+            const pattern = idNumberPatterns[govIdType as GovIdType];
+            return pattern ? pattern.test(value) : false;
+          }
+          return false;
+        },
+      ),
     document: Yup.mixed<File>()
       .required('Please upload your document')
       .test('fileSize', 'File too large', (value) => value && value.size <= 5 * 1024 * 1024)
       .test('fileType', 'Unsupported File Format', (value) =>
-        value ? ['image/jpg', 'image/jpeg', 'image/png', 'image/avif', 'image/webp'].includes(value.type) : false
+        value
+          ? ['image/jpg', 'image/jpeg', 'image/png', 'image/avif', 'image/webp'].includes(
+              value.type,
+            )
+          : false,
       ),
   });
 
@@ -106,26 +113,26 @@ const VerifyID = () => {
         {user.isVerified === 'true' ? (
           <div className="text-center">
             <p className="text-xl text-green-700">Your account is verified</p>
-        <div className="hidden md:block w-full md:w-1/2 ml-32">
-          <Player
-            autoplay
-            loop
-            src={'/verified.json'}
-            style={{ height: '100%', width: '100%', background: 'transparent' }}
-          />
-        </div>
+            <div className="hidden md:block w-full md:w-1/2 ml-32">
+              <Player
+                autoplay
+                loop
+                src={'/verified.json'}
+                style={{ height: '100%', width: '100%', background: 'transparent' }}
+              />
+            </div>
           </div>
         ) : user.isVerified === 'pending' ? (
           <div className="text-center">
             <p className="text-xl text-yellow-700">Your verification is in progress...</p>
             <div className="hidden md:block w-full md:w-1/2 ml-32">
-          <Player
-            autoplay
-            loop
-            src={'/pending.json'}
-            style={{ height: '100%', width: '100%', background: 'transparent' }}
-          />
-        </div>
+              <Player
+                autoplay
+                loop
+                src={'/pending.json'}
+                style={{ height: '100%', width: '100%', background: 'transparent' }}
+              />
+            </div>
           </div>
         ) : (
           <Formik
@@ -136,7 +143,10 @@ const VerifyID = () => {
             {({ setFieldValue, values }) => (
               <Form>
                 <div className="mb-4">
-                  <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="gov-id-type">
+                  <label
+                    className="block text-gray-700 text-sm font-bold mb-2"
+                    htmlFor="gov-id-type"
+                  >
                     Type of Government ID
                   </label>
                   <Select
@@ -169,7 +179,11 @@ const VerifyID = () => {
                       option: (provided, state) => ({
                         ...provided,
                         color: state.isSelected ? 'white' : '#334155',
-                        backgroundColor: state.isSelected ? 'black' : state.isFocused ? '#f1f5f9' : 'white',
+                        backgroundColor: state.isSelected
+                          ? 'black'
+                          : state.isFocused
+                            ? '#f1f5f9'
+                            : 'white',
                         ':hover': {
                           backgroundColor: '#f1f5f9',
                           color: '#334155',
@@ -182,11 +196,18 @@ const VerifyID = () => {
                       }),
                     }}
                   />
-                  <ErrorMessage name="govIdType" component="div" className="text-red-500 text-sm mt-1" />
+                  <ErrorMessage
+                    name="govIdType"
+                    component="div"
+                    className="text-red-500 text-sm mt-1"
+                  />
                 </div>
-  
+
                 <div className="mb-4">
-                  <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="gov-id-number">
+                  <label
+                    className="block text-gray-700 text-sm font-bold mb-2"
+                    htmlFor="gov-id-number"
+                  >
                     Government ID Number
                   </label>
                   <Field
@@ -196,9 +217,13 @@ const VerifyID = () => {
                     className="w-full p-3 pl-5 bg-slate-200 border border-gray-300 rounded-lg font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-black"
                     placeholder="Enter your ID number"
                   />
-                  <ErrorMessage name="govIdNumber" component="div" className="text-red-500 text-sm mt-1" />
+                  <ErrorMessage
+                    name="govIdNumber"
+                    component="div"
+                    className="text-red-500 text-sm mt-1"
+                  />
                 </div>
-  
+
                 <div className="mb-4">
                   <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="document">
                     Upload Document
@@ -214,9 +239,13 @@ const VerifyID = () => {
                       }
                     }}
                   />
-                  <ErrorMessage name="document" component="div" className="text-red-500 text-sm mt-1" />
+                  <ErrorMessage
+                    name="document"
+                    component="div"
+                    className="text-red-500 text-sm mt-1"
+                  />
                 </div>
-  
+
                 <div className="mt-6">
                   <button
                     type="submit"
@@ -232,7 +261,6 @@ const VerifyID = () => {
       </div>
     </div>
   );
-  
 };
 
 export default VerifyID;
