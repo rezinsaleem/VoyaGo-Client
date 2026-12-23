@@ -45,7 +45,7 @@ const Navbar: React.FC = () => {
         <div className="mx-auto flex max-w-board items-center justify-between gap-6 px-5 py-3 md:px-10">
           <Plate to={home} />
 
-          <div className="flex items-center gap-6 md:gap-8">
+          <div className="flex items-center gap-3 sm:gap-6 md:gap-8">
             <NavLink to={home} end className={({ isActive }) => linkClass(isActive)}>
               Find a ride
             </NavLink>
@@ -55,9 +55,14 @@ const Navbar: React.FC = () => {
 
             {loggedIn ? (
               <>
-                <Link to="/publish-ride" className={paintClass('marigold', 'sm')}>
+                <Link
+                  to="/publish-ride"
+                  aria-label="Publish Ride"
+                  className={paintClass('marigold', 'sm', 'whitespace-nowrap')}
+                >
                   <FaPlus aria-hidden className="-mt-1 text-sm" />
-                  Publish Ride
+                  <span className="hidden sm:inline">Publish Ride</span>
+                  <span className="sm:hidden">Publish</span>
                 </Link>
                 <div className="relative" ref={menuRef}>
                   <button

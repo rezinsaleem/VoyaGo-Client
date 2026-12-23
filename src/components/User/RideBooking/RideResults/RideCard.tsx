@@ -1,112 +1,95 @@
-import React from 'react';
-import { Ride } from '../../../../interfaces/interface';
 import { useNavigate } from 'react-router-dom';
+import { Ride } from '../../../../interfaces/interface';
+import { avatarUrl } from '../../../../utils/avatar';
+import { splitPlace } from '../../../../utils/place';
 import { arrivalTime, departureTime } from '../../../../utils/rideTime';
+import Status from '../../../ui/Status';
+import { rideStatus } from '../../../ui/rideStatus';
 
-interface RideCardProps {
-  ride: Ride;
-}
-const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
-const REGION = import.meta.env.VITE_AWS_S3_REGION;
-
-const RideCard: React.FC<RideCardProps> = ({ ride }) => {
+/** One ride in the results, painted as a ticket: times and places, price, the driver. */
+const RideCard: React.FC<{ ride: Ride }> = ({ ride }) => {
   const navigate = useNavigate();
-
-  const handleCardClick = () => {
-    navigate('/ride-overview', { state: { rideDetails: ride } });
-  };
-
-  const endTime = arrivalTime(ride.rideTime, ride.duration);
+  const seatsLeft = ride.numSeats - ride.passengers.length;
+  const status = rideStatus(seatsLeft, ride.numSeats, ride.status === 'cancelled');
+  const bookable = status === 'open' || status === 'filling';
+  const from = splitPlace(ride.start_address);
+  const to = splitPlace(ride.end_address);
+  const driver = ride.riderDetails;
+  const verified = driver?.isVerified === 'true';
 
   return (
-    <div
-      className={`border rounded-lg p-4 shadow-sm mb-4 transition flex flex-col ${
-        ride.passengers.length === ride.numSeats
-          ? 'bg-gray-200 border-gray-300'
-          : 'bg-white cursor-pointer hover:shadow-md hover:border-gray-300'
+    <article
+      className={`panel group relative grid transition-[transform,box-shadow] duration-300 ease-brush md:grid-cols-[1fr_auto] ${
+        bookable ? 'hover:-translate-y-0.5 hover:shadow-lift' : 'opacity-70'
       }`}
-      onClick={ride.passengers.length === ride.numSeats ? undefined : handleCardClick}
     >
-      {/* Ride Info */}
-      <div className="flex items-center justify-between">
-        <div className="flex flex-col">
-          <p className="text-lg font-semibold text-gray-700">
-            {departureTime(ride.rideTime)} - {endTime}
-          </p>
-          <div className="text-sm text-gray-500">
-            <p></p>
-          </div>
-        </div>
-        <div className="text-gray-500">
-          <p className="text-md font-semibold text-slate-700">
-            {ride.start_address.split(',').slice(-3).join(',')}
-          </p>
-          <p className="text-xs font-medium">
-            {ride.start_address.split(',').slice(0, 3).join(',')}
-          </p>
-        </div>
-
-        <p className="text-sm font-semibold text-gray-600 p-2">{ride.duration}</p>
-
-        <div className="text-gray-500">
-          <p className="font-semibold text-slate-700 text-md">
-            {' '}
-            {ride.end_address.split(',').slice(-3).join(',')}{' '}
-          </p>
-          <p className="text-xs font-medium">{ride.end_address.split(',').slice(0, 3).join(',')}</p>
-        </div>
-        {/* Price Section */}
-        <div className="text-right">
-          {ride.passengers.length === ride.numSeats ? (
-            <p className="text-lg font-semibold text-gray-700">Full</p>
-          ) : (
-            <p className="text-lg font-semibold text-gray-700">{`₹${ride.pricePerSeat}`}</p>
-          )}
-        </div>
-      </div>
-
-      {/* Divider */}
-      <hr className="rounded-lg w-full bg-gray-200 h-1 mt-4" />
-
-      {/* Driver Info */}
-      <div className="flex items-center space-x-4 mt-3">
-        {/* Driver Image */}
-        <img
-          src={
-            ride.riderDetails?.userImage
-              ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${ride.riderDetails.userImage}`
-              : '/userdefault.jpg'
-          }
-          alt={ride.riderDetails?.name ? `Driver ${ride.riderDetails.name}` : 'Driver'}
-          className="w-8 h-8 rounded-full object-cover"
-        />
-
-        {/* Separator */}
-        <div className="h-6 bg-gray-200 w-[2px] rounded-md"></div>
-
-        {/* Driver Name and Verified Badge */}
-        <div className="flex items-center space-x-2">
-          <p className="text-gray-700 text-lg font-medium">{ride.riderDetails?.name ?? 'Driver'}</p>
-          {ride.riderDetails?.isVerified === 'true' && (
-            <span className="flex items-center text-green-700  border border-green-700 rounded-full px-2 py-[1px]">
-              Verified
-            </span>
-          )}
-        </div>
-
-        <div className="h-6 bg-gray-200 w-[2px] rounded-md"></div>
-        {/* Instant Booking */}
-        <p className="text-yellow-700 text-sm">Instant Booking</p>
-        <div className="h-6 bg-gray-200 w-[2px] rounded-md"></div>
-
-        <p className="text-gray-500 text-sm">
-          {Math.round(ride.startDistance)} km away from departure
+      <div className="grid grid-cols-[auto_auto_1fr] grid-rows-[auto_1fr_auto] gap-x-4 gap-y-1 p-5">
+        <p className="figures text-2xl font-semibold">{departureTime(ride.rideTime)}</p>
+        {/* The road between the two stops: a diamond at each end. */}
+        <span aria-hidden className="row-span-3 flex flex-col items-center py-2.5">
+          <span className="h-3 w-3 shrink-0 rotate-45 border-2 border-tar bg-marigold" />
+          <span className="w-[3px] flex-1 bg-enamel" />
+          <span className="h-3 w-3 shrink-0 rotate-45 border-2 border-tar bg-marigold" />
+        </span>
+        <p className="self-center">
+          <span className="text-lg font-semibold">{from.name}</span>{' '}
+          <span className="text-sm text-tar/65">{from.area}</span>
         </p>
-        <div className="h-6 bg-gray-200 w-[2px] rounded-md"></div>
-        {/* Instant Booking */}
-        <p className="text-gray-500 text-sm">{Math.round(ride.endDistance)} km away from arrival</p>
+        <p className="letter py-1 text-letter-xs text-tar/60">{ride.duration}</p>
+        <span />
+        <p className="figures text-2xl font-semibold">
+          {arrivalTime(ride.rideTime, ride.duration) || '—'}
+        </p>
+        <p className="self-center">
+          <span className="text-lg font-semibold">{to.name}</span>{' '}
+          <span className="text-sm text-tar/65">{to.area}</span>
+        </p>
       </div>
-    </div>
+
+      <div className="flex items-center justify-between gap-4 border-t-[3px] border-tar p-5 md:flex-col md:items-end md:justify-center md:border-l-[3px] md:border-t-0">
+        <p className="figures letter text-[2.75rem] leading-none text-enamel">
+          ₹{ride.pricePerSeat}
+          <span className="ml-1 font-sans text-sm normal-case tracking-normal text-tar/60">
+            /seat
+          </span>
+        </p>
+        <div className="text-right">
+          <Status word={status} />
+          {bookable && (
+            <p className="mt-1 text-sm text-tar/70">
+              {seatsLeft} {seatsLeft === 1 ? 'seat' : 'seats'} left
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t-[3px] border-tar bg-chalk-deep px-5 py-3 text-sm md:col-span-2">
+        <span className="flex items-center gap-2">
+          <img
+            src={avatarUrl(driver?.userImage)}
+            alt=""
+            className="h-8 w-8 border-2 border-tar object-cover"
+          />
+          <span className="font-semibold">{driver?.name ?? 'Driver'}</span>
+        </span>
+        <Status
+          word={verified ? 'verified' : driver?.isVerified === 'pending' ? 'pending' : 'unverified'}
+        />
+        <span className="text-tar/70">
+          Picks up {Math.round(ride.startDistance)} km from your start · drops{' '}
+          {Math.round(ride.endDistance)} km from your destination
+        </span>
+      </div>
+
+      {bookable && (
+        <button
+          type="button"
+          onClick={() => navigate('/ride-overview', { state: { rideDetails: ride } })}
+          className="absolute inset-0 focus-visible:outline-offset-[3px]"
+          aria-label={`Ride from ${from.name} at ${departureTime(ride.rideTime)} to ${to.name}, ₹${ride.pricePerSeat} a seat, driven by ${driver?.name ?? 'driver'}`}
+        />
+      )}
+    </article>
   );
 };
 

@@ -1,94 +1,112 @@
-import { useLocation, useNavigate } from 'react-router-dom';
-import Navbar from '../../Home/Navbar';
-import { useState } from 'react';
-import RouteModal from './RouteModal';
-import { FaComments } from 'react-icons/fa';
-import { errorMessage, rideApi } from '../../../../api';
+import { useEffect } from 'react';
+import { FaComments, FaLock } from 'react-icons/fa';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { useSelector } from 'react-redux';
+import { errorMessage, rideApi } from '../../../../api';
+import { Ride } from '../../../../interfaces/interface';
+import { useAppSelector } from '../../../../service/redux/hooks';
+import { avatarUrl } from '../../../../utils/avatar';
+import { splitPlace } from '../../../../utils/place';
+import { dayLabel } from '../../../../utils/rideDay';
 import { arrivalTime, departureTime } from '../../../../utils/rideTime';
+import RouteMap from '../../../maps/RouteMap';
+import Button from '../../../ui/Button';
+import Reveal from '../../../ui/Reveal';
+import Status from '../../../ui/Status';
+import { rideStatus } from '../../../ui/rideStatus';
+import Footer from '../../Home/Footer';
+import Navbar from '../../Home/Navbar';
 
-interface Passenger {
-  id: string;
-  name: string;
-  phoneNumber: number;
+const RAZORPAY_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
+
+function loadRazorpay(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (window.Razorpay) return resolve();
+    const script = document.createElement('script');
+    script.src = RAZORPAY_SRC;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Could not load the payment window.'));
+    document.body.appendChild(script);
+  });
 }
 
-const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
-const REGION = import.meta.env.VITE_AWS_S3_REGION;
+/** One stop on the timeline: time, place, and how far it is from where you searched. */
+function Stop({
+  time,
+  address,
+  away,
+  last,
+}: {
+  time: string;
+  address: string;
+  away: number;
+  last?: boolean;
+}) {
+  const place = splitPlace(address);
+  return (
+    <li className="relative grid grid-cols-[4.5rem_1fr] gap-4 pb-8 last:pb-0">
+      <p className="figures text-2xl font-semibold">{time || '—'}</p>
+      <div className="relative pl-6">
+        <span
+          aria-hidden
+          className="absolute left-0 top-2 h-3.5 w-3.5 rotate-45 border-2 border-tar bg-marigold"
+        />
+        {!last && (
+          <span
+            aria-hidden
+            className="absolute left-[5px] top-6 h-[calc(100%+0.5rem)] w-[3px] bg-enamel"
+          />
+        )}
+        <p className="text-lg font-semibold">{place.name}</p>
+        <p className="text-sm text-tar/70">{address}</p>
+        <p className="mt-1 text-sm text-tar/70">{Math.round(away)} km from where you searched</p>
+      </div>
+    </li>
+  );
+}
 
 const RideOverview = () => {
-  const location = useLocation();
-  const { rideDetails } = location.state || {};
-  console.log(rideDetails);
-
-  const queryDetails = {
-    id: rideDetails.riderDetails._id,
-    name: rideDetails.riderDetails.name,
-    userImage: rideDetails.riderDetails.userImage,
-  };
-  const queryString = encodeURIComponent(JSON.stringify(queryDetails));
-
-  const user = useSelector(
-    (store: {
-      user: {
-        user: string;
-        userId: string;
-        email: string;
-        phoneNumber: string;
-        image: string;
-        isVerified?: string;
-      };
-    }) => store.user,
-  );
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const ride: Ride | undefined = useLocation().state?.rideDetails;
+  const user = useAppSelector((state) => state.user);
   const navigate = useNavigate();
 
-  function loadScript(src: string) {
-    return new Promise((resolve, reject) => {
-      // Check if the script already exists
-      if (document.querySelector(`script[src="${src}"]`)) {
-        resolve(true);
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = src;
-      script.onload = () => resolve(true);
-      script.onerror = () => reject(new Error('Failed to load script'));
-      document.body.appendChild(script);
-    });
-  }
+  useEffect(() => window.scrollTo(0, 0), []);
 
-  const handleOnlinePayment = async () => {
+  // Opened directly or after a reload: there is no ride to show.
+  if (!ride) return <Navigate to="/ride-home" replace />;
+
+  const driver = ride.riderDetails;
+  const seatsLeft = ride.numSeats - ride.passengers.length;
+  const status = rideStatus(seatsLeft, ride.numSeats, ride.status === 'cancelled');
+  const bookable = status === 'open' || status === 'filling';
+  const isOwnRide = ride.riderId === user.userId;
+  const from = splitPlace(ride.start_address).name;
+  const to = splitPlace(ride.end_address).name;
+  const day = dayLabel(ride.rideDate);
+
+  const chatWithDriver = () => {
+    if (!driver) return;
+    const contact = { id: driver._id, name: driver.name, userImage: driver.userImage };
+    navigate(`/inbox/${encodeURIComponent(JSON.stringify(contact))}`);
+  };
+
+  const payAndBook = async () => {
     try {
-      const scriptLoaded = await loadScript('https://checkout.razorpay.com/v1/checkout.js');
-      if (!scriptLoaded) {
-        toast.error('Failed to load Razorpay SDK. Please check your internet connection.');
-        return;
-      }
-
+      await loadRazorpay();
       // The server prices the order from the ride itself.
-      const {
-        amount,
-        id: order_id,
-        currency,
-        key,
-      } = await rideApi.createPaymentOrder(rideDetails._id);
-
+      const { amount, id: order_id, currency, key } = await rideApi.createPaymentOrder(ride._id);
       const options: RazorpayOptions = {
         key,
         amount: amount.toString(),
         currency,
         name: 'VoyaGo',
-        description: 'Ride Payment',
-        image: 'https://i.ibb.co/crz5BxX/voyago.jpg', // Add a valid path or URL
+        description: `Seat from ${from} to ${to}`,
         order_id,
         handler: async (response) => {
           try {
             // Only what Razorpay returned; the server verifies the signature and
             // looks up the amount, passenger and driver itself. Safe to retry.
-            const result = await rideApi.confirmPayment(rideDetails._id, {
+            const result = await rideApi.confirmPayment(ride._id, {
               paymentId: response.razorpay_payment_id,
               orderId: response.razorpay_order_id,
               signature: response.razorpay_signature,
@@ -106,213 +124,189 @@ const RideOverview = () => {
             );
           }
         },
-        prefill: {
-          name: user.user,
-          email: user.email,
-          contact: user.phoneNumber,
-        },
-        notes: {
-          address: 'VoyaGo Corporate Office',
-        },
-        theme: {
-          color: '#6fba47',
-        },
+        prefill: { name: user.user, email: user.email, contact: user.phoneNumber },
+        theme: { color: '#1b2c6b' },
       };
-
       new window.Razorpay(options).open();
     } catch (error) {
       toast.error(errorMessage(error));
     }
   };
 
-  const openModal = () => {
-    setIsModalOpen(true);
-  };
-
-  // Function to handle modal close
-  const closeModal = () => {
-    setIsModalOpen(false);
-  };
-
-  const endTime = arrivalTime(rideDetails.rideTime, rideDetails.duration);
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-chalk">
       <Navbar />
-      <div className="max-w-3xl mx-auto p-6">
-        {/* Heading */}
-        <h1 className="text-4xl font-bold text-gray-700 text-center mb-4">Ride Overview</h1>
+      <header className="bg-enamel text-chalk">
+        <div className="mx-auto max-w-board px-5 pb-10 pt-10 md:px-10">
+          <p className="text-lg text-chalk/85">{day}</p>
+          <h1 className="letter brush-in mt-2 text-letter-lg md:text-[4.5rem] md:leading-[0.9]">
+            {from} <span className="text-vermilion">→</span>{' '}
+            <span className="text-marigold">{to}</span>
+          </h1>
+        </div>
+        <div className="tape-strip" aria-hidden />
+      </header>
 
-        <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
+      <main className="mx-auto grid w-full max-w-board flex-1 gap-10 px-5 py-10 md:grid-cols-[1fr_24rem] md:px-10">
+        <div className="space-y-10">
+          <section aria-labelledby="trip-title">
+            <h2 id="trip-title" className="letter mb-5 text-letter-md text-enamel">
+              The trip
+            </h2>
+            <ol className="panel p-6">
+              <Stop
+                time={departureTime(ride.rideTime)}
+                address={ride.start_address}
+                away={ride.startDistance}
+              />
+              <Stop
+                time={arrivalTime(ride.rideTime, ride.duration)}
+                address={ride.end_address}
+                away={ride.endDistance}
+                last
+              />
+            </ol>
+          </section>
 
-        {/* Ride Details */}
-        {rideDetails && (
-          <>
-            <div className="ml-2">
-              <div className="flex justify-between">
-                <h2 className="text-xl font-bold ml-3 mt-4  text-gray-700 mb-4">
-                  {new Date(rideDetails.rideDate).toLocaleDateString('en-GB', {
-                    weekday: 'short',
-                    day: '2-digit',
-                    month: 'long',
-                  })}
-                </h2>
-                <h2 className="text-xl font-bold mr-6 mt-4  text-gray-700 mb-4">
-                  ₹ {rideDetails.pricePerSeat}
-                </h2>
-              </div>
-              <div
-                className="space-y-6 cursor-pointer hover:bg-gray-100 rounded-lg p-4 transition-all duration-200"
-                onClick={openModal}
-              >
-                {/* Starting Point */}
-                <div className="flex items-start">
-                  <div className="flex flex-col items-center">
-                    <span className="w-2 h-2 bg-blue-600 rounded-full mt-3"></span>
-                    <div className="w-0.5 bg-gray-400 h-[80px]"></div>
-                  </div>
-                  <div className="ml-4">
-                    <p className="font-bold text-lg text-gray-700">
-                      {departureTime(rideDetails.rideTime)}
-                      {' - '}
-                      {rideDetails.start_address.split(',').slice(-3, -2)[0]}
-                    </p>
-                    <p className="text-md text-gray-600">
-                      {rideDetails.start_address}
-                      {` (${Math.round(rideDetails.startDistance)} km away)`}
-                    </p>
-                  </div>
+          <Reveal>
+            <RouteMap from={ride.start_address} to={ride.end_address} routeName={ride.routeName} />
+          </Reveal>
+
+          <section aria-labelledby="details-title">
+            <h2 id="details-title" className="letter mb-5 text-letter-md text-enamel">
+              Details
+            </h2>
+            <dl className="panel grid grid-cols-2 divide-tar md:grid-cols-4 md:divide-x-[3px]">
+              {[
+                ['Car', ride.car],
+                ['Distance', ride.distance],
+                ['Duration', ride.duration],
+                ['Seats left', `${Math.max(seatsLeft, 0)} of ${ride.numSeats}`],
+              ].map(([k, v]) => (
+                <div key={k} className="border-b-[3px] border-tar p-4 md:border-b-0">
+                  <dt className="field-label">{k}</dt>
+                  <dd className="figures mt-1 text-lg font-semibold">{v}</dd>
                 </div>
+              ))}
+            </dl>
+            {ride.additionalInfo?.trim() && (
+              <p className="panel mt-4 p-4">
+                <span className="field-label block">From the driver</span>
+                {ride.additionalInfo}
+              </p>
+            )}
+          </section>
 
-                {/* Ending Point */}
-                <div className="flex items-start">
-                  <div className="flex flex-col items-center">
-                    <span className="w-2 h-2 bg-blue-500 rounded-full -mt-6"></span>
-                  </div>
-                  <div className="ml-4 -mt-9">
-                    <p className="font-bold text-lg text-gray-700">
-                      {endTime}
-                      {' - '}
-                      {rideDetails.end_address.split(',').slice(-3, -2)[0]}
-                    </p>
+          <section aria-labelledby="passengers-title">
+            <h2 id="passengers-title" className="letter mb-5 text-letter-md text-enamel">
+              Passengers
+            </h2>
+            {ride.passengers.length === 0 ? (
+              <p className="text-tar/75">Nobody has booked yet. You could be the first.</p>
+            ) : (
+              <ul className="flex flex-wrap gap-3">
+                {ride.passengers.map((p) => (
+                  <li key={p.id} className="panel flex items-center gap-3 py-2 pl-2 pr-4">
+                    <img
+                      src={avatarUrl(p.image)}
+                      alt=""
+                      className="h-9 w-9 border-2 border-tar object-cover"
+                    />
+                    <span className="font-semibold">{p.name}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
 
-                    <p className="text-md text-gray-600">
-                      {rideDetails.end_address}
-                      {` (${Math.round(rideDetails.endDistance)} km away)`}
-                    </p>
-                  </div>
-                </div>
-              </div>
+        {/* The booking panel stays in view while you read the trip. */}
+        <aside className="md:sticky md:top-28 md:self-start" aria-label="Book this ride">
+          <div className="panel shadow-panel">
+            <div className="flex items-start justify-between gap-4 border-b-[3px] border-tar p-6">
+              <p className="figures letter text-[3.5rem] leading-none text-enamel">
+                ₹{ride.pricePerSeat}
+                <span className="ml-1 block font-sans text-base normal-case tracking-normal text-tar/65">
+                  per seat
+                </span>
+              </p>
+              <Status word={status} />
             </div>
 
-            <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-
-            {/* Additional Ride Info */}
-            <div className="space-y-4 ml-3">
-              <p className="text-gray-700 text-lg">
-                <span className="font-semibold">Car : </span>
-                {rideDetails.car}
-              </p>
-              <p className="text-gray-700 text-lg">
-                <span className="font-semibold">Distance : </span>
-                {rideDetails.distance}
-              </p>
-              <p className="text-gray-700 text-lg">
-                <span className="font-semibold">Duration : </span>
-                {rideDetails.duration}
-              </p>
-              <p className="text-gray-700 text-lg">
-                <span className="font-semibold">Seats Available : </span>
-                {rideDetails.numSeats}
-              </p>
-              {/* Conditionally render Additional Info only if it's available */}
-              {rideDetails.additionalInfo && rideDetails.additionalInfo.trim() !== '' && (
-                <p className="text-gray-700 text-lg">
-                  <span className="font-semibold">Additional Info : </span>
-                  {rideDetails.additionalInfo}
-                </p>
-              )}
-            </div>
-
-            <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-
-            <p className="text-gray-600 font-semibold ml-3 mb-6">
-              {rideDetails.passengers.length === 0 ? (
-                <span className="text-yellow-800">No passengers booked for this ride!</span>
-              ) : (
-                rideDetails.passengers.map((passenger: Passenger) => (
-                  <div key={passenger.id}>
-                    <p className="text-gray-600">
-                      {passenger.name} - {passenger.phoneNumber}
-                    </p>
-                  </div>
-                ))
-              )}
-            </p>
-
-            <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-
-            <div className="space-y-4 ml-3">
-              <div className="flex space-x-4 justify-between">
+            {driver && (
+              <div className="flex items-center gap-4 border-b-[3px] border-tar p-6">
                 <img
-                  src={
-                    rideDetails.riderDetails.userImage
-                      ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${rideDetails.riderDetails.userImage}`
-                      : 'userdefault.jpg'
-                  }
-                  alt="Driver"
-                  className="w-12 h-12 rounded-full object-cover"
+                  src={avatarUrl(driver.userImage)}
+                  alt=""
+                  className="h-14 w-14 border-[3px] border-tar object-cover"
                 />
-                {rideDetails.riderDetails.isVerified === 'true' && (
-                  <span className="flex items-center text-green-700  border border-green-700 rounded-full h-9 mr-7 px-7">
-                    Verified
-                  </span>
-                )}
+                <div className="min-w-0">
+                  <p className="field-label">Your driver</p>
+                  <p className="truncate text-lg font-semibold">{driver.name}</p>
+                  <Status
+                    word={
+                      driver.isVerified === 'true'
+                        ? 'verified'
+                        : driver.isVerified === 'pending'
+                          ? 'pending'
+                          : 'unverified'
+                    }
+                    className="mt-1"
+                  />
+                </div>
               </div>
+            )}
 
-              <p className="text-gray-700 text-lg mt-3">
-                <span className="font-semibold">Driver : </span>
-                {rideDetails.riderDetails.name}
-              </p>
-              <p className="text-gray-700 text-lg">
-                <span className="font-semibold">Email : </span>
-                {rideDetails.riderDetails.email}
-              </p>
-              <p className="text-gray-700 text-lg">
-                <span className="font-semibold">Mobile : </span>
-                {rideDetails.riderDetails.phoneNumber}
+            <div className="space-y-3 p-6">
+              {!isOwnRide && driver && (
+                <Button paint="outline-tar" className="w-full" onClick={chatWithDriver}>
+                  <FaComments aria-hidden className="-mt-1" /> Message the driver
+                </Button>
+              )}
+              {isOwnRide ? (
+                <p className="text-tar/75">
+                  This is your ride. Passengers will see it in their search.
+                </p>
+              ) : (
+                <Button
+                  paint="vermilion"
+                  size="md"
+                  className="w-full"
+                  disabled={!bookable}
+                  onClick={payAndBook}
+                >
+                  {bookable
+                    ? 'Pay & Book Now'
+                    : status === 'full'
+                      ? 'Ride is full'
+                      : 'Ride cancelled'}
+                </Button>
+              )}
+              <p className="flex items-start gap-2 pt-1 text-sm text-tar/70">
+                <FaLock aria-hidden className="mt-1 shrink-0" />
+                Paid through Razorpay. Your seat is confirmed only after VoyaGo verifies the payment
+                on its server.
               </p>
             </div>
-
-            <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-
-            <button
-              className="flex items-center font-medium text-lg justify-between w-full text-left hover:bg-gray-100 rounded-lg p-3 transition-all duration-200"
-              onClick={() => {
-                navigate(`/inbox/${queryString}`);
-              }}
-            >
-              <span className="flex">
-                <FaComments className="text-blue-400 mt-[5px]  mx-3" />
-                <span className="text-blue-400 font-medium">Ask Driver a Question</span>
-              </span>{' '}
-              <span className="text-blue-400 font-medium text-lg mr-4">›</span>
-            </button>
-
-            <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-
-            <div className="mt-4 text-center">
-              <button
-                className=" bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-medium py-3 px-4 w-[200px] shadow-lg rounded-full transition duration-300 ease-in-out transform hover:scale-105 mt-10"
-                onClick={handleOnlinePayment}
-              >
-                Pay & Book Now
-              </button>
-            </div>
-          </>
-        )}
-        {isModalOpen && <RouteModal selectedRide={rideDetails} onClose={closeModal} />}
-      </div>
-    </>
+          </div>
+        </aside>
+      </main>
+      {/* On phones the booking panel sits below the trip; keep price and booking in reach. */}
+      {!isOwnRide && bookable && (
+        <div className="sticky bottom-0 z-40 flex items-center justify-between gap-4 border-t-[3px] border-tar bg-chalk px-5 py-3 md:hidden">
+          <p className="figures letter text-letter-md leading-none text-enamel">
+            ₹{ride.pricePerSeat}
+            <span className="ml-1 font-sans text-sm normal-case tracking-normal text-tar/65">
+              /seat
+            </span>
+          </p>
+          <Button paint="vermilion" onClick={payAndBook}>
+            Book a seat
+          </Button>
+        </div>
+      )}
+      <Footer />
+    </div>
   );
 };
 
