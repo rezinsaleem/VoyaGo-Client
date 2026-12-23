@@ -1,22 +1,13 @@
-// ChatMain Component
 import Navbar from '../Home/Navbar';
 import Inbox from './Inbox';
 
-const ChatMain = () => {
-  // useEffect(() => {
-  //   document.body.classList.add("no-scrollbar");
-
-  //   return () => {
-  //     document.body.classList.remove("no-scrollbar");
-  //   };
-  // }, []);
-
-  return (
-    <>
-      <Navbar />
+const ChatMain = () => (
+  <div className="flex min-h-screen flex-col bg-chalk">
+    <Navbar />
+    <main className="flex-1">
       <Inbox />
-    </>
-  );
-};
+    </main>
+  </div>
+);
 
 export default ChatMain;

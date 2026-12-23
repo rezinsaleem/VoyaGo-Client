@@ -1,42 +1,57 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from './Avatar';
-import { Button } from './Button';
-import { Input } from './Input';
-import { ScrollArea } from './ScrollArea';
-import { cn } from '../../../utils/InboxUtils';
-import { ArrowLeft, Car, Check, CheckCheck, Send } from 'lucide-react';
+import { FaArrowLeft, FaCheck, FaCheckDouble, FaPaperPlane } from 'react-icons/fa';
 import { useParams } from 'react-router-dom';
-import { ChatContact, ChatMessage } from '../../../interfaces/interface';
-import { chatApi, errorMessage } from '../../../api';
-import { useSelector } from 'react-redux';
-import { useSocket } from '../../../context/SocketContext';
 import { toast } from 'react-toastify';
+import { chatApi, errorMessage } from '../../../api';
+import { useSocket } from '../../../context/SocketContext';
+import { ChatContact, ChatMessage } from '../../../interfaces/interface';
+import { useAppSelector } from '../../../service/redux/hooks';
+import { avatarUrl } from '../../../utils/avatar';
+import { PaintedLink } from '../../ui/Button';
 
-const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
-const REGION = import.meta.env.VITE_AWS_S3_REGION;
 const MAX_LENGTH = 2000;
 const TYPING_SIGNAL_MS = 2000;
 const TYPING_DISPLAY_MS = 3000;
 
-const avatarUrl = (key?: string) =>
-  key ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${key}` : '/userdefault.jpg';
+const clock = (iso: string) =>
+  new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-const formatTime = (iso: string) =>
-  new Date(iso).toLocaleString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-    day: 'numeric',
-    month: 'short',
-  });
+function dayHeading(iso: string) {
+  const d = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date(today.getTime() - 86400000);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+/** A contact from the /inbox/:riderDetails link a ride page builds. */
+function contactFromLink(param: string): ChatContact | null {
+  try {
+    const details = JSON.parse(decodeURIComponent(param));
+    const id = details.id ?? details._id;
+    if (!id) return null;
+    return {
+      id,
+      name: details.name ?? 'Driver',
+      userImage: details.userImage,
+      lastMessage: '',
+      unreadCount: 0,
+    };
+  } catch {
+    return null;
+  }
+}
 
 type SendAck = { ok: boolean; message?: ChatMessage; error?: string };
 
 export default function Inbox() {
-  const { userId } = useSelector((store: { user: { userId: string } }) => store.user);
+  const { userId } = useAppSelector((state) => state.user);
   const socket = useSocket();
   const { riderDetails } = useParams<{ riderDetails?: string }>();
 
   const [contacts, setContacts] = useState<ChatContact[]>([]);
+  const [loadingContacts, setLoadingContacts] = useState(true);
   const [selected, setSelected] = useState<ChatContact | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [hasMore, setHasMore] = useState(false);
@@ -45,6 +60,7 @@ export default function Inbox() {
   const [typingFrom, setTypingFrom] = useState<string | null>(null);
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const lastTypingSignal = useRef(0);
   const typingTimer = useRef<ReturnType<typeof setTimeout>>();
   // Handlers registered once read the current selection through this ref.
@@ -61,6 +77,8 @@ export default function Inbox() {
       });
     } catch (error) {
       toast.error(errorMessage(error, 'Could not load conversations'));
+    } finally {
+      setLoadingContacts(false);
     }
   }, []);
 
@@ -68,17 +86,11 @@ export default function Inbox() {
     loadContacts();
   }, [loadContacts, userId]);
 
-  // Opened from a ride ("Contact driver"): start or resume that conversation.
+  // Opened from a ride ("Message the driver"): start or resume that conversation.
   useEffect(() => {
     if (!riderDetails) return;
-    const details = JSON.parse(decodeURIComponent(riderDetails));
-    const contact: ChatContact = {
-      id: details._id,
-      name: details.name,
-      userImage: details.userImage,
-      lastMessage: '',
-      unreadCount: 0,
-    };
+    const contact = contactFromLink(riderDetails);
+    if (!contact) return;
     setContacts((prev) => (prev.some((c) => c.id === contact.id) ? prev : [contact, ...prev]));
     setSelected((cur) => cur ?? contact);
   }, [riderDetails]);
@@ -99,6 +111,7 @@ export default function Inbox() {
 
     socket?.emit('mark_read', { from: selected.id });
     setContacts((prev) => prev.map((c) => (c.id === selected.id ? { ...c, unreadCount: 0 } : c)));
+    composerRef.current?.focus();
     return () => {
       cancelled = true;
     };
@@ -174,7 +187,7 @@ export default function Inbox() {
   }, [socket, userId, loadContacts]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ block: 'end' });
   }, [messages.length, typingFrom]);
 
   const onDraftChange = (value: string) => {
@@ -186,8 +199,8 @@ export default function Inbox() {
     }
   };
 
-  const send = (e: FormEvent) => {
-    e.preventDefault();
+  const send = (e?: FormEvent) => {
+    e?.preventDefault();
     const text = draft.trim();
     if (!text || !selected || sending) return;
     if (!socket?.connected) {
@@ -206,133 +219,217 @@ export default function Inbox() {
   };
 
   return (
-    <div className="flex h-[87vh] bg-gradient-to-br from-blue-100 to-green-100 sticky top-0">
-      {/* Left sidebar with conversations */}
-      <div className="w-full max-w-xs border-r bg-white bg-opacity-80 backdrop-blur-sm">
-        <div className="p-4 border-b">
-          <h2 className="text-2xl font-bold">Inbox</h2>
-        </div>
-        <ScrollArea className="h-[calc(100vh-5rem)]">
-          {contacts.length === 0 && (
-            <p className="p-4 text-sm text-gray-500">
-              No conversations yet. Contact a driver from a ride to start one.
-            </p>
+    <div className="mx-auto grid h-[calc(100dvh-5.25rem)] max-w-board border-x-0 border-tar md:grid-cols-[21rem_1fr] md:border-x-[3px]">
+      {/* Conversations */}
+      <section
+        aria-labelledby="inbox-title"
+        className={`flex min-h-0 flex-col border-tar bg-chalk md:border-r-[3px] ${selected ? 'hidden md:flex' : 'flex'}`}
+      >
+        <h1
+          id="inbox-title"
+          className="letter border-b-[3px] border-tar px-5 pb-2 pt-4 text-letter-md text-enamel"
+        >
+          Inbox
+        </h1>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {loadingContacts ? (
+            <div className="space-y-3 p-5" aria-label="Loading conversations">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-14 animate-pulse bg-chalk-deep motion-reduce:animate-none"
+                />
+              ))}
+            </div>
+          ) : contacts.length === 0 ? (
+            <div className="p-5">
+              <p className="font-semibold">No conversations yet.</p>
+              <p className="mt-1 text-tar/75">
+                Open any ride and choose "Message the driver" to ask about pick-up, luggage or stops
+                before you book.
+              </p>
+              <PaintedLink to="/ride-home" paint="outline-tar" size="sm" className="mt-4">
+                Find a ride
+              </PaintedLink>
+            </div>
+          ) : (
+            <ul>
+              {contacts.map((contact) => {
+                const active = selected?.id === contact.id;
+                return (
+                  <li key={contact.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelected(contact)}
+                      aria-current={active ? 'true' : undefined}
+                      className={`flex w-full items-center gap-3 border-b-2 border-tar/15 py-3 pl-4 pr-5 text-left transition-colors ${
+                        active
+                          ? 'border-l-[6px] border-l-marigold bg-chalk-deep pl-[10px]'
+                          : 'hover:bg-chalk-deep'
+                      }`}
+                    >
+                      <img
+                        src={avatarUrl(contact.userImage)}
+                        alt=""
+                        className="h-11 w-11 shrink-0 border-2 border-tar object-cover"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{contact.name}</span>
+                        <span className="block truncate text-sm text-tar/70">
+                          {contact.lastMessage || 'No messages yet'}
+                        </span>
+                      </span>
+                      {contact.unreadCount > 0 && (
+                        <span className="figures grid h-6 min-w-6 place-items-center bg-vermilion px-1.5 text-sm font-semibold text-chalk">
+                          {contact.unreadCount}
+                          <span className="sr-only"> unread</span>
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-          {contacts.map((contact) => (
-            <button
-              key={contact.id}
-              onClick={() => setSelected(contact)}
-              className={cn(
-                'flex items-center w-full p-4 hover:bg-gray-200 transition-colors',
-                selected?.id === contact.id && 'bg-gray-200',
-              )}
-            >
-              <Avatar className="h-10 w-10">
-                <AvatarImage src={avatarUrl(contact.userImage)} alt={contact.name} />
-                <AvatarFallback>{contact.name[0]}</AvatarFallback>
-              </Avatar>
-              <div className="ml-4 text-left flex-1 min-w-0">
-                <p className="font-semibold">{contact.name}</p>
-                <p className="text-sm text-muted-foreground truncate">{contact.lastMessage}</p>
-              </div>
-              {contact.unreadCount > 0 && (
-                <span
-                  className="ml-2 rounded-full bg-green-600 text-white text-xs px-2 py-0.5"
-                  aria-label={`${contact.unreadCount} unread messages`}
-                >
-                  {contact.unreadCount}
-                </span>
-              )}
-            </button>
-          ))}
-        </ScrollArea>
-      </div>
+        </div>
+      </section>
 
-      {/* Right side: conversation or welcome screen */}
-      <div className="flex-1 flex flex-col bg-white bg-opacity-80 backdrop-blur-sm">
+      {/* The open conversation */}
+      <section
+        aria-label={selected ? `Conversation with ${selected.name}` : 'Conversation'}
+        className={`min-h-0 flex-col bg-chalk-deep ${selected ? 'flex' : 'hidden md:flex'}`}
+      >
         {selected ? (
           <>
-            <div className="p-4 border-b flex items-center">
-              <Button
-                variant="ghost"
-                size="icon"
+            <header className="flex items-center gap-3 border-b-[3px] border-tar bg-enamel px-4 py-3 text-chalk">
+              <button
+                type="button"
                 onClick={() => setSelected(null)}
-                className="mr-2"
+                className="grid h-10 w-10 place-items-center border-2 border-chalk/40 hover:border-chalk md:hidden"
               >
-                <ArrowLeft className="h-4 w-4" />
-                <span className="sr-only">Back to welcome screen</span>
-              </Button>
-              <Avatar className="h-10 w-10 mr-4">
-                <AvatarImage src={avatarUrl(selected.userImage)} alt={selected.name} />
-                <AvatarFallback>{selected.name[0]}</AvatarFallback>
-              </Avatar>
-              <div>
-                <h2 className="text-xl font-semibold">{selected.name}</h2>
-                {typingFrom === selected.id && <p className="text-xs text-gray-500">typing…</p>}
+                <FaArrowLeft aria-hidden />
+                <span className="sr-only">Back to conversations</span>
+              </button>
+              <img
+                src={avatarUrl(selected.userImage)}
+                alt=""
+                className="h-11 w-11 border-2 border-chalk object-cover"
+              />
+              <div className="min-w-0">
+                <h2 className="letter truncate text-letter-sm leading-none">{selected.name}</h2>
+                <p className="h-5 text-sm text-marigold" aria-live="polite">
+                  {typingFrom === selected.id ? 'typing…' : ''}
+                </p>
               </div>
-            </div>
+            </header>
 
-            <ScrollArea className="flex-1 p-4 bg-gradient-to-br from-blue-100 via-purple-200 to-indigo-300 ">
+            <div
+              className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-8"
+              role="log"
+              aria-label="Messages"
+            >
               {hasMore && (
-                <div className="text-center mb-4">
-                  <Button variant="outline" onClick={loadOlder}>
+                <div className="mb-5 text-center">
+                  <button
+                    type="button"
+                    onClick={loadOlder}
+                    className="letter border-2 border-tar px-3 pt-1 text-letter-xs hover:bg-marigold"
+                  >
                     Load earlier messages
-                  </Button>
+                  </button>
                 </div>
               )}
-              {messages.map((message) => {
+              {messages.length === 0 && (
+                <p className="mx-auto mt-10 max-w-sm text-center text-tar/70">
+                  Say hello. Drivers usually answer questions about pick-up spots, luggage and
+                  stops.
+                </p>
+              )}
+              {messages.map((message, i) => {
                 const mine = message.senderId === userId;
+                const newDay =
+                  i === 0 ||
+                  new Date(messages[i - 1].createdAt).toDateString() !==
+                    new Date(message.createdAt).toDateString();
                 return (
-                  <div
-                    key={message.id}
-                    className={cn(
-                      'mb-4 max-w-[65%] p-3 rounded-lg shadow-sm',
-                      mine
-                        ? 'bg-gray-800 text-white ml-auto border border-gray-900'
-                        : 'bg-white text-slate-800 border border-gray-300',
+                  <div key={message.id}>
+                    {newDay && (
+                      <p className="letter my-4 flex items-center gap-3 text-letter-xs text-tar/60">
+                        <span aria-hidden className="h-[2px] flex-1 bg-tar/15" />
+                        {dayHeading(message.createdAt)}
+                        <span aria-hidden className="h-[2px] flex-1 bg-tar/15" />
+                      </p>
                     )}
-                  >
-                    <p className="whitespace-pre-wrap break-words">{message.text}</p>
-                    <p className="text-xs mt-1 opacity-70 flex items-center gap-1 justify-end">
-                      {formatTime(message.createdAt)}
-                      {mine &&
-                        (message.readAt ? (
-                          <CheckCheck className="h-3 w-3" aria-label="Read" />
-                        ) : (
-                          <Check className="h-3 w-3" aria-label="Sent" />
-                        ))}
-                    </p>
+                    <div
+                      className={`mb-3 w-fit max-w-[80%] border-[3px] px-4 py-2.5 md:max-w-[65%] ${
+                        mine
+                          ? 'ml-auto border-enamel-deep bg-enamel text-chalk'
+                          : 'border-tar bg-chalk text-tar'
+                      }`}
+                    >
+                      <p className="whitespace-pre-wrap break-words">{message.text}</p>
+                      <p
+                        className={`figures mt-1 flex items-center justify-end gap-1.5 text-xs ${mine ? 'text-chalk/75' : 'text-tar/60'}`}
+                      >
+                        {clock(message.createdAt)}
+                        {mine &&
+                          (message.readAt ? (
+                            <FaCheckDouble aria-label="Read" className="text-marigold" />
+                          ) : (
+                            <FaCheck aria-label="Sent" />
+                          ))}
+                      </p>
+                    </div>
                   </div>
                 );
               })}
               <div ref={bottomRef} />
-            </ScrollArea>
+            </div>
 
-            <form className="p-4 border-t flex items-center" onSubmit={send}>
-              <Input
-                className="flex-1 mr-4"
-                placeholder="Type a message..."
+            <form
+              className="flex items-end gap-3 border-t-[3px] border-tar bg-chalk p-3 md:p-4"
+              onSubmit={send}
+            >
+              <label className="sr-only" htmlFor="composer">
+                Message
+              </label>
+              <textarea
+                id="composer"
+                ref={composerRef}
+                rows={1}
+                className="max-h-40 min-h-[3rem] flex-1 resize-none border-[3px] border-tar bg-chalk px-3 py-2.5 focus:border-enamel focus:outline-none"
+                placeholder="Write a message"
                 value={draft}
                 maxLength={MAX_LENGTH}
                 onChange={(e) => onDraftChange(e.target.value)}
-                aria-label="Message"
+                onKeyDown={(e) => {
+                  // Enter sends; Shift+Enter makes a new line.
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    send();
+                  }
+                }}
               />
-              <Button size="icon" type="submit" disabled={sending || !draft.trim()}>
-                <Send className="h-4 w-4" />
+              <button
+                type="submit"
+                disabled={sending || !draft.trim()}
+                className="grid h-12 w-12 shrink-0 place-items-center border-[3px] border-tar bg-vermilion text-chalk transition-colors hover:bg-vermilion-deep disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <FaPaperPlane aria-hidden />
                 <span className="sr-only">Send message</span>
-              </Button>
+              </button>
             </form>
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center h-full">
-            <Car className="h-24 w-24 text-primary mb-4" />
-            <h2 className="text-3xl font-bold mb-2">Welcome to CarPool Chat</h2>
-            <p className="text-muted-foreground text-center max-w-md">
-              Select a conversation from the left to start chatting with your carpool buddies!
+          <div className="m-auto max-w-md p-8 text-center">
+            <p className="letter text-letter-md text-enamel">Pick a conversation</p>
+            <p className="mt-2 text-tar/75">
+              Messages with drivers and passengers live here. Ask before you book; it is the easiest
+              way to know who you will travel with.
             </p>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
