@@ -1,5 +1,6 @@
 import { createClient } from './http';
 import type {
+  CancelBookingResult,
   CancelResult,
   MessageResponse,
   PaymentConfirmation,
@@ -27,6 +28,9 @@ export const rideApi = {
   /** The driver changes their ride; the server says what is locked once booked. */
   update: async (rideId: string, changes: RideEdit) =>
     (await http.put<RideEditResult>(`/updateRide/${rideId}`, changes)).data,
+  /** Gives up your seats on a ride; refunded in full until 24 hours before departure. */
+  cancelBooking: async (rideId: string) =>
+    (await http.post<CancelBookingResult>(`/cancelBooking/${rideId}`)).data,
   /** Cancels a ride you drive; the server refunds every paid seat. */
   cancel: async (rideId: string) => (await http.put<CancelResult>(`/cancelRide/${rideId}`)).data,
 

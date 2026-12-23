@@ -88,6 +88,15 @@ export interface CancelResult extends MessageResponse {
   refundsPending?: number;
 }
 
+/** A passenger's cancellation: full refund until 24 hours before departure. */
+export interface CancelBookingResult extends MessageResponse {
+  seatsReleased?: number;
+  refundable?: boolean;
+  /** Paise being refunded. */
+  refundAmount?: number;
+  refundsPending?: number;
+}
+
 export interface RideEditResult extends MessageResponse {
   seatsBooked: number;
   scheduleChanged: boolean;
@@ -110,6 +119,8 @@ export interface UserRide {
   mySeats: number;
   /** On a cancelled ride you booked: where your refund stands. */
   refundStatus?: '' | 'pending' | 'processing' | 'refunded' | 'failed';
+  /** You cancelled this booking yourself. */
+  bookingCancelled?: boolean;
   status: 'available' | 'cancelled';
   riderId: string;
   /** Only on rides you booked. */
