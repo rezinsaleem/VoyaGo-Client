@@ -7,6 +7,8 @@ import type {
   RideInput,
   RideSearch,
   SearchResult,
+  RideEdit,
+  RideEditResult,
   UserRide,
 } from './types';
 
@@ -21,6 +23,9 @@ export const rideApi = {
     (await http.post<SearchResult[]>('/search-rides', query)).data,
   /** Rides you drive or booked, newest first. */
   mine: async () => (await http.get<UserRide[]>('/my-rides')).data,
+  /** The driver changes their ride; the server says what is locked once booked. */
+  update: async (rideId: string, changes: RideEdit) =>
+    (await http.put<RideEditResult>(`/updateRide/${rideId}`, changes)).data,
   cancel: async (rideId: string) => (await http.put<MessageResponse>(`/cancelRide/${rideId}`)).data,
 
   /** Step 1 of booking: a Razorpay order priced by the server. */

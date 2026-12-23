@@ -70,6 +70,22 @@ export interface Ride extends RideInput {
   passengers: Passenger[];
 }
 
+/** What a driver may change on their ride (PUT /ride/updateRide/:id). The route is fixed. */
+export interface RideEdit {
+  rideDate: string;
+  rideTime: string;
+  /** Seats offered in total, booked ones included. */
+  numSeats: number;
+  pricePerSeat: number;
+  car: string;
+  additionalInfo: string;
+}
+
+export interface RideEditResult extends MessageResponse {
+  seatsBooked: number;
+  scheduleChanged: boolean;
+}
+
 /** One line of the signed-in user's ride history (GET /ride/my-rides). */
 export interface UserRide {
   _id: string;

@@ -28,6 +28,7 @@ const RideDatePage = lazy(() => import('./pages/user/RideDatePage'));
 const RideVehiclePage = lazy(() => import('./pages/user/RideVehiclePage'));
 const RideCompletePage = lazy(() => import('./pages/user/RideCompletePage'));
 const RidePlanPage = lazy(() => import('./pages/user/RidePlanPage'));
+const RideEditPage = lazy(() => import('./pages/user/RideEditPage'));
 
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminHomePage = lazy(() => import('./pages/admin/AdminHomePage'));
@@ -62,6 +63,7 @@ function App() {
             <Route path="/ride-vehicle" element={<RideVehiclePage />} />
             <Route path="/ride-complete" element={<RideCompletePage />} />
             <Route path="/ride-plan" element={<RidePlanPage />} />
+            <Route path="/ride-edit" element={<RideEditPage />} />
 
             {/* Pages with maps or place search load the Google Maps API */}
             <Route element={<MapsLayout />}>

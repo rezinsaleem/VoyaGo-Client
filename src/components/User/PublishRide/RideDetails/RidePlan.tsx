@@ -205,7 +205,14 @@ const RidePlan = () => {
                   </p>
                 )}
                 {!cancelled && !departed && (
-                  <div className="border-t-[3px] border-tar p-5">
+                  <div className="space-y-3 border-t-[3px] border-tar p-5">
+                    <PaintedLink
+                      to={`/ride-edit?ride=${rideId}`}
+                      paint="enamel"
+                      className="w-full justify-center"
+                    >
+                      Edit this ride
+                    </PaintedLink>
                     <Button
                       paint="outline-tar"
                       className="w-full"
