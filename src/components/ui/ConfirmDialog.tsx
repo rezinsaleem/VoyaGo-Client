@@ -9,6 +9,8 @@ interface Props {
   cancelLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
+  /** e.g. until a required reason is typed. */
+  confirmDisabled?: boolean;
 }
 
 /**
@@ -23,6 +25,7 @@ export default function ConfirmDialog({
   cancelLabel = 'Keep it',
   onConfirm,
   onClose,
+  confirmDisabled,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -51,7 +54,7 @@ export default function ConfirmDialog({
           <Button paint="outline-tar" onClick={onClose} autoFocus>
             {cancelLabel}
           </Button>
-          <Button paint="vermilion" onClick={onConfirm}>
+          <Button paint="vermilion" onClick={onConfirm} disabled={confirmDisabled}>
             {confirmLabel}
           </Button>
         </div>

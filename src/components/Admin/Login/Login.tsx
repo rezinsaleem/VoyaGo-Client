@@ -1,47 +1,35 @@
-import { Formik, Field, Form, ErrorMessage } from 'formik';
-import * as Yup from 'yup';
-import { Player } from '@lottiefiles/react-lottie-player';
+import { Form, Formik } from 'formik';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import * as Yup from 'yup';
 import { adminApi, errorMessage } from '../../../api';
 import { useAppDispatch } from '../../../service/redux/hooks';
 import { startAdminSession } from '../../../service/redux/session';
-import { useState } from 'react';
+import Button from '../../ui/Button';
+import TextField from '../../ui/TextField';
 
 const validationSchema = Yup.object().shape({
-  email: Yup.string()
-    .email('Invalid email')
-    .required('Email is required')
-    .test('no-blank-spaces', 'Email cannot be blank', (value) => {
-      return value?.trim() !== '';
-    }),
-  password: Yup.string()
-    .required('Password is required')
-    .test('no-blank-spaces', 'Password cannot be blank', (value) => {
-      return value?.trim() !== '';
-    }),
+  email: Yup.string().trim().email('Invalid email').required('Email is required'),
+  password: Yup.string().trim().required('Password is required'),
 });
 
 const Login = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const [showPassword, setShowPassword] = useState(false);
 
-  const togglePasswordVisibility = () => {
-    setShowPassword((prev) => !prev);
-  };
-
-  const formHandleSubmit = async (values: { email: string; password: string }) => {
+  const handleSubmit = async (values: { email: string; password: string }) => {
     try {
       const data = await adminApi.login(values);
       if (data.message === 'Success') {
         dispatch(startAdminSession(data.name, data.token));
         toast.success('Signed in');
         navigate('/admin/dashboard');
-      } else if (data.message === 'Invalid Credentials') {
-        toast.error('Invalid Credentials');
       } else {
-        toast.error(data.message || 'Sign-in failed');
+        toast.error(
+          data.message === 'Invalid Credentials'
+            ? 'Invalid email or password'
+            : data.message || 'Sign-in failed',
+        );
       }
     } catch (error) {
       toast.error(errorMessage(error));
@@ -49,90 +37,55 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex justify-center items-center bg-white">
-      {/* Main Container */}
-      <div className="flex flex-col md:flex-row items-center md:items-start bg-white shadow-xl max-w-4xl w-full">
-        {/* Left Side - Lottie Animation */}
-        <div className="hidden md:block w-full md:w-1/2 bg-gradient-to-r from-green-100 to-blue-200 p-6">
-          <Player autoplay loop src="/admin.json" style={{ height: '400px', width: '400px' }} />
-        </div>
-
-        {/* Right Side - Form */}
-        <div className="w-full h-[448px] md:w-1/2 bg-blue-200 p-8 ">
-          <h2 className="text-3xl font-bold text-gray-600 mb-6 text-center">
-            <span style={{ color: 'rgb(129, 190, 91)' }}>Voya</span>
-            <span className="text-gray-600">Go</span> Admin
-          </h2>
-
+    <main className="grid min-h-screen place-items-center bg-tar p-3 md:p-6">
+      <div className="tape w-full max-w-md bg-chalk">
+        <div className="p-6 md:p-8">
+          <p className="flex items-center gap-2">
+            <img src="/VOYAGO.png" alt="" className="h-9 w-9 border-2 border-tar" />
+            <span className="letter pt-1 text-letter-sm leading-none tracking-[0.08em]">
+              VoyaGo
+            </span>
+            <span className="letter ml-1 bg-marigold px-1.5 pt-0.5 text-letter-xs leading-tight">
+              Admin
+            </span>
+          </p>
+          <h1 className="letter mt-6 text-letter-lg leading-none text-enamel">Admin desk</h1>
+          <p className="mt-2 text-tar/75">Users, rides and ID checks. Staff accounts only.</p>
           <Formik
             initialValues={{ email: '', password: '' }}
             validationSchema={validationSchema}
-            onSubmit={async (values) => {
-              await formHandleSubmit(values);
-            }}
+            onSubmit={handleSubmit}
           >
             {({ isSubmitting }) => (
-              <Form>
-                <div className="mb-4">
-                  <label className="block text-gray-700 font-medium mb-2">Email</label>
-                  <Field
-                    type="email"
-                    name="email"
-                    className="w-full p-3 border rounded-md focus:outline-none focus:ring focus:border-blue-500"
-                    placeholder="Enter your email"
-                  />
-                  <ErrorMessage
-                    name="email"
-                    component="div"
-                    className="text-red-500 text-sm mt-1"
-                  />
-                </div>
-
-                <div className="mb-6">
-                  <label className="block text-gray-700 font-medium mb-2">Password</label>
-
-                  {/* Wrapping div with relative positioning */}
-                  <div className="relative">
-                    <Field
-                      type={showPassword ? 'text' : 'password'}
-                      name="password"
-                      className="w-full p-3 pr-10 border rounded-md focus:outline-none focus:ring focus:border-blue-500"
-                      placeholder="Enter your password"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={togglePasswordVisibility}
-                      className="absolute right-3 top-4 text-gray-500"
-                    >
-                      <img
-                        src={showPassword ? '/hide.png' : '/show.png'}
-                        alt={showPassword ? 'Hide password' : 'Show password'}
-                        className="w-5 h-5"
-                      />
-                    </button>
-                  </div>
-
-                  <ErrorMessage
-                    name="password"
-                    component="div"
-                    className="text-red-500 text-sm mt-1"
-                  />
-                </div>
-
-                <button
+              <Form className="mt-6" noValidate>
+                <TextField
+                  name="email"
+                  label="Email"
+                  type="email"
+                  autoComplete="username"
+                  inputMode="email"
+                />
+                <TextField
+                  name="password"
+                  label="Password"
+                  type="password"
+                  autoComplete="current-password"
+                />
+                <Button
                   type="submit"
-                  className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md transition duration-200 ease-in-out"
+                  paint="vermilion"
+                  size="md"
+                  className="mt-2 w-full"
                   disabled={isSubmitting}
                 >
-                  Login
-                </button>
+                  {isSubmitting ? 'Signing in…' : 'Sign In'}
+                </Button>
               </Form>
             )}
           </Formik>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

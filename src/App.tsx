@@ -36,16 +36,10 @@ const AdminRidesPage = lazy(() => import('./pages/admin/AdminRidesPage'));
 const AdminIdApprovalPage = lazy(() => import('./pages/admin/AdminIdApprovalPage'));
 const AdminUserIdPage = lazy(() => import('./pages/admin/AdminUserIdPage'));
 
-const PageLoading = () => (
-  <div className="flex h-screen items-center justify-center" role="status" aria-label="Loading">
-    <Loading />
-  </div>
-);
-
 function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<PageLoading />}>
+      <Suspense fallback={<Loading />}>
         <Routes>
           {/* Signed-out visitors */}
           <Route element={<GuestRoute redirectTo="/ride-home" />}>

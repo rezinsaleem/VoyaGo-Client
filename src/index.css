@@ -176,6 +176,26 @@
   }
 }
 
+/* The loading bar: reflector tape rolling past. Still under reduced motion. */
+.loading-tape {
+  background: repeating-linear-gradient(
+    135deg,
+    theme('colors.vermilion.DEFAULT') 0 10px,
+    theme('colors.chalk.DEFAULT') 10px 20px
+  );
+  animation: tape-roll 0.8s linear infinite;
+}
+@keyframes tape-roll {
+  to {
+    transform: translateX(-28.28px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-tape {
+    animation: none;
+  }
+}
+
 /* react-datepicker in the painted world. */
 /* Inline calendar + time list side by side, shrinking to fit a phone. */
 .react-datepicker--inline-row .react-datepicker {

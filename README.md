@@ -48,7 +48,7 @@ src/
 Some design decisions:
 
 - **Sessions.** Access and refresh tokens live in `api/tokens`, not in Redux. When several requests fail with 401 at once, the client sends one refresh and retries all of them with its result. If the refresh fails, or an admin token is rejected, the session ends cleanly through one handler. Session thunks change tokens and profile together, so the two can't drift apart.
-- **Code splitting.** Every route is lazy-loaded. Google Maps loads only on the search and publish routes, and the antd admin tables only on admin pages. The entry bundle is about 130 kB gzipped.
+- **Code splitting.** Every route is lazy-loaded. Google Maps loads only on the search and publish routes. Admin pages use a small in-house table instead of a UI kit. The entry bundle is about 127 kB gzipped.
 - **Publish-ride wizard.** Each step writes to a persisted Redux draft. A reload mid-way keeps progress, a step opened out of order returns to the start, and the draft is cleared on publish or sign-out.
 - **Accessibility.** Address search is a WAI-ARIA combobox. It supports keyboard navigation, announces the result count, and reports errors with `role="alert"`.
 

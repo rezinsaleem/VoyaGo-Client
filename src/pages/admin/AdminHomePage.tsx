@@ -1,4 +1,4 @@
-import Main from '../../components/Admin/Home/Main';
+import Main from '../../components/Admin/Home/Dashboard';
 
 const AdminHomePage = () => {
   return <Main />;

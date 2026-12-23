@@ -34,13 +34,7 @@ const UserPrivateRoute = () => {
     };
   }, [dispatch, loggedIn, userId]);
 
-  if (checking) {
-    return (
-      <div className="flex flex-row justify-center items-center h-screen">
-        <Loading />
-      </div>
-    );
-  }
+  if (checking) return <Loading />;
   return loggedIn ? <Outlet /> : <Navigate to="/signin" replace />;
 };
 

@@ -1,4 +1,4 @@
-import UserManagement from '../../components/Admin/UserManagement/UserManagement';
+import UserManagement from '../../components/Admin/UserManagement/UserManage';
 
 const AdminUsersPage = () => {
   return <UserManagement />;

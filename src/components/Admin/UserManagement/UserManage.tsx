@@ -1,23 +1,20 @@
-import { useEffect, useState } from 'react';
-import { Table, Button, Avatar, Pagination } from 'antd';
-import { adminApi, errorMessage, type AccountStatus, type AdminUser as User } from '../../../api';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-
-const BUCKET = import.meta.env.VITE_AWS_S3_BUCKET;
-const REGION = import.meta.env.VITE_AWS_S3_REGION;
+import { adminApi, errorMessage, type AccountStatus, type AdminUser as User } from '../../../api';
+import { avatarUrl } from '../../../utils/avatar';
+import ConfirmDialog from '../../ui/ConfirmDialog';
+import DataTable, { type Column } from '../../ui/DataTable';
+import Status from '../../ui/Status';
+import AdminShell from '../AdminShell';
+import { idWord } from '../shared/adminFormat';
 
 const UserManage = () => {
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const usersPerPage = 5;
+  const [loading, setLoading] = useState(true);
+  const [pending, setPending] = useState<User | null>(null);
 
-  useEffect(() => {
-    fetchUserData();
-  }, []);
-
-  const fetchUserData = async () => {
-    setLoading(true);
+  const load = useCallback(async () => {
     try {
       setUsers(await adminApi.users());
     } catch (error) {
@@ -25,15 +22,22 @@ const UserManage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleBlockUnblock = async (userId: string, currentStatus: AccountStatus) => {
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const toggleBlock = async (user: User) => {
+    setPending(null);
+    const next: AccountStatus = user.accountStatus === 'UnBlocked' ? 'Blocked' : 'UnBlocked';
     try {
-      const newStatus = currentStatus === 'UnBlocked' ? 'Blocked' : 'UnBlocked';
-      const data = await adminApi.setAccountStatus(userId, newStatus);
+      const data = await adminApi.setAccountStatus(user._id, next);
       if (data.message === 'success') {
-        toast.success(`User has been ${newStatus.toLowerCase()} successfully!`);
-        fetchUserData();
+        toast.success(`${user.name} is ${next === 'Blocked' ? 'blocked' : 'unblocked'}.`);
+        setUsers((list) =>
+          list.map((u) => (u._id === user._id ? { ...u, accountStatus: next } : u)),
+        );
       } else {
         toast.error(data.message);
       }
@@ -42,95 +46,100 @@ const UserManage = () => {
     }
   };
 
-  const handleChangePage = (page: number) => {
-    setCurrentPage(page);
-  };
-
-  const dataSource = users
-    .slice((currentPage - 1) * usersPerPage, currentPage * usersPerPage)
-    .map((user) => ({
-      _id: user._id,
-      userImage: user.userImage
-        ? `https://${BUCKET}.s3.${REGION}.amazonaws.com/${user.userImage}`
-        : '',
-      name: user.name,
-      email: user.email,
-      phoneNumber: user.phoneNumber,
-      accountStatus: user.accountStatus,
-      isVerified: user.isVerified,
-      verificationDetails: user.verificationDetails,
-    }));
-
-  const columns = [
+  const columns: Column<User>[] = [
     {
-      title: 'User Image',
-      dataIndex: 'userImage',
-      render: (text: string) => <Avatar src={text || '/userdefault.jpg'} />,
-      width: '15%',
-    },
-    {
-      title: 'User Name',
-      dataIndex: 'name',
-      sorter: (a: User, b: User) => a.name.localeCompare(b.name),
-      width: '25%',
-    },
-    {
-      title: 'Email',
-      dataIndex: 'email',
-      sorter: (a: User, b: User) => a.email.localeCompare(b.email),
-      width: '30%',
-    },
-    {
-      title: 'Mobile',
-      dataIndex: 'phoneNumber',
-      width: '15%',
-    },
-    {
-      title: 'Action',
-      dataIndex: 'accountStatus',
-      render: (status: AccountStatus, record: User) => (
-        <Button
-          onClick={() => handleBlockUnblock(record._id, status)}
-          type={status === 'UnBlocked' ? 'default' : 'primary'}
-          className="w-24"
-        >
-          {status === 'UnBlocked' ? 'Block' : 'Unblock'}
-        </Button>
+      key: 'name',
+      header: 'Name',
+      sort: (a, b) => a.name.localeCompare(b.name),
+      render: (u) => (
+        <span className="flex items-center gap-3">
+          <img
+            src={avatarUrl(u.userImage)}
+            alt=""
+            className="h-9 w-9 border-2 border-tar object-cover"
+          />
+          <Link to={`/admin/users/${u._id}`} className="font-semibold hover:underline">
+            {u.name}
+          </Link>
+        </span>
       ),
-      width: '15%',
+    },
+    {
+      key: 'email',
+      header: 'Email',
+      sort: (a, b) => a.email.localeCompare(b.email),
+      render: (u) => u.email,
+    },
+    {
+      key: 'phone',
+      header: 'Mobile',
+      render: (u) => <span className="figures">{u.phoneNumber}</span>,
+    },
+    {
+      key: 'id',
+      header: 'ID',
+      sort: (a, b) => idWord(a.isVerified).localeCompare(idWord(b.isVerified)),
+      render: (u) => <Status word={idWord(u.isVerified)} />,
+    },
+    {
+      key: 'account',
+      header: 'Account',
+      sort: (a, b) => a.accountStatus.localeCompare(b.accountStatus),
+      render: (u) => <Status word={u.accountStatus === 'Blocked' ? 'blocked' : 'active'} />,
+    },
+    {
+      key: 'action',
+      header: 'Action',
+      className: 'text-right',
+      render: (u) => (
+        <button
+          type="button"
+          onClick={() => (u.accountStatus === 'UnBlocked' ? setPending(u) : toggleBlock(u))}
+          className={`letter w-24 border-[3px] pt-1 text-letter-xs transition-colors ${
+            u.accountStatus === 'UnBlocked'
+              ? 'border-tar hover:bg-vermilion hover:text-chalk'
+              : 'border-enamel bg-enamel text-chalk hover:bg-enamel-deep'
+          }`}
+        >
+          {u.accountStatus === 'UnBlocked' ? 'Block' : 'Unblock'}
+        </button>
+      ),
     },
   ];
 
+  const blocked = users.filter((u) => u.accountStatus === 'Blocked').length;
+
   return (
-    <div className="ml-60 mt-16 p-8 overflow-y-auto bg-gray-200 w-[80%] min-h-[600px] mx-auto">
-      {users.length === 0 ? (
-        <div>
-          <h1 className="flex justify-center items-center text-grey-800 text-3xl pt-3 mt-7">
-            Users List is Empty
-          </h1>
-        </div>
-      ) : (
-        <div className="flex justify-center items-center flex-col w-full">
-          <h1 className="p-2 m-2 mb-6 text-3xl text-slate-800 font-medium">User Management</h1>
-          <Table
-            dataSource={dataSource}
-            columns={columns}
-            loading={loading}
-            pagination={false}
-            bordered
-            rowClassName=""
-          />
-          <Pagination
-            current={currentPage}
-            pageSize={usersPerPage}
-            total={users.length}
-            onChange={handleChangePage}
-            showSizeChanger={false}
-            className="mt-4"
-          />
-        </div>
-      )}
-    </div>
+    <AdminShell
+      title="Users"
+      intro={loading ? undefined : `${users.length} accounts · ${blocked} blocked`}
+    >
+      <DataTable
+        label="Users"
+        rows={users}
+        columns={columns}
+        rowKey={(u) => u._id}
+        loading={loading}
+        empty="No one has signed up yet."
+        search={{
+          placeholder: 'Search name, email or mobile',
+          match: (u, q) =>
+            u.name.toLowerCase().includes(q) ||
+            u.email.toLowerCase().includes(q) ||
+            u.phoneNumber.includes(q),
+        }}
+      />
+      <ConfirmDialog
+        open={!!pending}
+        title={`Block ${pending?.name ?? ''}?`}
+        confirmLabel="Block account"
+        cancelLabel="Cancel"
+        onConfirm={() => pending && toggleBlock(pending)}
+        onClose={() => setPending(null)}
+      >
+        They are signed out and can't sign in, book or publish until you unblock them.
+      </ConfirmDialog>
+    </AdminShell>
   );
 };
 

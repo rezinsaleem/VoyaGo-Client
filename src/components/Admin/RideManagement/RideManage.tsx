@@ -1,132 +1,147 @@
 import { useEffect, useState } from 'react';
-import { Table, Pagination } from 'antd';
-import { adminApi, errorMessage, type Ride as Rides } from '../../../api';
 import { toast } from 'react-toastify';
-
-interface Passengers {
-  name: string;
-  phoneNumber: number;
-}
+import { adminApi, errorMessage, type Ride } from '../../../api';
+import { splitPlace } from '../../../utils/place';
+import { dayLabel, dayKey } from '../../../utils/rideDay';
+import { departureTime } from '../../../utils/rideTime';
+import DataTable, { type Column } from '../../ui/DataTable';
+import Status from '../../ui/Status';
+import { rideStatus } from '../../ui/rideStatus';
+import AdminShell from '../AdminShell';
 
 const RideManage = () => {
-  const [rides, setRides] = useState<Rides[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const ridesPerPage = 5;
+  const [rides, setRides] = useState<Ride[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [when, setWhen] = useState<'upcoming' | 'past' | 'all'>('upcoming');
 
   useEffect(() => {
-    fetchRideData();
+    adminApi
+      .rides()
+      .then(setRides)
+      .catch((error) => toast.error(errorMessage(error)))
+      .finally(() => setLoading(false));
   }, []);
 
-  const fetchRideData = async () => {
-    setLoading(true);
-    try {
-      setRides(await adminApi.rides());
-    } catch (error) {
-      toast.error(errorMessage(error));
-    } finally {
-      setLoading(false);
-    }
-  };
+  const today = dayKey(new Date());
+  const shown = rides.filter((r) =>
+    when === 'all'
+      ? true
+      : when === 'upcoming'
+        ? dayKey(r.rideDate) >= today
+        : dayKey(r.rideDate) < today,
+  );
 
-  const handleChangePage = (page: number) => {
-    setCurrentPage(page);
-  };
-
-  const dataSource = rides
-    .slice((currentPage - 1) * ridesPerPage, currentPage * ridesPerPage)
-    .map((ride) => ({
-      startAddress: ride.start_address.split(',').slice(-3, -2).join(','),
-      endAddress: ride.end_address.split(',').slice(-3, -2).join(','),
-      rideDate: ride.rideDate.split(' ').slice(0, 4).join(' '),
-      rideTime: ride.rideTime,
-      passengers: ride.passengers,
-      numOfSeats: ride.numSeats,
-      pricePerSeat: ride.pricePerSeat,
-    }));
-
-  const columns = [
+  const columns: Column<Ride>[] = [
     {
-      title: 'Start Address',
-      dataIndex: 'startAddress',
-      width: '15%',
-    },
-    {
-      title: 'End Address',
-      dataIndex: 'endAddress',
-      width: '15%',
-    },
-    {
-      title: 'Ride Date',
-      dataIndex: 'rideDate',
-      width: '10%',
-    },
-    {
-      title: 'Ride Time',
-      dataIndex: 'rideTime',
-      width: '10%',
-    },
-    {
-      title: 'Passengers',
-      dataIndex: 'passengers',
-      render: (passengers: Passengers[]) => (
-        <ul>
-          {passengers.length ? (
-            passengers.map((passenger, index) => (
-              <li key={index}>
-                {passenger.name} - {passenger.phoneNumber}
-              </li>
-            ))
-          ) : (
-            <li>No passengers</li>
-          )}
-        </ul>
+      key: 'route',
+      header: 'Route',
+      sort: (a, b) =>
+        splitPlace(a.start_address).name.localeCompare(splitPlace(b.start_address).name),
+      render: (r) => (
+        <span className="font-semibold">
+          {splitPlace(r.start_address).name} → {splitPlace(r.end_address).name}
+        </span>
       ),
-
-      width: '20%',
     },
     {
-      title: 'Seats',
-      dataIndex: 'numOfSeats',
-      width: '10%',
+      key: 'date',
+      header: 'Leaves',
+      sort: (a, b) => new Date(a.rideDate).getTime() - new Date(b.rideDate).getTime(),
+      render: (r) => (
+        <span className="figures whitespace-nowrap">
+          {dayLabel(r.rideDate, 'short')} · {departureTime(r.rideTime)}
+        </span>
+      ),
     },
     {
-      title: 'Price/Seat',
-      dataIndex: 'pricePerSeat',
-      width: '10%',
+      key: 'seats',
+      header: 'Booked',
+      sort: (a, b) => a.passengers.length / a.numSeats - b.passengers.length / b.numSeats,
+      render: (r) => (
+        <span className="flex items-center gap-3">
+          <span className="figures">
+            {r.passengers.length}/{r.numSeats}
+          </span>
+          <Status
+            word={rideStatus(
+              r.numSeats - r.passengers.length,
+              r.numSeats,
+              r.status === 'cancelled',
+            )}
+          />
+        </span>
+      ),
+    },
+    {
+      key: 'passengers',
+      header: 'Passengers',
+      render: (r) =>
+        r.passengers.length ? (
+          <ul className="text-sm">
+            {r.passengers.map((p) => (
+              <li key={p.id}>
+                {p.name}
+                {p.phoneNumber && <span className="figures text-tar/60"> · {p.phoneNumber}</span>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="text-sm text-tar/50">None yet</span>
+        ),
+    },
+    {
+      key: 'price',
+      header: 'Per seat',
+      className: 'text-right',
+      sort: (a, b) => a.pricePerSeat - b.pricePerSeat,
+      render: (r) => <span className="figures font-semibold">₹{r.pricePerSeat}</span>,
     },
   ];
 
   return (
-    <div className="ml-60 mt-16 p-8 overflow-y-auto bg-gray-200 w-[80%] min-h-[600px] mx-auto">
-      {rides.length === 0 ? (
-        <div>
-          <h1 className="flex justify-center items-center text-grey-800 text-3xl pt-3 mt-7">
-            Rides List is Empty
-          </h1>
-        </div>
-      ) : (
-        <div className="flex justify-center items-center flex-col w-full">
-          <h1 className="p-2 m-2 mb-6 text-3xl text-slate-800 font-medium">Ride Management</h1>
-          <Table
-            dataSource={dataSource}
-            columns={columns}
-            loading={loading}
-            pagination={false}
-            bordered
-            rowClassName=""
-          />
-          <Pagination
-            current={currentPage}
-            pageSize={ridesPerPage}
-            total={rides.length}
-            onChange={handleChangePage}
-            showSizeChanger={false}
-            className="mt-4"
-          />
-        </div>
-      )}
-    </div>
+    <AdminShell
+      title="Rides"
+      intro={loading ? undefined : `${rides.length} published in total`}
+      actions={
+        <fieldset className="flex gap-1">
+          <legend className="sr-only">Show rides</legend>
+          {(['upcoming', 'past', 'all'] as const).map((w) => (
+            <label
+              key={w}
+              className={`letter cursor-pointer border-[3px] px-3 pt-1 text-letter-xs has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-marigold ${
+                when === w ? 'border-tar bg-tar text-chalk' : 'border-tar hover:bg-marigold'
+              }`}
+            >
+              <input
+                type="radio"
+                name="when"
+                className="sr-only"
+                checked={when === w}
+                onChange={() => setWhen(w)}
+              />
+              {w}
+            </label>
+          ))}
+        </fieldset>
+      }
+    >
+      <DataTable
+        key={when}
+        label="Rides"
+        rows={shown}
+        columns={columns}
+        rowKey={(r) => r._id}
+        loading={loading}
+        empty={when === 'upcoming' ? 'No upcoming rides.' : 'No rides here.'}
+        search={{
+          placeholder: 'Search a town or passenger',
+          match: (r, q) =>
+            r.start_address.toLowerCase().includes(q) ||
+            r.end_address.toLowerCase().includes(q) ||
+            r.passengers.some((p) => p.name.toLowerCase().includes(q)),
+        }}
+      />
+    </AdminShell>
   );
 };
 

@@ -40,11 +40,6 @@ export interface EditProfileProps {
   onUpdate: () => void;
 }
 
-export interface SidebarProps {
-  selectedOption: string;
-  setSelectedOption: (option: string) => void;
-}
-
 export interface UserState {
   user: {
     user: string;

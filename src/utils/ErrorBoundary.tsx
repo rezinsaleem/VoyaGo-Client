@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { Component, ErrorInfo, ReactNode } from 'react';
 
 interface Props {
@@ -9,12 +8,11 @@ interface State {
   hasError: boolean;
 }
 
+/** Catches a crashed page and offers a way back instead of a blank screen. */
 class ErrorBoundary extends Component<Props, State> {
-  public state: State = {
-    hasError: false,
-  };
+  public state: State = { hasError: false };
 
-  public static getDerivedStateFromError(_: Error): State {
+  public static getDerivedStateFromError(): State {
     return { hasError: true };
   }
 
@@ -23,47 +21,39 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   public render() {
-    if (this.state.hasError) {
-      return (
-        <div className="flex items-center flex-col justify-center lg:flex-row py-28 px-6 md:px-24 md:py-20 lg:py-32 gap-16 lg:gap-28">
-          <div className="w-full lg:w-1/2">
-            <img
-              className="hidden lg:block"
-              src="https://i.ibb.co/v30JLYr/Group-192-2.png"
-              alt=""
-            />
-            <img
-              className="hidden md:block lg:hidden"
-              src="https://i.ibb.co/c1ggfn2/Group-193.png"
-              alt=""
-            />
-            <img className="md:hidden" src="https://i.ibb.co/8gTVH2Y/Group-198.png" alt="" />
-          </div>
-          <div className="w-full lg:w-1/2">
-            <h1 className="py-4 text-3xl lg:text-4xl font-extrabold text-gray-800">
-              Looks like you've found the doorway to the great nothing
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <main className="grid min-h-screen place-items-center bg-tar p-3 md:p-6">
+        <div className="tape w-full max-w-2xl bg-enamel text-chalk">
+          <div className="p-8 md:p-12">
+            <h1 className="letter text-letter-xl leading-[0.88]">
+              Breakdown
+              <br />
+              <span className="text-marigold">on this stretch</span>
             </h1>
-            <p className="py-4 text-base text-gray-800">
-              The content you’re looking for doesn’t exist. Either it was removed, or you mistyped
-              the link.
+            <p className="mt-5 max-w-lg text-lg text-chalk/85">
+              Something on this page stopped working. Your account and bookings are safe. Try the
+              page again, or start from the home page.
             </p>
-            <p className="py-2 text-base text-gray-800">
-              Sorry about that! Please visit our hompage to get where you need to go.
-            </p>
-            <button
-              onClick={() => {
-                window.location.href = '/';
-              }}
-              className="w-full lg:w-auto my-4 border rounded-md px-1 sm:px-16 py-5 bg-indigo-600 text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700 focus:ring-opacity-50"
-            >
-              Go back to Homepage
-            </button>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="letter border-[3px] border-tar bg-marigold px-5 pb-1.5 pt-2.5 text-letter-sm text-tar hover:bg-marigold-deep"
+              >
+                Try again
+              </button>
+              <a
+                href="/"
+                className="letter border-[3px] border-chalk px-5 pb-1.5 pt-2.5 text-letter-sm hover:bg-chalk hover:text-enamel"
+              >
+                Go to the home page
+              </a>
+            </div>
           </div>
         </div>
-      );
-    }
-
-    return this.props.children;
+      </main>
+    );
   }
 }
 
