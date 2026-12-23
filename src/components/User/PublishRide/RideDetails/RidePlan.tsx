@@ -1,222 +1,228 @@
 import { useEffect, useState } from 'react';
-import Navbar from '../../Home/Navbar';
-import Swal from 'sweetalert2';
+import { FaPhoneAlt } from 'react-icons/fa';
+import { toast } from 'react-toastify';
 import { errorMessage, rideApi } from '../../../../api';
 import { RidePlanState } from '../../../../interfaces/interface';
-import { toast } from 'react-toastify';
-import RouteModal from '../../RideBooking/BookRide/RouteModal';
 import { useAppSelector } from '../../../../service/redux/hooks';
+import { avatarUrl } from '../../../../utils/avatar';
+import { splitPlace } from '../../../../utils/place';
+import { dayLabel } from '../../../../utils/rideDay';
 import { arrivalTime, departureTime } from '../../../../utils/rideTime';
+import RouteMap from '../../../maps/RouteMap';
+import Button, { PaintedLink } from '../../../ui/Button';
+import ConfirmDialog from '../../../ui/ConfirmDialog';
+import Reveal from '../../../ui/Reveal';
+import RouteStops, { Stop } from '../../../ui/RouteStops';
+import Status from '../../../ui/Status';
+import { rideStatus } from '../../../ui/rideStatus';
+import Footer from '../../Home/Footer';
+import Navbar from '../../Home/Navbar';
 
 const RidePlan = () => {
-  const [selectedRide, setSelectedRide] = useState<RidePlanState | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [cancelled, setCancelled] = useState(false);
+  const [ride, setRide] = useState<RidePlanState | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [confirming, setConfirming] = useState(false);
   const rideId = useAppSelector((state) => state.rideDraft.publishedRideId) ?? '';
-  const endTimeFormat = selectedRide
-    ? arrivalTime(selectedRide.rideTime, selectedRide.duration)
-    : '';
 
   useEffect(() => {
-    if (!rideId) return;
+    if (!rideId) {
+      setLoading(false);
+      return;
+    }
     let ignore = false; // a newer ride or unmount wins
     rideApi
       .get(rideId)
       .then((data) => {
         if (ignore) return;
-        if (data) setSelectedRide(data);
+        if (data) setRide(data);
         else toast.error('No Ride Found');
       })
-      .catch((error) => !ignore && toast.error(errorMessage(error)));
+      .catch((error) => !ignore && toast.error(errorMessage(error)))
+      .finally(() => !ignore && setLoading(false));
     return () => {
       ignore = true;
     };
   }, [rideId]);
 
-  const openModal = () => {
-    setIsModalOpen(true);
-  };
-
-  // Function to handle modal close
-  const closeModal = () => {
-    setIsModalOpen(false);
-  };
-
-  const handleCancel = () => {
-    Swal.fire({
-      title: 'Are you sure?',
-      text: 'Do you really want to cancel this ride?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, cancel it!',
-      cancelButtonText: 'No, keep it',
-      reverseButtons: true,
-    }).then((result) => {
-      if (result.isConfirmed) {
-        fetchUpdate();
-      }
-    });
-  };
-
-  const fetchUpdate = async () => {
+  const cancelRide = async () => {
+    setConfirming(false);
     try {
       const data = await rideApi.cancel(rideId);
       if (data.message === 'success') {
-        Swal.fire('Cancelled!', 'Your ride has been cancelled.', 'success');
-        setCancelled(true);
+        toast.success('Your ride has been cancelled.');
+        setRide((r) => (r ? { ...r, status: 'cancelled' } : r));
       } else {
-        Swal.fire('Error!', data.message || 'Failed to cancel the ride.', 'error');
+        toast.error(data.message || 'Failed to cancel the ride.');
       }
     } catch (error) {
-      Swal.fire('Error!', errorMessage(error), 'error');
+      toast.error(errorMessage(error));
     }
   };
 
+  const cancelled = ride?.status === 'cancelled';
+  const seatsLeft = ride ? ride.numSeats - ride.passengers.length : 0;
+
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-chalk">
       <Navbar />
-      <div className="max-w-3xl mx-auto p-6">
-        {/* Heading */}
-        <h1 className="text-4xl font-bold text-gray-700 text-center mb-4">Ride Plan</h1>
+      <header className="bg-enamel text-chalk">
+        <div className="mx-auto max-w-board px-5 pb-10 pt-10 md:px-10">
+          <p className="text-lg text-chalk/85">
+            {ride ? dayLabel(ride.rideDate) : 'Your ride offer'}
+          </p>
+          <h1 className="letter brush-in mt-2 text-letter-lg md:text-[4.5rem] md:leading-[0.9]">
+            {ride ? (
+              <>
+                {splitPlace(ride.start_address).name} <span className="text-vermilion">→</span>{' '}
+                <span className="text-marigold">{splitPlace(ride.end_address).name}</span>
+              </>
+            ) : (
+              'Ride plan'
+            )}
+          </h1>
+        </div>
+        <div className="tape-strip" aria-hidden />
+      </header>
 
-        <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-
-        {/* Ride Details */}
-        {selectedRide && (
-          <>
-            <div className="ml-2">
-              {/* Ride Status */}
+      <main className="mx-auto w-full max-w-board flex-1 px-5 py-10 md:px-10">
+        {loading ? (
+          <div
+            className="h-64 animate-pulse bg-chalk-deep motion-reduce:animate-none"
+            aria-label="Loading your ride"
+          />
+        ) : !ride ? (
+          <div className="panel max-w-2xl p-8">
+            <h2 className="letter text-letter-md text-enamel">No ride offer yet</h2>
+            <p className="mt-2 text-tar/75">Rides you publish appear here, with who has booked.</p>
+            <PaintedLink to="/ride-pickup" paint="vermilion" className="mt-5">
+              Publish a ride
+            </PaintedLink>
+          </div>
+        ) : (
+          <div className="grid gap-10 md:grid-cols-[1fr_22rem]">
+            <div className="space-y-10">
               {cancelled && (
-                <div className="bg-red-100 text-red-600 font-bold text-center p-4 rounded-lg mb-6">
-                  This ride has been cancelled.
-                </div>
+                <p
+                  role="status"
+                  className="panel flex items-center gap-3 bg-chalk-deep p-4 font-semibold"
+                >
+                  <Status word="cancelled" /> This ride is cancelled. Passengers can no longer book
+                  it.
+                </p>
               )}
-              {selectedRide.status === 'cancelled' && (
-                <div className="bg-red-100 text-red-600 font-bold text-center p-4 rounded-lg mb-6">
-                  This ride has been cancelled.
-                </div>
+              <RouteStops>
+                <Stop time={departureTime(ride.rideTime)} address={ride.start_address} />
+                <Stop
+                  time={arrivalTime(ride.rideTime, ride.duration)}
+                  address={ride.end_address}
+                  last
+                />
+              </RouteStops>
+              {!cancelled && (
+                <Reveal>
+                  <RouteMap
+                    from={ride.start_address}
+                    to={ride.end_address}
+                    routeName={ride.routeName}
+                  />
+                </Reveal>
               )}
 
-              {/* Ride Details */}
-              <div className="flex justify-between">
-                <h2 className="text-xl font-bold ml-3 mt-4 text-gray-700 mb-4">
-                  {new Date(selectedRide.rideDate).toLocaleDateString('en-GB', {
-                    weekday: 'short',
-                    day: '2-digit',
-                    month: 'long',
-                  })}
+              <section aria-labelledby="passengers-title">
+                <h2 id="passengers-title" className="letter mb-5 text-letter-md text-enamel">
+                  Who's coming
                 </h2>
-                <h2 className="text-xl font-bold mr-6 mt-4 text-gray-700 mb-4">
-                  ₹ {selectedRide.pricePerSeat}
-                </h2>
-              </div>
-
-              <div
-                className={`space-y-6 cursor-pointer hover:bg-gray-100 rounded-lg p-4 transition-all duration-200 ${
-                  selectedRide.status === 'cancelled' ? 'cursor-not-allowed' : ''
-                }`}
-                onClick={selectedRide.status !== 'cancelled' ? openModal : undefined}
-              >
-                {/* Starting Point */}
-                <div className="flex items-start">
-                  <div className="flex flex-col items-center">
-                    <span className="w-2 h-2 bg-blue-600 rounded-full mt-3"></span>
-                    <div className="w-0.5 bg-gray-400 h-[80px]"></div>
-                  </div>
-                  <div className="ml-4">
-                    <p className="font-bold text-lg text-gray-700">
-                      {departureTime(selectedRide.rideTime)}
-                      {' - '}
-                      {selectedRide.start_address.split(',').slice(-3, -2)[0]}
-                    </p>
-                    <p className="text-md text-gray-600">{selectedRide.start_address}</p>
-                  </div>
-                </div>
-
-                {/* Ending Point */}
-                <div className="flex items-start">
-                  <div className="flex flex-col items-center">
-                    <span className="w-2 h-2 bg-blue-500 rounded-full -mt-6"></span>
-                  </div>
-                  <div className="ml-4 -mt-9">
-                    <p className="font-bold text-lg text-gray-700">
-                      {endTimeFormat}
-                      {' - '}
-                      {selectedRide.end_address.split(',').slice(-3, -2)[0]}
-                    </p>
-                    <p className="text-md text-gray-600">{selectedRide.end_address}</p>
-                  </div>
-                </div>
-              </div>
+                {ride.passengers.length === 0 ? (
+                  <p className="text-tar/75">
+                    No bookings yet. Passengers who book will show up here with their phone number.
+                  </p>
+                ) : (
+                  <ul className="grid gap-3 sm:grid-cols-2">
+                    {ride.passengers.map((p) => (
+                      <li key={p.id} className="panel flex items-center gap-3 p-3">
+                        <img
+                          src={avatarUrl(p.image)}
+                          alt=""
+                          className="h-11 w-11 border-2 border-tar object-cover"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold">{p.name}</p>
+                          {p.phoneNumber && (
+                            <a
+                              href={`tel:${p.phoneNumber}`}
+                              className="figures inline-flex items-center gap-2 text-sm text-enamel underline"
+                            >
+                              <FaPhoneAlt aria-hidden className="text-xs" /> {p.phoneNumber}
+                            </a>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             </div>
 
-            <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-
-            {/* Additional Ride Info */}
-            {selectedRide.status !== 'cancelled' && (
-              <>
-                <div className="space-y-4 ml-3">
-                  <p className="text-gray-700 text-lg">
-                    <span className="font-semibold">Car: </span>
-                    {selectedRide.car}
+            <aside aria-label="Ride summary" className="md:sticky md:top-28 md:self-start">
+              <div className="panel shadow-panel">
+                <div className="flex items-start justify-between gap-4 border-b-[3px] border-tar p-5">
+                  <p className="figures letter text-[3rem] leading-none text-enamel">
+                    ₹{ride.pricePerSeat}
+                    <span className="block font-sans text-base normal-case tracking-normal text-tar/65">
+                      per seat
+                    </span>
                   </p>
-                  <p className="text-gray-700 text-lg">
-                    <span className="font-semibold">Distance: </span>
-                    {selectedRide.distance}
-                  </p>
-                  <p className="text-gray-700 text-lg">
-                    <span className="font-semibold">Duration: </span>
-                    {selectedRide.duration}
-                  </p>
-                  <p className="text-gray-700 text-lg">
-                    <span className="font-semibold">Seats Available: </span>
-                    {selectedRide.numSeats}
-                  </p>
-                  {selectedRide.additionalInfo && selectedRide.additionalInfo.trim() !== '' && (
-                    <p className="text-gray-700 text-lg">
-                      <span className="font-semibold">Additional Info: </span>
-                      {selectedRide.additionalInfo}
-                    </p>
-                  )}
+                  <Status word={rideStatus(seatsLeft, ride.numSeats, cancelled)} />
                 </div>
-
-                <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-                {/* Passengers Info */}
-                <p className="text-gray-600 font-semibold ml-3 mb-6">
-                  {selectedRide.passengers.length === 0 ? (
-                    <span className="text-yellow-800">No passengers booked for this ride!</span>
-                  ) : (
-                    selectedRide.passengers.map((passenger) => (
-                      <div key={passenger.id}>
-                        <p className="text-gray-600">
-                          {passenger.name} - {passenger.phoneNumber}
-                        </p>
-                      </div>
-                    ))
-                  )}
-                </p>
-
-                <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-
-                <hr className="rounded-lg w-full bg-gray-200 h-1 my-6" />
-
-                {/* Cancel Button */}
-                <div className="mt-4 text-center">
-                  <button
-                    className="py-3 font-semibold text-lg text-blue-400 hover:text-blue-600 transition-all duration-200"
-                    onClick={handleCancel}
-                  >
-                    Cancel this Ride!
-                  </button>
-                </div>
-              </>
-            )}
-          </>
+                <dl className="divide-y-[3px] divide-tar">
+                  {[
+                    ['Booked', `${ride.passengers.length} of ${ride.numSeats} seats`],
+                    ['Car', ride.car],
+                    ['Distance', ride.distance],
+                    ['Duration', ride.duration],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-4 px-5 py-3">
+                      <dt className="field-label pt-0.5">{k}</dt>
+                      <dd className="figures text-right font-semibold">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {ride.additionalInfo?.trim() && (
+                  <p className="border-t-[3px] border-tar px-5 py-4 text-tar/80">
+                    <span className="field-label block">Your note</span>
+                    {ride.additionalInfo}
+                  </p>
+                )}
+                {!cancelled && (
+                  <div className="border-t-[3px] border-tar p-5">
+                    <Button
+                      paint="outline-tar"
+                      className="w-full"
+                      onClick={() => setConfirming(true)}
+                    >
+                      Cancel this ride
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </aside>
+          </div>
         )}
+      </main>
+      <Footer />
 
-        {isModalOpen && <RouteModal selectedRide={selectedRide!} onClose={closeModal} />}
-      </div>
-    </>
+      <ConfirmDialog
+        open={confirming}
+        title="Cancel this ride?"
+        confirmLabel="Yes, cancel it"
+        onConfirm={cancelRide}
+        onClose={() => setConfirming(false)}
+      >
+        {ride && ride.passengers.length > 0
+          ? `${ride.passengers.length} ${ride.passengers.length === 1 ? 'person has' : 'people have'} booked. Message them before you cancel, so they can make other plans.`
+          : 'Nobody has booked yet. The ride disappears from search.'}
+      </ConfirmDialog>
+    </div>
   );
 };
 

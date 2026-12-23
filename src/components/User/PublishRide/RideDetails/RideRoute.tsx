@@ -1,43 +1,52 @@
-import Navbar from '../../Home/Navbar';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Map, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import MapUnavailable from '../../../maps/MapUnavailable';
 import { useMapsAvailable } from '../../../maps/availability';
+import MapUnavailable from '../../../maps/MapUnavailable';
 import { useAppDispatch, useAppSelector } from '../../../../service/redux/hooks';
 import { routeChosen } from '../../../../service/redux/slices/rideDraftSlice';
+import { splitPlace } from '../../../../utils/place';
+import Button from '../../../ui/Button';
+import WizardBoard from '../../../ui/WizardBoard';
 
 const RideRoute = () => {
   const position = { lat: 11.8747, lng: 75.3704 };
   const mapsAvailable = useMapsAvailable();
+  const navigate = useNavigate();
+  const { pickUp, dropOff } = useAppSelector((state) => state.rideDraft);
+
+  // Each step needs the ones before it.
+  useEffect(() => {
+    if (!pickUp || !dropOff) navigate('/publish-ride');
+  }, [pickUp, dropOff, navigate]);
 
   return (
-    <>
-      <Navbar />
-      <div className="items-center">
-        <motion.h1
-          className="text-4xl text-slate-700 text-center font-bold mb-7 mt-7"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-        >
-          Which is your route?
-        </motion.h1>
-        <div className="w-full p-5">
-          <div className="relative w-[100%] h-[100vh]">
-            {mapsAvailable ? (
-              <Map defaultCenter={position} defaultZoom={15} fullscreenControl={false}>
-                <Directions />
-              </Map>
-            ) : (
-              <MapUnavailable />
-            )}
-          </div>
-        </div>
+    <WizardBoard
+      step={2}
+      title="Which way are you driving?"
+      intro={
+        pickUp && dropOff
+          ? `${splitPlace(pickUp.address).name} to ${splitPlace(dropOff.address).name}. Pick the road you'll actually take, so passengers along it can find you.`
+          : undefined
+      }
+      wide
+    >
+      <div className="relative h-[70vh] md:h-[calc(100vh-22rem)] md:min-h-[32rem]">
+        {mapsAvailable ? (
+          <Map
+            defaultCenter={position}
+            defaultZoom={8}
+            fullscreenControl={false}
+            gestureHandling="cooperative"
+          >
+            <Directions />
+          </Map>
+        ) : (
+          <MapUnavailable className="h-full border-0" />
+        )}
       </div>
-    </>
+    </WizardBoard>
   );
 };
 
@@ -59,16 +68,16 @@ function Directions() {
   useEffect(() => {
     if (!routesLibrary || !map) return;
     setDirectionsService(new routesLibrary.DirectionsService());
-    setDirectionsRenderer(new routesLibrary.DirectionsRenderer({ map }));
+    setDirectionsRenderer(
+      new routesLibrary.DirectionsRenderer({
+        map,
+        polylineOptions: { strokeColor: '#1b2c6b', strokeWeight: 6, strokeOpacity: 0.9 },
+      }),
+    );
   }, [routesLibrary, map]);
 
   useEffect(() => {
-    if (!directionsRenderer || !directionsService) return;
-    if (!pickUp || !dropOff) {
-      navigate('/publish-ride');
-      return;
-    }
-
+    if (!directionsRenderer || !directionsService || !pickUp || !dropOff) return;
     directionsService
       .route({
         origin: { lat: pickUp.lat, lng: pickUp.lng },
@@ -81,11 +90,10 @@ function Directions() {
         setRoutes(response.routes);
       })
       .catch(() => toast.error('No driving route found between these places.'));
-  }, [directionsRenderer, directionsService, pickUp, dropOff, navigate]);
+  }, [directionsRenderer, directionsService, pickUp, dropOff]);
 
   useEffect(() => {
-    if (!directionsRenderer) return;
-    directionsRenderer.setRouteIndex(routeIndex);
+    directionsRenderer?.setRouteIndex(routeIndex);
   }, [routeIndex, directionsRenderer]);
 
   const handleContinue = () => {
@@ -104,39 +112,42 @@ function Directions() {
   if (!leg) return null;
 
   return (
-    <div className="absolute top-5 right-5 w-80 backdrop-blur-lg bg-white/80 text-gray-600 font-semibold p-4 rounded-lg shadow-lg z-10 max-w-full">
-      <h1 className="text-xl font-bold text-gray-800">{selected.summary}</h1>
-      <p className="text-sm text-gray-500 mt-2">
-        {leg.start_address} -<br /> {leg.end_address}
-      </p>
-      <p className="text-sm text-gray-500 mt-2">
-        <strong>Distance:</strong> {leg.distance?.text}
-      </p>
-      <p className="text-sm text-gray-500 mt-2">
-        <strong>Duration:</strong> {leg.duration?.text}
-      </p>
-      <h2 className="mt-4 text-lg font-semibold text-gray-800">Choose your Route</h2>
-      <ul className="mt-2 space-y-2">
-        {routes.map((route, index) => (
-          <li key={route.summary} className="border-b last:border-none">
-            <button
-              className="w-full text-left p-2 bg-blue-100 hover:bg-blue-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onClick={() => setRouteIndex(index)}
-            >
-              {route.summary}
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      <div className="flex justify-center mt-1">
-        <button
-          className={`bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-medium py-3 px-4 w-[200px] shadow-lg rounded-full transition duration-300 ease-in-out transform hover:scale-105 mt-5 ${!selected ? 'opacity-50 cursor-not-allowed' : ''}`}
-          onClick={handleContinue}
-          disabled={!selected}
-        >
+    <div className="panel absolute inset-x-3 bottom-3 z-10 max-h-[60%] overflow-y-auto shadow-lift md:inset-x-auto md:bottom-auto md:right-6 md:top-6 md:w-96">
+      <fieldset className="p-5">
+        <legend className="letter float-left w-full text-letter-sm text-enamel">
+          Choose a road
+        </legend>
+        <div className="clear-both space-y-2 pt-2">
+          {routes.map((route, index) => {
+            const l = route.legs[0];
+            const active = index === routeIndex;
+            return (
+              <label
+                key={`${route.summary}-${index}`}
+                className={`flex cursor-pointer items-center justify-between gap-3 border-[3px] p-3 transition-colors ${
+                  active ? 'border-tar bg-marigold' : 'border-tar/30 hover:border-tar'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="route"
+                  className="sr-only"
+                  checked={active}
+                  onChange={() => setRouteIndex(index)}
+                />
+                <span className="font-semibold">Via {route.summary || 'the fastest road'}</span>
+                <span className="figures shrink-0 text-sm">
+                  {l.distance?.text} · {l.duration?.text}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <div className="border-t-[3px] border-tar p-5">
+        <Button paint="vermilion" size="md" className="w-full" onClick={handleContinue}>
           continue
-        </button>
+        </Button>
       </div>
     </div>
   );

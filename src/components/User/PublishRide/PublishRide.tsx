@@ -1,246 +1,131 @@
-import React, { useState } from 'react';
-import Navbar from '../Home/Navbar';
+import { PaintedLink } from '../../ui/Button';
+import Lettering from '../../ui/Lettering';
+import Reveal from '../../ui/Reveal';
+import Signature from '../../ui/Signature';
 import Footer from '../Home/Footer';
-import { motion } from 'framer-motion';
-import {
-  FaMapMarkerAlt,
-  FaUserFriends,
-  FaCar,
-  FaRegCheckCircle,
-  FaUserEdit,
-  FaUserCircle,
-} from 'react-icons/fa';
-import { Link, useNavigate } from 'react-router-dom';
+import Navbar from '../Home/Navbar';
 
-const PublishRide: React.FC = () => {
-  const [expanded, setExpanded] = useState<number | null>(null);
-  const navigate = useNavigate();
+const STEPS = [
+  ['Pick-up', 'Drop a pin where passengers meet you. An exact spot lets them see how far it is.'],
+  ['Drop-off', 'Where they get out. It does not have to be where your trip ends.'],
+  ['Route', 'Choose the road you will really drive, so people along it find you.'],
+  ['Schedule', 'Day, departure time, how many seats, and the price per seat.'],
+  ['Car', 'Make and model, plus anything passengers should know before they book.'],
+] as const;
 
-  // Function to toggle question expansion
-  const toggleExpand = (index: number) => {
-    setExpanded(expanded === index ? null : index);
-  };
+const FACTS = [
+  [
+    'A fair price, suggested',
+    'We suggest about ₹3 a kilometre per seat (never under ₹250). You can go up or down.',
+  ],
+  ['Up to three seats', 'Two in the back and one in front, so everyone travels in comfort.'],
+  [
+    'Three hours ahead',
+    'Rides go up at least three hours before they leave, so passengers can plan.',
+  ],
+  [
+    'Paid when they book',
+    'Passengers pay through Razorpay at booking. A seat counts only once VoyaGo verifies the payment.',
+  ],
+  [
+    'You know who is coming',
+    'Your ride plan lists every passenger with their phone number. They can message you first.',
+  ],
+  [
+    'You can cancel',
+    'From your ride plan. Message anyone booked first, so they can make other plans.',
+  ],
+] as const;
 
-  return (
-    <div>
-      {/* Navbar */}
-      <Navbar />
-
-      {/* First Section */}
-      <section className="bg-[url('/bg-pattern-light.svg')]  text-center  p-12">
-        <motion.h1
-          className="text-4xl text-slate-700 font-bold mb-7"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-        >
-          Become a <span style={{ color: 'rgb(129, 190, 91)' }}>Voya</span>
-          <span className="text-gray-600">Go</span> driver and save on travel costs by sharing your
-          ride with passengers.{' '}
-        </motion.h1>
-        <div className="flex justify-center items-center mt-10">
-          <motion.div
-            className="w-1/2 p-6"
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-          >
-            <form className="p-8 rounded-xl shadow-xl bg-gradient-to-r from-blue-50 to-blue-200 space-y-6 max-w-sm mx-auto">
-              <h2 className="text-2xl font-bold text-gray-600 text-center mb-4">
-                Publish Your Ride
-              </h2>
-
-              <div className="relative">
-                <FaMapMarkerAlt className="absolute top-[18px] left-[14px] text-blue-500" />
-                <input
-                  type="text"
-                  value="Bengaluru"
-                  readOnly
-                  className="w-full p-3 font-semibold pl-10 border border-gray-300 rounded-lg text-gray-600 focus:outline-none cursor-not-allowed"
-                  placeholder="Departure"
-                />
-              </div>
-
-              <div className="relative">
-                <FaMapMarkerAlt className="absolute top-[18px] left-[14px] text-green-500" />
-                <input
-                  type="text"
-                  value="Kannur"
-                  readOnly
-                  className="w-full p-3 font-semibold pl-10 border border-gray-300 rounded-lg text-gray-600 focus:outline-none cursor-not-allowed"
-                  placeholder="Destination"
-                />
-              </div>
-
-              <div className="relative">
-                <FaUserFriends className="absolute top-[18px] left-[14px] text-purple-500" />
-                <input
-                  type="number"
-                  value="2"
-                  readOnly
-                  className="w-full p-3 font-semibold pl-10 border border-gray-300 rounded-lg text-gray-600 focus:outline-none cursor-not-allowed"
-                  placeholder="Passengers"
-                />
-              </div>
-
-              <button
-                onClick={() => navigate('/ride-pickup')}
-                className="w-full flex items-center justify-center text-white py-3 rounded-lg font-semibold text-lg bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 shadow-md hover:shadow-lg transition duration-300 ease-in-out"
-              >
-                <FaCar className="mr-2" />
-                Publish Ride
-              </button>
-            </form>
-          </motion.div>
-
-          <motion.div
-            className="w-1/2  h-[450px] bg-[url('/bg-publish.svg')] bg-cover bg-center bg-no-repeat "
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-          ></motion.div>
-        </div>
-      </section>
-      <hr className="h-[10px] bg-white/30 backdrop-blur-sm" />
-
-      {/* Second Section */}
-      <section className="bg-blue-100 p-12 text-center">
-        <h1 className="text-3xl font-bold text-gray-700 mb-8">Drive. Share. Save.</h1>
-        <div className="flex justify-around space-x-8">
-          {[
-            {
-              title: 'Drive',
-              description:
-                'Keep your plans! Hit the road just as you anticipated and make the most of your vehicle’s empty seats.',
-            },
-            {
-              title: 'Share',
-              description:
-                'Travel with good company. Share a memorable ride with travellers from all walks of life.',
-            },
-            {
-              title: 'Save',
-              description:
-                'Tolls, petrol, electricity… Easily divvy up all the costs with other passengers.',
-            },
-          ].map((item, index) => (
-            <div key={index} className="flex-1 p-6 bg-white rounded-lg shadow-md">
-              <h2 className="text-2xl font-bold text-blue-500 mb-4">{item.title}</h2>
-              <p className="text-gray-700">{item.description}</p>
+const PublishRide = () => (
+  <div className="flex min-h-screen flex-col bg-chalk">
+    <Navbar />
+    <main className="flex-1">
+      <section className="bg-tar p-2 md:p-4">
+        <div className="tape bg-enamel px-5 py-14 text-chalk md:px-12 md:py-20">
+          <div className="mx-auto grid max-w-board items-end gap-10 md:grid-cols-[1.2fr_1fr]">
+            <div>
+              <Lettering as="h1" className="text-letter-xl leading-[0.88]">
+                Driving anyway?
+                <br />
+                <span className="text-marigold">Fill the empty seats</span>
+              </Lettering>
+              <p className="mt-5 max-w-xl text-lg text-chalk/85">
+                Publish your trip and share the fuel and tolls with passengers going your way. Every
+                passenger has an account, and you can see who they are before you set off.
+              </p>
+              <PaintedLink to="/ride-pickup" paint="marigold" size="md" className="mt-8">
+                Publish a ride
+              </PaintedLink>
             </div>
+            <ol className="space-y-2" aria-label="The five steps">
+              {STEPS.map(([name], i) => (
+                <li key={name} className="flex items-center gap-4 border-b-2 border-chalk/25 pb-2">
+                  <span className="figures letter w-8 text-letter-md leading-none text-marigold">
+                    {i + 1}
+                  </span>
+                  <span className="letter text-letter-sm">{name}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="steps-title"
+        className="mx-auto max-w-board px-5 py-16 md:px-10 md:py-24"
+      >
+        <Lettering id="steps-title" className="mb-10 text-letter-lg text-enamel">
+          Five steps to publish
+        </Lettering>
+        <ol className="grid gap-5 md:grid-cols-5">
+          {STEPS.map(([name, body], i) => (
+            <Reveal key={name} as="li" delay={i * 0.06} className="panel flex flex-col p-5">
+              <span className="figures letter text-[3.5rem] leading-none text-vermilion">
+                {i + 1}
+              </span>
+              <h3 className="letter mt-3 text-letter-sm">{name}</h3>
+              <p className="mt-2 text-tar/75">{body}</p>
+            </Reveal>
           ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="facts-title" className="bg-chalk-deep">
+        <div className="tape-strip" aria-hidden />
+        <div className="mx-auto grid max-w-board gap-10 px-5 py-16 md:grid-cols-[1fr_2fr] md:px-10 md:py-24">
+          <div className="md:sticky md:top-32 md:self-start">
+            <Lettering id="facts-title" className="text-letter-lg text-enamel">
+              Good to know
+            </Lettering>
+            <p className="mt-3 max-w-sm text-tar/75">
+              The rules every VoyaGo ride follows, for drivers and passengers alike.
+            </p>
+          </div>
+          <dl className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
+            {FACTS.map(([title, body], i) => (
+              <Reveal key={title} delay={(i % 2) * 0.06} className="border-t-[3px] border-tar pt-4">
+                <dt className="text-lg font-semibold">{title}</dt>
+                <dd className="mt-1 text-tar/75">{body}</dd>
+              </Reveal>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* Third Section */}
-      <section className=" p-12 flex items-center">
-        <div className="w-1/2">
-          {/* Video placeholder */}
-          <iframe
-            src="https://www.youtube.com/embed/oZr8xoR-_U0"
-            className="w-full h-64 rounded-lg"
-            title="How to Publish Your Ride"
-          />
-        </div>
-        <div className="w-1/2 pl-6 space-y-4">
-          <h1 className="text-2xl font-bold text-gray-700 mb-4">
-            Publish your ride in just minutes
-          </h1>
-          <ul className="space-y-2 font-medium text-gray-700">
-            <li className="flex items-start">
-              <FaUserCircle className="mr-2 mt-[6px]" />
-              Create a VoyaGo account
-            </li>
-            <li className="flex items-start">
-              <FaUserEdit className="mr-2 mt-[6px]" />
-              Add your profile picture, a few words about you and your phone number to increase
-              trust between members.
-            </li>
-            <li className="flex items-start">
-              <FaMapMarkerAlt className="mr-2  mt-[6px]" />
-              Publish your ride: Indicate departure and arrival points, date, and check our
-              recommended price.
-            </li>
-            <li className="flex items-start">
-              <FaRegCheckCircle className="mr-2 mt-[6px]" />
-              Accept booking requests: Review passenger profiles and accept their requests to ride
-              with you.
-            </li>
-          </ul>
-        </div>
+      <section className="mx-auto flex max-w-board flex-col items-start gap-6 px-5 py-16 md:flex-row md:items-center md:justify-between md:px-10">
+        <p className="letter text-letter-md text-tar">Your next trip, a little lighter on fuel.</p>
+        <PaintedLink to="/ride-pickup" paint="vermilion" size="md">
+          Start with the pick-up
+        </PaintedLink>
       </section>
-
-      {/* Fourth Section - FAQ */}
-      <section className="p-12 bg-blue-50 text-center">
-        <h1 className="text-3xl font-bold text-gray-700 mb-8">Frequently Asked Questions</h1>
-        <div className="flex flex-wrap justify-center gap-8">
-          {[
-            {
-              question: 'When do I get the Money?',
-              answer:
-                'We send your money 48 hours after the ride if you travelled as planned. You’ll get your money 1 to 5 weekdays (not counting weekends and holidays) after we send it. If you don’t see any money in Awaiting transfers, it’s because we already sent it. You can check out what we’ve sent in your Transfer history.',
-            },
-            {
-              question: 'How do I set the passenger contribution for my ride?',
-              answer:
-                'We recommend a contribution per passenger on your rides. These suggestions help you set fair contributions for your rides (those most likely to get your seats filled!), but can still be adjusted within a margin of our recommendation.',
-            },
-            {
-              question: 'What should I do if there’s an error with my ride?',
-              answer:
-                'You should edit your ride as soon as you spot the error. If you can’t edit your ride because passengers have already booked, contact them explaining the mistake. If the changes don’t suit them, you should cancel your ride and publish a new one.',
-            },
-            {
-              question: 'What if I need to cancel a ride?',
-              answer:
-                "You can cancel a ride by going to your rides section and selecting 'Cancel Ride'. However, if a driver cannot fulfill a ride that has been already booked, it is their responsibility to cancel in a timely manner to allow the passenger time to adjust their plans. Before cancelling we advise drivers to let passengers know by message that they cannot travel anymore.",
-            },
-          ].map((item, index) => (
-            <div
-              key={index}
-              className="w-full md:w-[45%] p-4 flex flex-col justify-between min-h-[150px] border-b border-gray-300"
-            >
-              <div>
-                <h3
-                  className="text-lg font-semibold text-gray-700 cursor-pointer text-left"
-                  onClick={() => toggleExpand(index)}
-                >
-                  {item.question}
-                </h3>
-                <p
-                  className={`mt-2 text-gray-700 text-left ${
-                    expanded === index ? 'block' : 'line-clamp-2'
-                  }`}
-                >
-                  {item.answer}
-                </p>
-              </div>
-              <div className="text-left mt-2">
-                {expanded !== index && (
-                  <button className="text-blue-600" onClick={() => toggleExpand(index)}>
-                    See More
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Fifth Section - Sticky Button */}
-      <div className="sticky bottom-0 flex justify-center backdrop-blur-lg bg-white/50 z-50 p-4 text-center">
-        <Link to="/ride-pickup">
-          <button className="flex items-center space-x-2 border-2 border-blue-500 bg-transparent text-blue-500 font-semibold py-1 px-3 rounded-full transition duration-300 hover:bg-blue-500 hover:text-white hover:shadow-lg">
-            <FaCar className="text-lg" />
-            <span>Publish a Ride</span>
-          </button>
-        </Link>
+      <div className="mx-auto max-w-board px-5 pb-10 md:px-10">
+        <Signature />
       </div>
-
-      {/* Footer */}
-      <Footer />
-    </div>
-  );
-};
+    </main>
+    <Footer />
+  </div>
+);
 
 export default PublishRide;

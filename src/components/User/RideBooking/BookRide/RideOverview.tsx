@@ -12,6 +12,7 @@ import { arrivalTime, departureTime } from '../../../../utils/rideTime';
 import RouteMap from '../../../maps/RouteMap';
 import Button from '../../../ui/Button';
 import Reveal from '../../../ui/Reveal';
+import RouteStops, { Stop } from '../../../ui/RouteStops';
 import Status from '../../../ui/Status';
 import { rideStatus } from '../../../ui/rideStatus';
 import Footer from '../../Home/Footer';
@@ -28,41 +29,6 @@ function loadRazorpay(): Promise<void> {
     script.onerror = () => reject(new Error('Could not load the payment window.'));
     document.body.appendChild(script);
   });
-}
-
-/** One stop on the timeline: time, place, and how far it is from where you searched. */
-function Stop({
-  time,
-  address,
-  away,
-  last,
-}: {
-  time: string;
-  address: string;
-  away: number;
-  last?: boolean;
-}) {
-  const place = splitPlace(address);
-  return (
-    <li className="relative grid grid-cols-[4.5rem_1fr] gap-4 pb-8 last:pb-0">
-      <p className="figures text-2xl font-semibold">{time || '—'}</p>
-      <div className="relative pl-6">
-        <span
-          aria-hidden
-          className="absolute left-0 top-2 h-3.5 w-3.5 rotate-45 border-2 border-tar bg-marigold"
-        />
-        {!last && (
-          <span
-            aria-hidden
-            className="absolute left-[5px] top-6 h-[calc(100%+0.5rem)] w-[3px] bg-enamel"
-          />
-        )}
-        <p className="text-lg font-semibold">{place.name}</p>
-        <p className="text-sm text-tar/70">{address}</p>
-        <p className="mt-1 text-sm text-tar/70">{Math.round(away)} km from where you searched</p>
-      </div>
-    </li>
-  );
 }
 
 const RideOverview = () => {
@@ -153,19 +119,19 @@ const RideOverview = () => {
             <h2 id="trip-title" className="letter mb-5 text-letter-md text-enamel">
               The trip
             </h2>
-            <ol className="panel p-6">
+            <RouteStops>
               <Stop
                 time={departureTime(ride.rideTime)}
                 address={ride.start_address}
-                away={ride.startDistance}
+                note={`${Math.round(ride.startDistance)} km from where you searched`}
               />
               <Stop
                 time={arrivalTime(ride.rideTime, ride.duration)}
                 address={ride.end_address}
-                away={ride.endDistance}
+                note={`${Math.round(ride.endDistance)} km from where you searched`}
                 last
               />
-            </ol>
+            </RouteStops>
           </section>
 
           <Reveal>

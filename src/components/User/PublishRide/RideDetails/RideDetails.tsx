@@ -1,98 +1,136 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import { useState, useEffect } from 'react';
-import Navbar from '../../Home/Navbar';
+import { useEffect, useMemo, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { motion } from 'framer-motion';
-import { FaPlus, FaMinus } from 'react-icons/fa';
+import { FaMinus, FaPlus } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../../service/redux/hooks';
 import {
   scheduleChosen,
   suggestedSeatPrice,
 } from '../../../../service/redux/slices/rideDraftSlice';
+import { splitPlace } from '../../../../utils/place';
+import { dayLabel } from '../../../../utils/rideDay';
+import Button from '../../../ui/Button';
+import WizardBoard from '../../../ui/WizardBoard';
+
+const MAX_SEATS = 3; // two in the back, one in front
+const MIN_PRICE = 250;
+const PRICE_STEP = 10;
+const LEAD_HOURS = 3; // rides go up at least three hours before they leave
+
+/** The earliest allowed departure: LEAD_HOURS from now, on the next quarter hour. */
+function earliestDeparture(now = new Date()) {
+  const d = new Date(now.getTime() + LEAD_HOURS * 3600_000);
+  d.setSeconds(0, 0);
+  d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15);
+  return d;
+}
+
+const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+
+/** "02:15 PM": the stored display form of a departure time. */
+const clockText = (d: Date) =>
+  d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+/**
+ * The API reads the calendar day from the date part and the departure from the
+ * time part, both as the driver's local wall clock.
+ */
+const wallClockIso = (d: Date) =>
+  new Date(
+    Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()),
+  ).toISOString();
+
+function Stepper({
+  label,
+  unit,
+  onDown,
+  onUp,
+  downDisabled,
+  upDisabled,
+  children,
+}: {
+  label: string;
+  /** Read after the number by screen readers, e.g. "seats". */
+  unit?: string;
+  onDown: () => void;
+  onUp: () => void;
+  downDisabled?: boolean;
+  upDisabled?: boolean;
+  children: React.ReactNode;
+}) {
+  const btn =
+    'grid h-12 w-12 shrink-0 place-items-center border-[3px] border-tar bg-chalk transition-colors hover:bg-marigold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-chalk';
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <button
+        type="button"
+        className={btn}
+        onClick={onDown}
+        disabled={downDisabled}
+        aria-label={`Fewer ${label}`}
+      >
+        <FaMinus aria-hidden />
+      </button>
+      <output
+        aria-live="polite"
+        aria-label={label}
+        className="figures letter text-[4.5rem] leading-none text-enamel"
+      >
+        {children}
+        {unit && <span className="sr-only"> {unit}</span>}
+      </output>
+      <button
+        type="button"
+        className={btn}
+        onClick={onUp}
+        disabled={upDisabled}
+        aria-label={`More ${label}`}
+      >
+        <FaPlus aria-hidden />
+      </button>
+    </div>
+  );
+}
 
 const RideDetails = () => {
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [numSeats, setNumSeats] = useState<number>(2);
-  const [seatPrice, setSeatPrice] = useState<number>(500);
-  const [selectedTime, setSelectedTime] = useState<string>('');
-  const [minTime, setMinTime] = useState<Date>(new Date());
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const route = useAppSelector((state) => state.rideDraft.route);
+  const suggested = useMemo(() => {
+    const price = route ? suggestedSeatPrice(route.distance) : null;
+    return price ? Math.max(price, MIN_PRICE) : null;
+  }, [route]);
+
+  const [departure, setDeparture] = useState<Date>(() => earliestDeparture());
+  const [numSeats, setNumSeats] = useState(2);
+  const [seatPrice, setSeatPrice] = useState(suggested ?? 500);
 
   useEffect(() => {
-    if (!route) {
-      navigate('/publish-ride');
-      return;
-    }
-    const price = suggestedSeatPrice(route.distance);
-    if (price) setSeatPrice(Math.max(price, 250));
+    if (!route) navigate('/publish-ride');
   }, [route, navigate]);
 
-  const currentDate = new Date();
-
-  // Define the default minTime and maxTime
-  const minDefaultTime = new Date();
-  minDefaultTime.setHours(0, 0, 0, 0); // Midnight
-
-  const maxTime = new Date();
-  maxTime.setHours(23, 45, 0, 0); // End of the day
-
   useEffect(() => {
-    // Set the initial date to today with minTime restriction
-    setSelectedDate(currentDate);
-    const initialMinTime = new Date(currentDate);
-    initialMinTime.setHours(currentDate.getHours() + 3);
-    setMinTime(initialMinTime);
-    setSelectedTime(initialMinTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-  }, []);
+    if (suggested) setSeatPrice(suggested);
+  }, [suggested]);
+
+  const earliest = earliestDeparture();
+  const endOfDay = new Date();
+  endOfDay.setHours(23, 45, 0, 0);
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
 
   const handleDateChange = (date: Date | null) => {
-    if (date) {
-      const localDateString = new Date(
-        date.getTime() - date.getTimezoneOffset() * 60000,
-      ).toISOString();
-      const localDate = new Date(localDateString);
-      setSelectedDate(localDate);
-    }
-
-    if (date) {
-      const isToday = date.toDateString() === currentDate.toDateString();
-      const newMinTime = isToday
-        ? new Date(new Date().setHours(new Date().getHours() + 3)) // 3 hours from now if today
-        : minDefaultTime; // Midnight if not today
-
-      setMinTime(newMinTime);
-
-      // Update selectedTime to match the newly selected time from the DatePicker
-      setSelectedTime(date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    }
-  };
-
-  const incrementSeats = () => {
-    if (numSeats < 3) setNumSeats(numSeats + 1);
-  };
-
-  const decrementSeats = () => {
-    if (numSeats > 1) setNumSeats(numSeats - 1);
-  };
-
-  const incrementPrice = () => {
-    setSeatPrice(seatPrice + 10);
-  };
-
-  const decrementPrice = () => {
-    if (seatPrice > 250) setSeatPrice(seatPrice - 10);
+    if (!date) return;
+    // Never earlier than the lead time, even if a past slot is clicked.
+    setDeparture(date < earliest ? earliest : date);
   };
 
   const handleContinue = () => {
-    if (!selectedDate) return;
     dispatch(
       scheduleChosen({
-        rideDate: selectedDate.toISOString(),
-        rideTime: selectedTime,
+        rideDate: wallClockIso(departure),
+        rideTime: clockText(departure),
         pricePerSeat: seatPrice,
         numSeats,
       }),
@@ -100,107 +138,100 @@ const RideDetails = () => {
     navigate('/ride-vehicle');
   };
 
+  const from = splitPlace(route?.start_address).name;
+  const to = splitPlace(route?.end_address).name;
+
   return (
-    <>
-      <Navbar />
-
-      <motion.h1
-        className="text-4xl text-slate-700 text-center font-bold mb-12 mt-12"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.6 }}
-      >
-        Select the following details of the ride!
-      </motion.h1>
-
-      <div className="p-7 flex  gap-6 justify-center items-start">
-        <div className="w-[33.33%] rounded-lg p-5 flex flex-col items-center">
-          <h2 className="m-3 font-bold text-xl text-gray-800 text-center">Number of Seats</h2>
-          <p className="mb-3 font-semibold text-gray-400 text-center">
-            (You can only have max 2 in the back!)
-          </p>
-          <div className="flex items-center justify-center gap-2">
-            <button
-              onClick={decrementSeats}
-              disabled={numSeats <= 1}
-              className="bg-gray-200 hover:bg-gray-300 transition-colors rounded-full p-3"
-            >
-              <FaMinus size={18} />
-            </button>
-            <span className="text-[120px] font-bold text-blue-500 px-5">{numSeats}</span>
-            <button
-              onClick={incrementSeats}
-              disabled={numSeats >= 4}
-              className="bg-gray-200 hover:bg-gray-300 transition-colors rounded-full p-3"
-            >
-              <FaPlus size={18} />
-            </button>
+    <WizardBoard
+      step={3}
+      title="When do you leave?"
+      intro={route ? `${from} to ${to} · ${route.distance}, about ${route.duration}.` : undefined}
+    >
+      <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
+        <section aria-labelledby="when-title" className="panel self-start p-3 sm:p-5">
+          <h2 id="when-title" className="field-label">
+            Date and departure time
+          </h2>
+          <div className="react-datepicker--inline-row mt-3">
+            <DatePicker
+              selected={departure}
+              onChange={handleDateChange}
+              minDate={new Date()}
+              minTime={sameDay(departure, new Date()) ? earliest : startOfDay}
+              maxTime={endOfDay}
+              showTimeSelect
+              timeFormat="HH:mm"
+              timeIntervals={15}
+              inline
+            />
           </div>
-        </div>
-
-        <div className="w-[33.33%] rounded-lg p-5 flex flex-col items-center">
-          <h2 className="m-3 font-bold text-xl text-gray-800 text-center">Date & Time</h2>
-          <p className="mb-3 font-semibold text-gray-400 text-center">
-            (You need to publish the ride 3 hours prior!)
+          <p className="mt-4 text-sm text-tar/70">
+            Rides go up at least three hours before they leave.
           </p>
-          <DatePicker
-            selected={selectedDate}
-            onChange={handleDateChange}
-            minDate={currentDate}
-            minTime={
-              selectedDate && selectedDate.toDateString() === currentDate.toDateString()
-                ? minTime
-                : minDefaultTime
-            }
-            maxTime={maxTime}
-            showTimeSelect
-            timeFormat="HH:mm"
-            dateFormat="MMMM d, yyyy h:mm aa"
-            timeIntervals={15}
-            className="border p-2 rounded-md w-full"
-            inline
-          />
-          {selectedDate && (
-            <p className="mt-4 text-gray-600 text-center">
-              Selected Date & Time:{' '}
-              <span className="font-semibold">{selectedDate.toLocaleDateString()}</span> at{' '}
-              <span className="font-semibold">{selectedTime}</span>
+        </section>
+
+        <div className="grid content-start gap-6">
+          <p className="panel bg-marigold p-5">
+            <span className="field-label block text-tar">Leaving</span>
+            <span className="letter text-letter-md leading-tight">
+              {dayLabel(wallClockIso(departure))}
+              <span className="figures ml-3 text-enamel">
+                {departure.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+              </span>
+            </span>
+          </p>
+
+          <section aria-labelledby="seats-title" className="panel p-5">
+            <h2 id="seats-title" className="field-label">
+              Seats to offer
+            </h2>
+            <p className="mb-4 text-sm text-tar/70">Up to three: two in the back, one in front.</p>
+            <Stepper
+              label="seats"
+              unit="seats"
+              onDown={() => setNumSeats((n) => Math.max(1, n - 1))}
+              onUp={() => setNumSeats((n) => Math.min(MAX_SEATS, n + 1))}
+              downDisabled={numSeats <= 1}
+              upDisabled={numSeats >= MAX_SEATS}
+            >
+              {numSeats}
+            </Stepper>
+          </section>
+
+          <section aria-labelledby="price-title" className="panel p-5">
+            <h2 id="price-title" className="field-label">
+              Price per seat
+            </h2>
+            <p className="mb-4 text-sm text-tar/70">
+              {suggested
+                ? `We suggest ₹${suggested} for ${route?.distance}: enough to share fuel and tolls, low enough to fill the car.`
+                : 'Set what each passenger pays.'}
             </p>
-          )}
-        </div>
+            <Stepper
+              label="price per seat"
+              onDown={() => setSeatPrice((p) => Math.max(MIN_PRICE, p - PRICE_STEP))}
+              onUp={() => setSeatPrice((p) => p + PRICE_STEP)}
+              downDisabled={seatPrice <= MIN_PRICE}
+            >
+              ₹{seatPrice}
+            </Stepper>
+            {suggested && seatPrice !== suggested && (
+              <button
+                type="button"
+                className="mt-3 text-sm font-semibold text-enamel underline"
+                onClick={() => setSeatPrice(suggested)}
+              >
+                Use the suggested ₹{suggested}
+              </button>
+            )}
+          </section>
 
-        <div className="w-[33.33%] rounded-lg p-5 flex flex-col items-center">
-          <h2 className="m-3 font-bold text-xl text-gray-800 text-center">Price per seat</h2>
-          <p className="mb-3 font-semibold text-gray-400 text-center">
-            (Good fare, more passengers!)
-          </p>
-          <div className="flex items-center justify-center gap-2">
-            <button
-              onClick={decrementPrice}
-              disabled={seatPrice <= 250}
-              className="bg-gray-200 hover:bg-gray-300 transition-colors rounded-full p-3"
-            >
-              <FaMinus size={18} />
-            </button>
-            <span className="text-[110px] font-bold text-green-500 px-5">₹{seatPrice}</span>
-            <button
-              onClick={incrementPrice}
-              className="bg-gray-200 hover:bg-gray-300 transition-colors rounded-full p-3"
-            >
-              <FaPlus size={18} />
-            </button>
-          </div>
+          <Button paint="vermilion" size="md" onClick={handleContinue}>
+            continue
+          </Button>
         </div>
       </div>
-      <div className="flex justify-center mt-3">
-        <button
-          className={`bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-medium py-3 px-4 w-[200px] shadow-lg rounded-full transition duration-300 ease-in-out transform hover:scale-105 mt-3 mb-10`}
-          onClick={handleContinue}
-        >
-          continue
-        </button>
-      </div>
-    </>
+    </WizardBoard>
   );
 };
 

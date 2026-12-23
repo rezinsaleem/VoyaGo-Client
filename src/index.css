@@ -177,6 +177,30 @@
 }
 
 /* react-datepicker in the painted world. */
+/* Inline calendar + time list side by side, shrinking to fit a phone. */
+.react-datepicker--inline-row .react-datepicker {
+  display: flex;
+  max-width: 100%;
+}
+.react-datepicker--inline-row .react-datepicker__month-container {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.react-datepicker--inline-row .react-datepicker__time-container {
+  flex: 0 0 5.5rem;
+  float: none;
+  width: 5.5rem;
+}
+.react-datepicker--inline-row .react-datepicker__time-container .react-datepicker__time-box {
+  width: 100%;
+}
+@media (max-width: 420px) {
+  .react-datepicker--inline-row .react-datepicker__day,
+  .react-datepicker--inline-row .react-datepicker__day-name {
+    width: 1.55rem;
+    margin: 0.1rem;
+  }
+}
 .react-datepicker-wrapper {
   width: 100%;
 }
