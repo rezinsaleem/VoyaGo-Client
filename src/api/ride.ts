@@ -7,6 +7,7 @@ import type {
   RideInput,
   RideSearch,
   SearchResult,
+  UserRide,
 } from './types';
 
 const http = createClient('ride', 'user');
@@ -18,6 +19,8 @@ export const rideApi = {
   get: async (rideId: string) => (await http.get<Ride>(`/getRide/${rideId}`)).data,
   search: async (query: RideSearch) =>
     (await http.post<SearchResult[]>('/search-rides', query)).data,
+  /** Rides you drive or booked, newest first. */
+  mine: async () => (await http.get<UserRide[]>('/my-rides')).data,
   cancel: async (rideId: string) => (await http.put<MessageResponse>(`/cancelRide/${rideId}`)).data,
 
   /** Step 1 of booking: a Razorpay order priced by the server. */

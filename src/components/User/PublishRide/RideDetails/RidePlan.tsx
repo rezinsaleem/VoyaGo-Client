@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { FaPhoneAlt } from 'react-icons/fa';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { errorMessage, rideApi } from '../../../../api';
 import { RidePlanState } from '../../../../interfaces/interface';
 import { useAppSelector } from '../../../../service/redux/hooks';
 import { avatarUrl } from '../../../../utils/avatar';
 import { splitPlace } from '../../../../utils/place';
-import { dayLabel } from '../../../../utils/rideDay';
+import { dayKey, dayLabel, todayKey } from '../../../../utils/rideDay';
 import { arrivalTime, departureTime } from '../../../../utils/rideTime';
 import RouteMap from '../../../maps/RouteMap';
 import Button, { PaintedLink } from '../../../ui/Button';
@@ -14,7 +15,7 @@ import ConfirmDialog from '../../../ui/ConfirmDialog';
 import Reveal from '../../../ui/Reveal';
 import RouteStops, { Stop } from '../../../ui/RouteStops';
 import Status from '../../../ui/Status';
-import { rideStatus } from '../../../ui/rideStatus';
+import { seats, statusOf } from '../../../ui/rideStatus';
 import Footer from '../../Home/Footer';
 import Navbar from '../../Home/Navbar';
 
@@ -22,7 +23,11 @@ const RidePlan = () => {
   const [ride, setRide] = useState<RidePlanState | null>(null);
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
-  const rideId = useAppSelector((state) => state.rideDraft.publishedRideId) ?? '';
+  const [params] = useSearchParams();
+  const latestPublished = useAppSelector((state) => state.rideDraft.publishedRideId);
+  // A ride from your history (?ride=), else the one you just published.
+  const rideId = params.get('ride') ?? latestPublished ?? '';
+  const userId = useAppSelector((state) => state.user.userId);
 
   useEffect(() => {
     if (!rideId) {
@@ -34,15 +39,16 @@ const RidePlan = () => {
       .get(rideId)
       .then((data) => {
         if (ignore) return;
-        if (data) setRide(data);
-        else toast.error('No Ride Found');
+        // The plan is the driver's view; anyone else sees "no ride offer".
+        if (data && data.riderId === userId) setRide(data);
+        else if (!data) toast.error('No Ride Found');
       })
       .catch((error) => !ignore && toast.error(errorMessage(error)))
       .finally(() => !ignore && setLoading(false));
     return () => {
       ignore = true;
     };
-  }, [rideId]);
+  }, [rideId, userId]);
 
   const cancelRide = async () => {
     setConfirming(false);
@@ -60,7 +66,8 @@ const RidePlan = () => {
   };
 
   const cancelled = ride?.status === 'cancelled';
-  const seatsLeft = ride ? ride.numSeats - ride.passengers.length : 0;
+  // A ride whose day has passed is history: nothing left to cancel.
+  const departed = ride ? dayKey(ride.rideDate) < todayKey() : false;
 
   return (
     <div className="flex min-h-screen flex-col bg-chalk">
@@ -176,11 +183,11 @@ const RidePlan = () => {
                       per seat
                     </span>
                   </p>
-                  <Status word={rideStatus(seatsLeft, ride.numSeats, cancelled)} />
+                  <Status word={statusOf(ride)} />
                 </div>
                 <dl className="divide-y-[3px] divide-tar">
                   {[
-                    ['Booked', `${ride.passengers.length} of ${ride.numSeats} seats`],
+                    ['Booked', `${seats(ride).booked} of ${seats(ride).total} seats`],
                     ['Car', ride.car],
                     ['Distance', ride.distance],
                     ['Duration', ride.duration],
@@ -197,7 +204,7 @@ const RidePlan = () => {
                     {ride.additionalInfo}
                   </p>
                 )}
-                {!cancelled && (
+                {!cancelled && !departed && (
                   <div className="border-t-[3px] border-tar p-5">
                     <Button
                       paint="outline-tar"

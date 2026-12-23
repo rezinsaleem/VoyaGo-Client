@@ -70,6 +70,27 @@ export interface Ride extends RideInput {
   passengers: Passenger[];
 }
 
+/** One line of the signed-in user's ride history (GET /ride/my-rides). */
+export interface UserRide {
+  _id: string;
+  role: 'driver' | 'passenger';
+  start_address: string;
+  end_address: string;
+  /** The ride's day at UTC midnight. */
+  rideDate: string;
+  rideTime: string;
+  duration: string;
+  pricePerSeat: number;
+  seatsLeft: number;
+  seatsBooked: number;
+  /** Seats you booked; 0 when you drive. */
+  mySeats: number;
+  status: 'available' | 'cancelled';
+  riderId: string;
+  /** Only on rides you booked. */
+  driver?: { _id: string; name: string; userImage: string; isVerified: string };
+}
+
 export interface RiderProfile {
   _id: string;
   name: string;

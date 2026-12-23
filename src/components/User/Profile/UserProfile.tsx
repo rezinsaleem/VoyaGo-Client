@@ -7,11 +7,13 @@ import Navbar from '../Home/Navbar';
 import ChangePassword from './ChangePassword';
 import DefaultProfile from './DefaultProfile';
 import EditProfile from './EditProfile';
+import Trips from './Trips';
 import VerifyID from './VerifyID';
 import { idStatus } from './idStatus';
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
+  { id: 'trips', label: 'Trips' },
   { id: 'edit', label: 'Edit profile' },
   { id: 'password', label: 'Password' },
   { id: 'id', label: 'ID check' },
@@ -89,8 +91,13 @@ const UserProfile = () => {
         className="mx-auto w-full max-w-board flex-1 px-5 py-10 md:px-10"
       >
         {tab === 'overview' && (
-          <DefaultProfile onEdit={() => setTab('edit')} onVerify={() => setTab('id')} />
+          <DefaultProfile
+            onEdit={() => setTab('edit')}
+            onVerify={() => setTab('id')}
+            onTrips={() => setTab('trips')}
+          />
         )}
+        {tab === 'trips' && <Trips />}
         {tab === 'edit' && <EditProfile onUpdate={back} />}
         {tab === 'password' && <ChangePassword onUpdate={back} />}
         {tab === 'id' && <VerifyID />}

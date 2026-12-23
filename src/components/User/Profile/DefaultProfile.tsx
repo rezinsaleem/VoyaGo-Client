@@ -7,12 +7,12 @@ import { idStatus } from './idStatus';
 interface Props {
   onEdit: () => void;
   onVerify: () => void;
+  onTrips: () => void;
 }
 
 /** The account at a glance, plus what to do next. */
-const DefaultProfile = ({ onEdit, onVerify }: Props) => {
+const DefaultProfile = ({ onEdit, onVerify, onTrips }: Props) => {
   const user = useAppSelector((state) => state.user);
-  const publishedRideId = useAppSelector((state) => state.rideDraft.publishedRideId);
   const id = idStatus(user.isVerified);
 
   const action = 'mt-3 inline-flex items-center gap-2 font-semibold text-enamel underline';
@@ -71,16 +71,13 @@ const DefaultProfile = ({ onEdit, onVerify }: Props) => {
           </Reveal>
         )}
         <Reveal delay={0.06} className="panel p-5">
-          <h3 className="text-lg font-semibold">Your rides</h3>
+          <h3 className="text-lg font-semibold">Your trips</h3>
           <p className="mt-1 text-tar/75">
-            {publishedRideId
-              ? 'See who has booked your latest ride, or cancel it.'
-              : 'Driving somewhere soon? Publish the trip and share the cost.'}
+            Rides you booked and rides you drive, with who is coming.
           </p>
-          <Link to={publishedRideId ? '/ride-plan' : '/publish-ride'} className={action}>
-            {publishedRideId ? 'Open your ride plan' : 'Publish a ride'}{' '}
-            <FaArrowRight aria-hidden className="text-sm" />
-          </Link>
+          <button type="button" onClick={onTrips} className={action}>
+            See your trips <FaArrowRight aria-hidden className="text-sm" />
+          </button>
         </Reveal>
         <Reveal delay={0.12} className="panel p-5">
           <h3 className="text-lg font-semibold">Messages</h3>
